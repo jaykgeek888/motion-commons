@@ -22,7 +22,7 @@
 
 ## What's inside
 
-| | |
+| Part | What you get |
 |---|---|
 | **140 landing-page templates** | Each is a complete page (nav, hero, features, products, reviews, pricing, FAQ, sign-up, footer) built around one signature motion effect. |
 | **17 looks each** | The original look plus 16 industry styles (coffee, bakery, SaaS, fintech, fashion, travel and more), each with its own palette, type, copy and photos. That's 2,380 ready-to-use pages. |

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Long Press Reactions · Motion Commons</title>
+<!-- Long Press Reactions. Free to use (MIT). Holding a chat bubble lifts it above a blurred conversation. A row of reactions pops in one after another above it and a short menu opens below. Picking a reaction pins it to the corner of the bubble with a small bounce; the menu can copy or delete the message, which folds out of the list. Drawn inside a phone frame; delete .phone and keep .screen to use it in a real app. Works with touch, mouse and keyboard, and respects reduced motion. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#e3e1ee;--scr:#f4f3fa;--fg:#1a1730;--mute:#6f6a8a;--acc:#5b45d6;--ink:#1a1730}
+body{min-height:100vh;display:grid;place-items:center;align-content:center;gap:14px;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.phone{position:relative;width:300px;height:600px;flex:none;border-radius:46px;padding:9px;background:#0c0d10;box-shadow:inset 0 0 0 1.5px #2b2d34,0 34px 70px -28px rgba(0,0,0,.55)}
+.screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--scr);color:var(--fg);isolation:isolate}
+.status{position:absolute;inset:0 0 auto 0;height:42px;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:6px 22px 0;font-size:12.5px;font-weight:650;pointer-events:none}
+.status i{position:relative;width:22px;height:11px;border-radius:3.5px;box-shadow:inset 0 0 0 1.4px currentColor;opacity:.9}
+.status i::after{content:"";position:absolute;inset:2.5px 6px 2.5px 2.5px;border-radius:1.5px;background:currentColor}
+.tip{font-size:13.5px;color:var(--mute);text-align:center;max-width:300px}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bar{position:absolute;inset:0 0 auto;height:88px;padding:48px 16px 0;display:flex;align-items:center;gap:10px;background:#fff;border-bottom:1px solid #e7e5f2;z-index:1}
+.bar i{width:32px;height:32px;border-radius:50%;background:#e8a23a;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800}
+.chat{position:absolute;inset:88px 0 0;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
+.msg{position:relative;max-width:80%;padding:9px 13px;border:0;border-radius:18px;background:#fff;font-size:14.5px;text-align:left;align-self:flex-start;touch-action:manipulation;transition:transform .3s cubic-bezier(.3,1.5,.5,1),max-height .3s,opacity .25s,padding .3s,margin .3s;max-height:120px}
+.msg.me{align-self:flex-end;background:var(--acc);color:#fff}
+.msg.lift{z-index:6;transform:scale(1.04);box-shadow:0 14px 30px -14px rgba(26,23,48,.6)}
+.msg.out{max-height:0;opacity:0;padding-top:0;padding-bottom:0;margin-top:-8px;overflow:hidden}
+.msg u{position:absolute;right:-6px;bottom:-9px;text-decoration:none;font-size:13px;background:#fff;border-radius:10px;padding:1px 5px;box-shadow:0 2px 6px rgba(26,23,48,.25);animation:pop .4s cubic-bezier(.3,1.8,.5,1)}
+.msg.me u{right:auto;left:-6px}
+@keyframes pop{from{transform:scale(0)}}
+.veil{position:absolute;inset:0;z-index:5;background:rgba(244,243,250,.55);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);opacity:0;pointer-events:none;transition:opacity .25s}
+.pick .veil{opacity:1;pointer-events:auto}
+.react,.menu{position:absolute;z-index:7;opacity:0;pointer-events:none;transform:scale(.6);transition:opacity .2s,transform .3s cubic-bezier(.3,1.5,.5,1)}
+.pick .react,.pick .menu{opacity:1;pointer-events:auto;transform:none}
+.react{display:flex;gap:2px;padding:5px;border-radius:24px;background:#fff;box-shadow:0 10px 26px -12px rgba(26,23,48,.6);transform-origin:20% 100%}
+.react button{width:38px;height:38px;border:0;border-radius:50%;background:none;font-size:21px;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.8,.5,1) calc(var(--n)*35ms)}
+.pick .react button{transform:none}.react button:hover{background:#efedf9}
+.menu{width:170px;border-radius:14px;background:#fff;box-shadow:0 10px 26px -12px rgba(26,23,48,.6);overflow:hidden;transform-origin:20% 0}
+.menu button{display:block;width:100%;padding:11px 14px;border:0;border-top:1px solid #efedf7;background:none;text-align:left;font-size:14px}
+.menu button:first-child{border:0}.menu .bad{color:#c92a2a}
+@media (prefers-reduced-motion:reduce){.msg,.react,.menu,.react button,.veil{transition:none}.msg u{animation:none}}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen" id="screen">
+<div class="status"><span>10:08</span><i></i></div>
+<header class="bar"><i>N</i><b>Nell Okafor</b></header>
+<div class="chat" id="chat">
+  <button type="button" class="msg">Are we still on for the market tomorrow?</button>
+  <button type="button" class="msg me">Yes. I will bring the big bags</button>
+  <button type="button" class="msg">Good, the cheese stall is back</button>
+  <button type="button" class="msg me">Meet at the clock at nine?</button>
+  <button type="button" class="msg">Nine it is. Bring coins for the coffee cart</button>
+</div>
+<div class="veil" id="veil"></div>
+<div class="react" id="react" role="group" aria-label="Reactions"></div>
+<div class="menu" id="menu"><button type="button" data-do="reply">Reply</button><button type="button" data-do="copy">Copy</button><button type="button" class="bad" data-do="delete">Delete</button></div>
+<p class="sr" id="say" aria-live="polite">Hold a message, or press Enter on it, for reactions</p>
+</div></div>
+<p class="tip">Press and hold a message. Pick a reaction or use the menu</p>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const scr = $('#screen'), chat = $('#chat'), react = $('#react'), menu = $('#menu');
+const FACES = [['👍', 'Thumbs up'], ['❤️', 'Heart'], ['😂', 'Laughing'], ['😮', 'Surprised'], ['🙏', 'Thanks']];
+react.innerHTML = FACES.map((f, n) => `<button type="button" style="--n:${n}" aria-label="${f[1]}">${f[0]}</button>`).join('');
+let cur = null, timer = 0, held = false;
+function pick(m){
+  cur = m; m.classList.add('lift'); scr.classList.add('pick');
+  const s = scr.getBoundingClientRect(), r = m.getBoundingClientRect(), mine = m.classList.contains('me');
+  const up = r.top - s.top, below = up + r.height + 10 + 132 < s.height - 8;
+  react.style.top = `${Math.max(46, up - 56)}px`; menu.style.top = `${below ? up + r.height + 10 : up - 56 - 142}px`;
+  if (!below) react.style.top = `${up - 56}px`;
+  react.style.left = mine ? 'auto' : '12px'; react.style.right = mine ? '12px' : 'auto'; menu.style.left = mine ? 'auto' : '12px'; menu.style.right = mine ? '12px' : 'auto';
+  $('button', react).focus({ preventScroll: true });
+}
+function shut(){ if (!cur) return; const m = cur; cur = null; m.classList.remove('lift'); scr.classList.remove('pick'); if (m.isConnected && !m.classList.contains('out')) m.focus({ preventScroll: true }); }
+chat.addEventListener('pointerdown', e => {
+  const m = e.target.closest('.msg'); if (!m || cur) return; const x = e.clientX, y = e.clientY; held = false;
+  timer = setTimeout(() => { held = true; pick(m); }, 420);
+  const off = ev => { if (ev.type === 'pointermove' && Math.hypot(ev.clientX - x, ev.clientY - y) < 8) return; clearTimeout(timer); ['pointermove', 'pointerup', 'pointercancel'].forEach(t => chat.removeEventListener(t, off)); };
+  ['pointermove', 'pointerup', 'pointercancel'].forEach(t => chat.addEventListener(t, off));
+});
+chat.addEventListener('click', e => { const m = e.target.closest('.msg'); if (!m) return; if (held){ held = false; return; } if (e.detail === 0 && !cur) pick(m); });
+chat.addEventListener('contextmenu', e => e.preventDefault());
+react.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !cur) return; const old = $('u', cur), same = old && old.textContent === b.textContent; if (old) old.remove();
+  if (!same){ const u = document.createElement('u'); u.textContent = b.textContent; cur.append(u); }
+  $('#say').textContent = same ? 'Reaction removed' : `Reacted with ${b.getAttribute('aria-label')}`; shut();
+});
+menu.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !cur) return; const m = cur, what = b.dataset.do;
+  if (what === 'copy'){ b.textContent = 'Copied'; $('#say').textContent = 'Message copied'; setTimeout(() => { b.textContent = 'Copy'; shut(); }, 600); return; }
+  shut();
+  if (what === 'delete'){ m.classList.add('out'); $('#say').textContent = 'Message deleted'; setTimeout(() => m.remove(), calm ? 0 : 320); }
+  else $('#say').textContent = 'Replying';
+});
+$('#veil').addEventListener('click', shut);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+</script>
+</body>
+</html>

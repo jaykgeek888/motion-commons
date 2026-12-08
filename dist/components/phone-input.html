@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phone Number Field · Motion Commons</title>
+<!-- Phone Number Field. Free to use (MIT). Choose a country and the dialling code changes with it. Digits fall into readable groups while you type, the field knows how many each country expects, and a short message says what is still missing. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f2f1ed;--fg:#1b1a17;--mute:#75726b;--panel:#fff;--hit:#f2f0eb;--acc:#0f6f66;--bad:#b3261e}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+form{width:min(420px,100%);border-radius:22px;background:var(--panel);box-shadow:0 10px 30px rgba(40,35,20,.08);padding:22px;display:grid;gap:10px}
+form > label{font-weight:650;font-size:17px}
+.field{position:relative;display:flex;border-radius:13px;border:1.5px solid #d9d6cd;background:#fff} .field:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px rgba(15,111,102,.18)} .field.bad{border-color:var(--bad)}
+.cc{display:flex;align-items:center;gap:8px;padding:0 12px;border:0;border-right:1.5px solid #e6e3da;border-radius:12px 0 0 12px;background:#faf9f6;font:600 15.5px/1 inherit;color:var(--fg);cursor:pointer;white-space:nowrap} .cc::after{content:"";width:6px;height:6px;border-right:1.8px solid var(--mute);border-bottom:1.8px solid var(--mute);transform:translateY(-2px) rotate(45deg)}
+.bd{display:inline-grid;place-items:center;width:30px;height:21px;border-radius:5px;background:var(--fg);color:#fff;font:700 11px/1 system-ui;letter-spacing:.03em}
+.field input{flex:1;min-width:0;border:0;background:none;font:500 17px/1 inherit;padding:14px 13px;color:var(--fg);letter-spacing:.01em} .field input:focus{outline:0}
+.pop{position:absolute;left:-1.5px;right:-1.5px;top:calc(100% + 8px);z-index:3;border-radius:14px;background:var(--panel);box-shadow:0 18px 44px rgba(40,35,20,.2),0 0 0 1px rgba(40,35,20,.07);padding:8px;display:none} .pop.on{display:block;animation:in .2s cubic-bezier(.3,1.3,.5,1)} @keyframes in{from{opacity:0;transform:translateY(-6px)}}
+.pop input{width:100%;font:inherit;padding:9px 11px;border-radius:9px;border:1.5px solid #dedbd2;margin-bottom:6px}
+.pop ul{list-style:none;padding:0;max-height:196px;overflow:auto} .pop li{display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:9px;cursor:pointer} .pop li[aria-selected=true]{background:var(--hit)} .pop li small{margin-left:auto;color:var(--mute);font-size:14.5px;font-variant-numeric:tabular-nums}
+.msg{font-size:14.5px;color:var(--mute);min-height:22px} .msg.bad{color:var(--bad)} .msg.ok{color:var(--acc);font-weight:600}
+form > button{font:650 16px/1 inherit;padding:14px;border-radius:12px;border:0;background:var(--fg);color:#fff;cursor:pointer;margin-top:4px}
+@media (prefers-reduced-motion:reduce){.pop.on{animation:none}}
+</style>
+</head>
+<body>
+<form id="form" novalidate><label for="tel">Mobile number for delivery updates</label>
+  <div class="field" id="field"><button type="button" class="cc" id="cc" aria-haspopup="listbox" aria-expanded="false"></button><input id="tel" type="tel" inputmode="numeric" autocomplete="tel-national" aria-describedby="msg">
+    <div class="pop" id="pop"><label class="sr" for="q">Search countries</label><input id="q" placeholder="Search countries" role="combobox" aria-controls="lst" aria-expanded="true" aria-autocomplete="list"><ul id="lst" role="listbox" aria-label="Countries"></ul></div></div>
+  <p class="msg" id="msg"></p><button type="submit">Send me a test text</button></form>
+<script>
+const C = [['GB', 'United Kingdom', '44', '#### ######'], ['IE', 'Ireland', '353', '## ### ####'], ['FR', 'France', '33', '# ## ## ## ##'], ['DE', 'Germany', '49', '### #######'], ['ES', 'Spain', '34', '### ### ###'], ['NL', 'Netherlands', '31', '# ########'], ['PH', 'Philippines', '63', '### ### ####'], ['US', 'United States', '1', '### ### ####'], ['AU', 'Australia', '61', '### ### ###'], ['JP', 'Japan', '81', '## #### ####']];
+const field = document.getElementById('field'), cc = document.getElementById('cc'), tel = document.getElementById('tel'), pop = document.getElementById('pop'), q = document.getElementById('q'), lst = document.getElementById('lst'), msg = document.getElementById('msg');
+let cur = C[0], shown = C, act = 0, touched = false;
+const need = () => cur[3].replace(/[^#]/g, '').length;
+function fmt(d){ let o = '', i = 0; for (const ch of cur[3]){ if (i >= d.length) break; o += ch === '#' ? d[i++] : ch; } return o; }
+function setC(c){ cur = c; cc.innerHTML = '<span class="bd" aria-hidden="true">' + c[0] + '</span>+' + c[2]; cc.setAttribute('aria-label', 'Country: ' + c[1] + ', dialling code plus ' + c[2] + '. Change country'); tel.placeholder = fmt('7'.repeat(need())).replace(/7/g, '0'); retype(); }
+function retype(){ const before = tel.value.slice(0, tel.selectionStart || 0).replace(/\D/g, '').length, d = tel.value.replace(/\D/g, '').slice(0, need()); tel.value = fmt(d);
+  let pos = 0, seen = 0; while (pos < tel.value.length && seen < before){ if (/\d/.test(tel.value[pos])) seen++; pos++; } if (document.activeElement === tel) tel.setSelectionRange(pos, pos); check(false); }
+function check(force){ const n = tel.value.replace(/\D/g, '').length, left = need() - n, bad = (touched || force) && left > 0;
+  field.classList.toggle('bad', bad); tel.setAttribute('aria-invalid', bad); msg.className = 'msg' + (bad ? ' bad' : left === 0 ? ' ok' : '');
+  msg.textContent = left === 0 ? 'Looks right: +' + cur[2] + ' ' + tel.value : bad ? (n ? left + ' more ' + (left === 1 ? 'digit' : 'digits') + ' needed for ' + cur[1] + '.' : 'Enter your mobile number.') : cur[1] + ' numbers have ' + need() + ' digits after +' + cur[2] + '.'; return left === 0; }
+function list(){ const s = q.value.trim().toLowerCase(); shown = C.filter(c => c[1].toLowerCase().includes(s) || c[2].startsWith(s.replace('+', '')) && s); if (!s) shown = C; act = Math.max(0, Math.min(act, shown.length - 1));
+  lst.innerHTML = shown.map((c, i) => '<li role="option" id="c' + i + '" aria-selected="' + (i === act) + '"><span class="bd" aria-hidden="true">' + c[0] + '</span>' + c[1] + '<small>+' + c[2] + '</small></li>').join('') || '<li role="option" aria-disabled="true">No country found</li>';
+  if (shown.length) q.setAttribute('aria-activedescendant', 'c' + act); else q.removeAttribute('aria-activedescendant'); lst.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' }); }
+function show(on, to){ pop.classList.toggle('on', on); cc.setAttribute('aria-expanded', on); if (on){ q.value = ''; act = C.indexOf(cur); list(); q.focus(); } else if (to) to.focus(); }
+cc.addEventListener('click', () => show(!pop.classList.contains('on'), cc));
+q.addEventListener('input', () => { act = 0; list(); });
+q.addEventListener('keydown', e => { if (e.key === 'Escape'){ e.preventDefault(); show(false, cc); } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); if (shown.length){ act = (act + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length; list(); } } else if (e.key === 'Enter'){ e.preventDefault(); if (shown[act]){ setC(shown[act]); show(false, tel); } } });
+lst.addEventListener('click', e => { const li = e.target.closest('li[id]'); if (!li) return; setC(shown[+li.id.slice(1)]); show(false, tel); });
+addEventListener('pointerdown', e => { if (pop.classList.contains('on') && !pop.contains(e.target) && !cc.contains(e.target)) show(false); });
+tel.addEventListener('input', retype); tel.addEventListener('blur', () => { touched = tel.value !== ''; check(false); });
+document.getElementById('form').addEventListener('submit', e => { e.preventDefault(); if (check(true)) msg.textContent = 'Test text sent to +' + cur[2] + ' ' + tel.value + '.'; else tel.focus(); });
+setC(C[0]);
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Battery Charge · Motion Commons</title>
+<!-- Battery Charge. Free to use (MIT). A battery icon fills cell by cell. Pure CSS (or a tiny inline SVG), no script. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0f1115;--fg:#f2f3f5;--mute:#8d93a0;--acc:#7cc4ff;--acc2:#ffcf5a;--soft:#1d2129}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.l{width:70px;height:34px;border:3px solid var(--fg);border-radius:7px;padding:3px;display:flex;gap:3px;position:relative}.l::after{content:"";position:absolute;right:-8px;top:9px;width:5px;height:10px;border-radius:0 3px 3px 0;background:var(--fg)}.l i{flex:1;border-radius:2px;background:var(--acc);opacity:0;animation:c 2s steps(1) infinite}.l i:nth-child(2){animation-delay:.4s}.l i:nth-child(3){animation-delay:.8s}.l i:nth-child(4){animation-delay:1.2s}@keyframes c{0%{opacity:0}1%,80%{opacity:1}100%{opacity:0}}
+.card{display:grid;gap:18px;justify-items:center;padding:36px 44px;border-radius:20px;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:4s!important}}
+</style>
+</head>
+<body>
+<div class="card"><div role="status" aria-label="Loading"><div class="l"><i></i><i></i><i></i><i></i></div></div><p class="hint">Just a moment…</p></div>
+</body>
+</html>

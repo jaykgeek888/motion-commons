@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outline to Fill Text · Motion Commons</title>
+<!-- Outline to Fill Text. Free to use (MIT). Large outlined lines sit one above another. As the page scrolls, colour rises through each line from left to right in step with its position. Hovering a line fills it completely. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#111;--fg:#f5f1e8;--mute:#8d887c;--acc:#ffb703}
+
+body{background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.pad{min-height:70vh;display:grid;place-content:center;text-align:center;color:var(--mute);padding:24px}
+.lines{padding:0 clamp(20px,6vw,90px);display:grid;gap:.1em}
+.ln{position:relative;font-size:clamp(44px,10.500vw,150px);line-height:1;font-weight:850;letter-spacing:-.04em;text-transform:uppercase;color:transparent;-webkit-text-stroke:1.5px rgba(245,241,232,.45);width:max-content;max-width:100%;outline:0;cursor:default}
+.ln span{position:absolute;inset:0;color:var(--c,var(--fg));-webkit-text-stroke:0;clip-path:inset(0 calc((1 - var(--p,0)) * 100%) 0 0);white-space:nowrap}
+.ln:hover span,.ln:focus-visible span{clip-path:inset(0);transition:clip-path .5s cubic-bezier(.3,1,.3,1)} .ln:nth-child(2){--c:var(--acc)} .ln:nth-child(4){--c:#fb8500}
+@media (prefers-reduced-motion:reduce){.ln span{clip-path:none}}
+</style>
+</head>
+<body>
+<div class="pad"><p>Scroll down slowly.</p></div>
+<div class="lines" id="lines"><p class="ln" tabindex="0">Loud colour</p><p class="ln" tabindex="0">Quiet rooms</p><p class="ln" tabindex="0">Paint mixed</p><p class="ln" tabindex="0">By hand</p></div>
+<div class="pad"><p>Scroll back up and the colour drains away again.</p></div>
+<script>
+const lines = [...document.querySelectorAll('.ln')]; let queued = false;
+lines.forEach(l => { const s = document.createElement('span'); s.textContent = l.textContent; s.setAttribute('aria-hidden', 'true'); l.append(s); });
+function update(){ queued = false; const a = innerHeight * .85, b = innerHeight * .35;
+  lines.forEach(l => { const r = l.getBoundingClientRect(), mid = r.top + r.height / 2; l.style.setProperty('--p', Math.max(0, Math.min(1, (a - mid) / (a - b))).toFixed(3)); }); }
+addEventListener('scroll', () => { if (!queued){ queued = true; requestAnimationFrame(update); } }, { passive: true }); addEventListener('resize', update); update();
+</script>
+</body>
+</html>

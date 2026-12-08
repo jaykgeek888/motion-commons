@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Typing Code Window · Motion Commons</title>
+<!-- Typing Code Window. Free to use (MIT). A small editor window that writes its code one character at a time, in colour, then lets you copy it. Useful beside a headline on a developer page. The full code is in the page from the start, so it can be read and copied before the typing ends. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0f1117;--fg:#e6e8ef;--mute:#7d8498;--panel:#171a22;--acc:#8fb0ff}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn{font:650 15px/1 inherit;padding:13px 20px;border-radius:999px;border:0;background:var(--fg);color:var(--bg);cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.win{width:min(620px,100%);border-radius:16px;background:var(--panel);box-shadow:0 30px 70px rgba(0,0,0,.5),inset 0 0 0 1px #262a36;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #232733} .bar i{width:11px;height:11px;border-radius:50%;background:#30364a} .bar span{margin:0 auto 0 8px;color:var(--mute);font:500 13.5px/1 ui-monospace,Menlo,monospace}
+.bar button{font:600 13px/1 inherit;padding:8px 11px;border-radius:8px;border:0;background:#242937;color:var(--fg);cursor:pointer} .bar button.ok{color:#7ddba3}
+.code{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;padding:16px;overflow-x:auto;font:500 14.5px/1.7 ui-monospace,"SF Mono",Menlo,monospace;min-height:13.6em}
+.nums{color:#4a5066;text-align:right;user-select:none;white-space:pre} pre{font:inherit;white-space:pre;tab-size:2}
+.k{color:#c792ea} .s{color:#b5e08a} .f{color:#8fb0ff} .n{color:#f0a36a} .c{color:#6b7389;font-style:italic}
+.caret{display:inline-block;width:.55em;height:1.15em;margin-bottom:-.2em;background:var(--acc);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.caret{animation:none}}
+</style>
+</head>
+<body>
+<div class="win"><div class="bar"><i></i><i></i><i></i><span>greet.js</span><button type="button" id="replay">Replay</button><button type="button" id="copy">Copy</button></div>
+  <div class="code"><div class="nums" id="nums" aria-hidden="true">1</div><pre id="out" aria-hidden="true"></pre></div><pre class="sr" id="full"></pre></div>
+<script>
+const tokens = [['// say hello to everyone on the list\n', 'c'], ['const', 'k'], [' names = [', ''], ["'Ada'", 's'], [', ', ''], ["'Grace'", 's'], [', ', ''], ["'Katherine'", 's'], ['];\n\n', ''], ['function', 'k'], [' ', ''], ['greet', 'f'], ['(name, hour = ', ''], ['9', 'n'], [') {\n  ', ''], ['const', 'k'], [' part = hour < ', ''], ['12', 'n'], [' ? ', ''], ["'morning'", 's'], [' : ', ''], ["'afternoon'", 's'], [';\n  ', ''], ['return', 'k'], [' ', ''], ['`Good ${part}, ${name}.`', 's'], [';\n}\n\n', ''], ['names.', ''], ['forEach', 'f'], ['(n => console.', ''], ['log', 'f'], ['(', ''], ['greet', 'f'], ['(n)));', '']];
+const out = document.getElementById('out'), nums = document.getElementById('nums'), copy = document.getElementById('copy'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+const all = tokens.map(t => t[0]).join(''); document.getElementById('full').textContent = all; let timer = 0;
+function lines(n){ nums.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n'); }
+function run(){
+  clearTimeout(timer); out.textContent = ''; const caret = document.createElement('span'); caret.className = 'caret'; out.append(caret);
+  if (calm.matches){ tokens.forEach(t => { const s = document.createElement('span'); s.className = t[1]; s.textContent = t[0]; out.insertBefore(s, caret); }); lines(all.split('\n').length); return; }
+  let ti = 0, ci = 0, span = null, n = 1; lines(1);
+  (function type(){
+    if (ti >= tokens.length) return; if (!span){ span = document.createElement('span'); span.className = tokens[ti][1]; out.insertBefore(span, caret); }
+    const ch = tokens[ti][0][ci++]; span.textContent += ch; if (ch === '\n') lines(++n);
+    if (ci >= tokens[ti][0].length){ ti++; ci = 0; span = null; }
+    timer = setTimeout(type, ch === '\n' ? 260 : 18 + Math.random() * 36);
+  })();
+}
+document.getElementById('replay').addEventListener('click', run);
+copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(all); copy.textContent = 'Copied ✓'; } catch (e) { copy.textContent = 'Not allowed'; } copy.classList.add('ok'); setTimeout(() => { copy.textContent = 'Copy'; copy.classList.remove('ok'); }, 1600); });
+run();
+</script>
+</body>
+</html>

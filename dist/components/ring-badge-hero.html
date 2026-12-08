@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spinning Badge Hero · Motion Commons</title>
+<!-- Spinning Badge Hero. Free to use (MIT). The headline is filled with a slowly shifting gradient. Beside it a circular stamp of text rotates around an arrow; hovering or focusing it spins it faster. The circle of text is real SVG text on a path. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#faf6ef;--fg:#191613;--mute:#6f675d;--acc:#e0452f}
+
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.hero{min-height:100vh;display:grid;align-content:center;gap:22px;padding:clamp(24px,7vw,96px);max-width:1200px;margin:0 auto;position:relative}
+h1{font-size:clamp(44px,9vw,128px);line-height:.94;letter-spacing:-.045em;font-weight:800;max-width:11ch;background:linear-gradient(100deg,#e0452f,#f2a03d 25%,#2e7d6b 50%,#3b55e6 75%,#e0452f) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hue 12s ease-in-out infinite alternate}
+.hero p{color:var(--mute);max-width:40ch;font-size:19px}
+.badge{position:absolute;right:clamp(24px,8vw,120px);top:clamp(24px,14vh,140px);width:clamp(120px,15vw,180px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:var(--fg);text-decoration:none}
+.badge svg.ring{position:absolute;inset:0;width:100%;height:100%} .badge text{font:600 11.5px system-ui,sans-serif;letter-spacing:.14em;fill:currentColor;text-transform:uppercase}
+.badge .mid{width:42%;aspect-ratio:1;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;transition:transform .35s cubic-bezier(.3,1.5,.5,1),background .3s}
+.badge .mid svg{width:44%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s}
+.badge:hover .mid,.badge:focus-visible .mid{transform:scale(1.12);background:var(--acc)} .badge:hover .mid svg,.badge:focus-visible .mid svg{transform:translate(2px,-2px)}
+.badge:focus-visible{outline:3px solid var(--acc);outline-offset:6px}
+@keyframes hue{to{background-position:100% 0}}
+@media (max-width:700px){.badge{position:static;justify-self:start;order:3}}
+@media (prefers-reduced-motion:reduce){h1{animation:none}}
+</style>
+</head>
+<body>
+<section class="hero"><h1>Colour that keeps its promise</h1><p>Small-batch house paint mixed to order, with a sample pot in the post before you commit.</p>
+  <a class="badge" href="#" aria-label="Order a free sample pot"><svg class="ring" id="ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="circ" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0"/></defs><text><textPath href="#circ">Free sample pot · Posted tomorrow · Free sample pot · Posted tomorrow · </textPath></text></svg>
+    <span class="mid" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15L15 5M7 5h8v8"/></svg></span></a></section>
+<script>
+const badge = document.querySelector('.badge'), ring = document.getElementById('ring');
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const spin = ring.animate({ transform: ['rotate(0)', 'rotate(360deg)'] }, { duration: 16000, iterations: Infinity });
+  let rate = 1, want = 1, raf = 0;
+  const ease = () => { rate += (want - rate) * .08; spin.playbackRate = rate; raf = Math.abs(want - rate) > .01 ? requestAnimationFrame(ease) : 0; };   // glide between speeds instead of jumping
+  const set = v => { want = v; if (!raf) raf = requestAnimationFrame(ease); };
+  ['pointerenter', 'focus'].forEach(ev => badge.addEventListener(ev, () => set(3.5)));
+  ['pointerleave', 'blur'].forEach(ev => badge.addEventListener(ev, () => set(1)));
+}
+</script>
+</body>
+</html>

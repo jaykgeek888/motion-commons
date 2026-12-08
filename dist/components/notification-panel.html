@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notification Panel · Motion Commons</title>
+<!-- Notification Panel. Free to use (MIT). A bell button shows how many notifications are unread. Its panel lists them, lets you switch between all and unread, and marks one as read when you click it. New arrivals make the bell swing and the count pop. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eff1f5;--fg:#161a24;--mute:#6a7184;--panel:#fff;--acc:#e5484d;--tint:#eef3ff}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+body{align-content:start;padding-top:48px}
+.top{position:relative;width:min(420px,100%);display:flex;justify-content:space-between;align-items:center;padding:12px 14px 12px 20px;border-radius:18px;background:var(--panel);box-shadow:0 8px 24px rgba(30,35,70,.08)}
+.top b{font-size:18px;letter-spacing:-.02em}
+.bell{position:relative;width:44px;height:44px;border-radius:12px;border:0;background:#f1f3f8;cursor:pointer;display:grid;place-items:center;color:var(--fg)} .bell svg{width:22px;height:22px;transform-origin:50% 10%} .bell.ring svg{animation:swing .7s ease}
+.count{position:absolute;right:-4px;top:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--acc);color:#fff;font:700 12px/20px system-ui;text-align:center;box-shadow:0 0 0 2px var(--panel);transition:transform .2s} .count.pop{animation:pop .35s} .count[hidden]{display:none}
+.panel{position:absolute;right:0;top:calc(100% + 10px);z-index:5;width:min(380px,calc(100vw - 40px));border-radius:18px;background:var(--panel);box-shadow:0 24px 60px rgba(20,25,60,.22),0 0 0 1px rgba(20,25,60,.06);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.97);transform-origin:100% 0;transition:opacity .16s,transform .24s cubic-bezier(.3,1.3,.5,1),visibility 0s .16s}
+.panel.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.ph{display:flex;align-items:center;gap:6px;padding:12px 12px 8px} .ph button{font:600 14px/1 inherit;padding:8px 12px;border-radius:999px;border:0;background:none;color:var(--mute);cursor:pointer} .ph button[aria-pressed=true]{background:var(--fg);color:#fff} .ph .all{margin-left:auto;color:#3559e0}
+.items{list-style:none;padding:0 8px 8px;max-height:310px;overflow:auto}
+.items button{width:100%;display:flex;gap:12px;align-items:flex-start;padding:11px;border:0;border-radius:12px;background:none;text-align:left;font:inherit;color:var(--fg);cursor:pointer;transition:background .5s} .items button:hover{background:#f4f5f9}
+.items li.new button{background:var(--tint)} .items li.in{animation:drop .4s cubic-bezier(.3,1.2,.4,1)}
+.ini{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--c);color:#fff;font:700 13px/1 system-ui}
+.items p{font-size:14.5px;line-height:1.35;flex:1} .items small{display:block;color:var(--mute);margin-top:2px}
+.dot{width:9px;height:9px;border-radius:50%;background:#3559e0;margin-top:6px;flex:none;transition:transform .3s,opacity .3s} .items li:not(.new) .dot{transform:scale(0);opacity:0}
+.none{padding:30px 16px;text-align:center;color:var(--mute);font-size:15px}
+.demo{font:600 14.5px/1 inherit;padding:12px 16px;border-radius:999px;border:0;background:var(--panel);color:var(--fg);cursor:pointer;box-shadow:0 2px 8px rgba(30,35,70,.1)}
+@keyframes swing{20%{transform:rotate(16deg)}40%{transform:rotate(-13deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}} @keyframes pop{40%{transform:scale(1.35)}} @keyframes drop{from{opacity:0;transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){.panel,.items button,.dot{transition:none}.bell.ring svg,.count.pop,.items li.in{animation:none}}
+</style>
+</head>
+<body>
+<div class="top" id="top"><b>Field Notes</b>
+  <button class="bell" id="bell" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.500 7.500 2.500 7.500h-17S6 15 6 9"/><path d="M10 20a2.200 2.200 0 0 0 4 0"/></svg><span class="count" id="count"></span></button>
+  <div class="panel" id="panel"><div class="ph"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="new" aria-pressed="false">Unread</button><button class="all" type="button" id="readall">Mark all read</button></div><ul class="items" id="items"></ul></div></div>
+<button class="demo" id="demo" type="button">Send me a test notification</button>
+<script>
+const bell = document.getElementById('bell'), panel = document.getElementById('panel'), items = document.getElementById('items'), count = document.getElementById('count');
+let rows = [['Priya', '#7a4fe0', 'Priya commented on your sketch of the weir.', '4 min ago', 1], ['Otis', '#d2622f', 'Otis shared “Moth trap results, June”.', '1 hour ago', 1], ['Wren', '#1f8f6b', 'Wren invited you to the Saturday bird count.', 'Yesterday', 0], ['Club', '#2f6fd2', 'Your membership renews next week.', 'Monday', 0]], filter = 'all', seq = 0;
+const extra = [['Halima', '#c2417a', 'Halima added three photos to “Hedgerow survey”.'], ['Jonas', '#3a8f2f', 'Jonas replied: “Definitely a reed bunting.”'], ['Club', '#2f6fd2', 'New walk posted: dusk at the old quarry.']];
+function draw(fresh){
+  const shown = rows.map((r, i) => [r, i]).filter(x => filter === 'all' || x[0][4]);
+  items.innerHTML = shown.length ? shown.map((x, n) => '<li class="' + (x[0][4] ? 'new' : '') + (fresh && n === 0 ? ' in' : '') + '"><button type="button" data-i="' + x[1] + '"><span class="ini" style="--c:' + x[0][1] + '">' + x[0][0][0] + '</span><p>' + x[0][2] + '<small>' + x[0][3] + '</small></p><i class="dot"></i><span hidden>' + (x[0][4] ? 'Unread' : '') + '</span></button></li>').join('') : '<li class="none">You are all caught up.</li>';
+  const n = rows.filter(r => r[4]).length; count.hidden = !n; if (count.textContent !== String(n)){ count.textContent = n; count.classList.remove('pop'); void count.offsetWidth; count.classList.add('pop'); }
+  bell.setAttribute('aria-label', 'Notifications, ' + n + ' unread');
+}
+function show(on, refocus){ panel.classList.toggle('on', on); panel.inert = !on; bell.setAttribute('aria-expanded', on); if (!on && refocus) bell.focus(); }
+bell.addEventListener('click', () => show(!panel.classList.contains('on')));
+items.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; rows[+b.dataset.i][4] = 0; b.parentElement.classList.remove('new'); setTimeout(draw, filter === 'new' ? 350 : 0); });
+panel.querySelector('.ph').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'readall') rows.forEach(r => r[4] = 0); else { filter = b.dataset.f; panel.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b)); } draw(); });
+document.getElementById('demo').addEventListener('click', () => { const x = extra[seq++ % extra.length]; rows.unshift([x[0], x[1], x[2], 'Just now', 1]); draw(true); bell.classList.remove('ring'); void bell.offsetWidth; bell.classList.add('ring'); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && panel.classList.contains('on')) show(false, true); });
+addEventListener('pointerdown', e => { if (!document.getElementById('top').contains(e.target)) show(false); });
+panel.inert = true; draw();
+</script>
+</body>
+</html>

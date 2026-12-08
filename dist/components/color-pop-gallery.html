@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colour Pop Gallery · Motion Commons</title>
+<!-- Colour Pop Gallery. Free to use (MIT). A row of black-and-white photos. The one you point at or focus floods back into colour, grows to take more of the row, and its caption slides up, while the others dim. Width changes use flex-grow so the row always fills its space; the colour change is a CSS filter transition. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#121212;--fg:#f5f2ec;--mute:#9a958c;--acc:#ff5d3a}
+body{min-height:100vh;display:grid;place-content:center;gap:24px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:40px clamp(16px,4vw,48px)}
+h1{font-size:clamp(28px,4vw,46px);letter-spacing:-.03em;line-height:1.05}
+h1 em{font-style:normal;color:var(--acc)}
+.row{display:flex;gap:10px;height:min(62vh,520px);width:min(1100px,92vw)}
+@media (max-width:640px){.row{flex-direction:column;height:auto}.row a{height:110px}.row a.on{height:260px}}
+.row a{position:relative;flex:1 1 0;min-width:0;border-radius:16px;overflow:hidden;color:#fff;text-decoration:none;transition:flex-grow .6s cubic-bezier(.2,.9,.3,1),height .6s cubic-bezier(.2,.9,.3,1),opacity .4s}
+.row img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1) contrast(1.1) brightness(.8);transform:scale(1.08);transition:filter .7s,transform 1.2s cubic-bezier(.2,.9,.3,1)}
+.row a.on{flex-grow:3.2}
+.row a.on img{filter:none;transform:scale(1)}
+.row.has-on a:not(.on){opacity:.55}
+.cap{position:absolute;left:16px;right:16px;bottom:14px;transform:translateY(20px);opacity:0;transition:.5s .1s}
+.cap b{display:block;font-size:20px;letter-spacing:-.01em} .cap span{font-size:13px;color:#e8e2d8}
+.row a.on .cap{transform:none;opacity:1}
+.row a::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.65));opacity:0;transition:opacity .5s}
+.row a.on::after{opacity:1} .cap{z-index:1}
+.row a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.row a,.row img,.cap{transition:none}}
+</style>
+</head>
+<body>
+<h1>Sounds of the <em>season</em></h1>
+<div class="row" id="row">
+  <a href="#"><img src="../../public/img/music/p0.webp" alt="A vinyl record"><span class="cap"><b>Vinyl night</b><span>Fridays · bring a record</span></span></a>
+  <a href="#"><img src="../../public/img/music/p1.webp" alt="An electric guitar"><span class="cap"><b>Open stage</b><span>Wednesdays · 10-minute slots</span></span></a>
+  <a href="#"><img src="../../public/img/music/p2.webp" alt="A band on stage under lights"><span class="cap"><b>Headliners</b><span>Saturdays · doors at 8</span></span></a>
+  <a href="#"><img src="../../public/img/music/p3.webp" alt="A studio microphone"><span class="cap"><b>Podcast room</b><span>Book by the hour</span></span></a>
+  <a href="#"><img src="../../public/img/music/p4.webp" alt="A woman listening on headphones"><span class="cap"><b>Listening bar</b><span>Every day from 5</span></span></a>
+</div>
+<script>
+const row = document.getElementById('row'), items = [...row.children];
+const pick = a => { items.forEach(o => o.classList.toggle('on', o === a)); row.classList.toggle('has-on', !!a); };
+items.forEach(a => { a.addEventListener('pointerenter', () => pick(a)); a.addEventListener('focus', () => pick(a)); });
+row.addEventListener('pointerleave', () => { if (!row.contains(document.activeElement)) pick(null); });
+row.addEventListener('focusout', e => { if (!row.contains(e.relatedTarget)) pick(null); });
+</script>
+</body>
+</html>

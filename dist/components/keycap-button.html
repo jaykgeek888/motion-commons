@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keycap Press Button · Motion Commons</title>
+<!-- Keycap Press Button. Free to use (MIT). Each button sits on a darker base and travels down into it when pressed, like a key on a keyboard. Colours come from one custom property per button. No JavaScript. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#efe7dc;--fg:#231c14;--mute:#7c7062}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.row{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+
+.btn{--c:#f25c3d;--edge:color-mix(in srgb,var(--c) 62%,#000);font:700 17px/1 inherit;padding:18px 30px;border:0;border-radius:16px;background:var(--c);color:#fff;cursor:pointer;
+  box-shadow:0 7px 0 var(--edge),0 12px 18px rgba(40,25,10,.22);transform:translateY(0);transition:transform .12s cubic-bezier(.3,.7,.4,1.4),box-shadow .12s;-webkit-tap-highlight-color:transparent}
+.btn:hover{transform:translateY(-2px);box-shadow:0 9px 0 var(--edge),0 16px 22px rgba(40,25,10,.24)}
+.btn:active{transform:translateY(6px);box-shadow:0 1px 0 var(--edge),0 3px 6px rgba(40,25,10,.2);transition-duration:.05s}
+.btn.b{--c:#2f7df6} .btn.c{--c:#ffd23f;color:#3a2c00} .btn.d{--c:#fffaf2;color:var(--fg)}
+.key{width:62px;height:62px;padding:0;font-size:20px;border-radius:14px}
+.btn:focus-visible{outline:3px solid var(--fg);outline-offset:6px}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="row">
+  <button class="btn" type="button">Play now</button>
+  <button class="btn b" type="button">Join a room</button>
+  <button class="btn c" type="button">Daily puzzle</button>
+</div>
+<div class="row">
+  <button class="btn d key" type="button" aria-label="Up">↑</button><button class="btn d key" type="button" aria-label="Left">←</button><button class="btn d key" type="button" aria-label="Down">↓</button><button class="btn d key" type="button" aria-label="Right">→</button>
+</div>
+<p class="hint">Press and hold to feel the travel.</p>
+</body>
+</html>

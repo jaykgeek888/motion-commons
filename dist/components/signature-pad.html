@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signature Pad · Motion Commons</title>
+<!-- Signature Pad. Free to use (MIT). Sign on the dotted line. Strokes are smoothed as you draw and get slightly thinner when you move fast, like ink. Undo removes the last stroke, and anyone who cannot draw can type their name instead. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#e9ebef;--fg:#161922;--mute:#6a7084;--panel:#fff;--acc:#1f3fd0;--ink:#16224f}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.card{width:min(460px,100%);border-radius:22px;background:var(--panel);box-shadow:0 14px 36px rgba(20,25,60,.1);padding:22px;display:grid;gap:14px}
+.card h1{font-size:21px;letter-spacing:-.015em} .card p{color:var(--mute);font-size:15px}
+.pad{position:relative;height:190px;border-radius:14px;background:#f7f8fb;box-shadow:inset 0 0 0 1.5px #dfe2ea;overflow:hidden}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.pad::after{content:"";position:absolute;left:24px;right:24px;bottom:46px;border-bottom:1.5px dashed #c5c9d6;pointer-events:none}
+.pad span{position:absolute;left:24px;bottom:18px;color:#9aa0b2;font-size:13.5px;pointer-events:none;transition:opacity .2s} .pad.used span{opacity:0}
+.typed{display:none;height:190px;border-radius:14px;background:#f7f8fb;box-shadow:inset 0 0 0 1.5px #dfe2ea;padding:20px 24px;align-content:space-between} .mode-type .typed{display:grid} .mode-type .pad{display:none}
+.typed output{font:44px/1.1 "Snell Roundhand","Segoe Script","Brush Script MT",cursive;color:var(--ink);min-height:56px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-bottom:1.5px dashed #c5c9d6;padding-bottom:10px}
+.typed input{font:inherit;padding:10px 12px;border-radius:10px;border:1.5px solid #d5d9e4;width:100%}
+.tools{display:flex;gap:8px;flex-wrap:wrap} .tools button{font:600 14.5px/1 inherit;padding:11px 14px;border-radius:11px;border:0;background:#eef0f5;color:var(--fg);cursor:pointer} .tools button:hover{background:#e3e6ef} .tools button:disabled{opacity:.45;cursor:default}
+.tools .go{margin-left:auto;background:var(--acc);color:#fff} .tools .go:hover{background:#1936b8} .tools .go:disabled{background:#b9c1e6;opacity:1}
+</style>
+</head>
+<body>
+<div class="card" id="card"><h1>Sign to collect your parcel</h1><p>Parcel 4471 for Flat 3, left with the concierge.</p>
+  <div class="pad" id="pad"><canvas id="cv" role="img" aria-label="Signature drawing area. Use Type instead to enter your name with the keyboard."></canvas><span>Sign above the line</span></div>
+  <div class="typed"><output id="prev" aria-hidden="true"></output><label class="sr" for="nm">Type your full name</label><input id="nm" placeholder="Type your full name" autocomplete="name"></div>
+  <div class="tools"><button type="button" id="undo" disabled>Undo</button><button type="button" id="clear" disabled>Clear</button><button type="button" id="mode" aria-pressed="false">Type instead</button><button type="button" class="go" id="go" disabled>Accept</button></div>
+  <p class="hint" id="out" role="status"></p></div>
+<script>
+const card = document.getElementById('card'), pad = document.getElementById('pad'), cv = document.getElementById('cv'), ctx = cv.getContext('2d'), nm = document.getElementById('nm');
+const undo = document.getElementById('undo'), clear = document.getElementById('clear'), go = document.getElementById('go'), modeBtn = document.getElementById('mode'), out = document.getElementById('out');
+let strokes = [], cur = null, typing = false;
+function size(){ const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; if (!r.width) return; cv.width = r.width * d; cv.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0); paint(); }
+function paint(){
+  ctx.clearRect(0, 0, cv.width, cv.height); ctx.strokeStyle = ctx.fillStyle = getComputedStyle(card).getPropertyValue('--ink'); ctx.lineCap = ctx.lineJoin = 'round';
+  strokes.forEach(s => {
+    if (s.length < 2){ ctx.beginPath(); ctx.arc(s[0].x, s[0].y, 1.4, 0, 7); ctx.fill(); return; }
+    for (let i = 1; i < s.length; i++){ const a = s[i - 1], b = s[i], p = s[i - 2] || a;                 // quadratic through midpoints, width from speed
+      ctx.beginPath(); ctx.lineWidth = b.w; ctx.moveTo((p.x + a.x) / 2, (p.y + a.y) / 2); ctx.quadraticCurveTo(a.x, a.y, (a.x + b.x) / 2, (a.y + b.y) / 2); ctx.stroke(); }
+  });
+}
+function sync(){ const has = typing ? nm.value.trim().length > 1 : strokes.length > 0; pad.classList.toggle('used', strokes.length > 0); undo.disabled = clear.disabled = typing || !strokes.length; go.disabled = !has; }
+function pt(e){ const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: e.timeStamp }; }
+cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (err) {} cur = [Object.assign(pt(e), { w: 2.4 })]; strokes.push(cur); paint(); sync(); out.textContent = ''; });
+cv.addEventListener('pointermove', e => { if (!cur) return; const p = pt(e), l = cur[cur.length - 1], d = Math.hypot(p.x - l.x, p.y - l.y); if (d < 1.5) return; const v = d / Math.max(1, p.t - l.t); p.w = l.w + (Math.max(1.1, 3.2 - v * 1.4) - l.w) * .35; cur.push(p); paint(); });
+['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, () => { cur = null; }));
+undo.addEventListener('click', () => { strokes.pop(); paint(); sync(); });
+clear.addEventListener('click', () => { strokes = []; paint(); sync(); });
+modeBtn.addEventListener('click', () => { typing = !typing; card.classList.toggle('mode-type', typing); modeBtn.setAttribute('aria-pressed', typing); modeBtn.textContent = typing ? 'Draw instead' : 'Type instead'; if (typing) nm.focus(); else size(); sync(); });
+nm.addEventListener('input', () => { document.getElementById('prev').textContent = nm.value; sync(); });
+go.addEventListener('click', () => { out.textContent = typing ? 'Accepted, signed as ' + nm.value.trim() + '.' : 'Accepted. Signature saved with ' + strokes.length + (strokes.length === 1 ? ' stroke.' : ' strokes.'); });
+addEventListener('resize', size); size();
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accordion Gallery · Motion Commons</title>
+<!-- Accordion Gallery. Free to use (MIT). A row of tall picture panels; the one you point at, focus or tap opens wide
+     and shows its caption. CSS does the motion; the script only remembers which panel is open.
+     Replace the pictures and text. On narrow screens the panels stack and open downwards. -->
+<style>
+:root{--bg:#f2ede7;--fg:#1f1b16;--mute:#7b7266;--acc:#c2532d}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:28px 20px}
+.acc{display:flex;gap:10px;width:min(1040px,100%);height:min(64vh,460px)}
+.acc button{position:relative;flex:1;min-width:0;border:0;padding:0;border-radius:20px;overflow:hidden;cursor:pointer;text-align:left;color:#fff;font:inherit;
+  background:linear-gradient(160deg,#b98f6a,#3f5d57);transition:flex .65s cubic-bezier(.3,.9,.3,1)}
+.acc button[aria-expanded=true]{flex:5}
+.acc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.3,.9,.3,1),filter .6s;filter:saturate(.55) brightness(.8)}
+.acc button[aria-expanded=true] img{filter:none;transform:scale(1.04)}
+.acc button::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),transparent 55%)}
+.cap{position:absolute;z-index:1;left:22px;right:22px;bottom:20px;min-width:240px;opacity:0;transform:translateY(12px);transition:opacity .3s,transform .5s}
+.acc button[aria-expanded=true] .cap{opacity:1;transform:none;transition-delay:.22s}
+.cap b{display:block;font-size:clamp(20px,2.4vw,30px);line-height:1.1;letter-spacing:-.02em}
+.cap span{display:block;margin-top:6px;font-size:15px;opacity:.86;max-width:36ch}
+.tab{position:absolute;z-index:1;left:0;right:0;bottom:22px;text-align:center;font-weight:600;font-size:14px;writing-mode:vertical-rl;margin:auto;width:max-content;transition:opacity .25s}
+.acc button[aria-expanded=true] .tab{opacity:0}
+.acc button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (max-width:640px){
+  .acc{flex-direction:column;height:auto}
+  .acc button{flex:none;height:64px;transition:height .55s cubic-bezier(.3,.9,.3,1)}
+  .acc button[aria-expanded=true]{height:260px}
+  .tab{writing-mode:horizontal-tb;bottom:20px;left:20px;right:auto;margin:0}
+}
+@media (prefers-reduced-motion:reduce){.acc button,.acc img,.cap{transition:none}}
+</style>
+</head>
+<body>
+<div class="acc" id="acc">
+  <button aria-expanded="true"><img src="../../public/img/realestate/p0.webp" alt=""><span class="tab">Cottage</span><span class="cap"><b>The stone cottage</b><span>Two bedrooms, a wood stove and a ten-minute walk to the water.</span></span></button>
+  <button aria-expanded="false"><img src="../../public/img/realestate/p1.webp" alt=""><span class="tab">Loft</span><span class="cap"><b>The printworks loft</b><span>Open plan, north light and the original beams.</span></span></button>
+  <button aria-expanded="false"><img src="../../public/img/realestate/p2.webp" alt=""><span class="tab">Townhouse</span><span class="cap"><b>The corner townhouse</b><span>Four floors with a garden you can actually sit in.</span></span></button>
+  <button aria-expanded="false"><img src="../../public/img/realestate/p3.webp" alt=""><span class="tab">Cabin</span><span class="cap"><b>The ridge cabin</b><span>Off the grid, on the bus route, sleeps six.</span></span></button>
+  <button aria-expanded="false"><img src="../../public/img/realestate/p4.webp" alt=""><span class="tab">Studio</span><span class="cap"><b>The harbour studio</b><span>Small on purpose. Everything folds away.</span></span></button>
+</div>
+<script>
+const panels = [...document.querySelectorAll('#acc button')];
+const open = p => panels.forEach(x => x.setAttribute('aria-expanded', x === p));
+panels.forEach(p => {
+  p.addEventListener('click', () => open(p));
+  p.addEventListener('focus', () => open(p));
+  p.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') open(p); });
+});
+</script>
+</body>
+</html>

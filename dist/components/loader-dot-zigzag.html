@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zigzag Dots · Motion Commons</title>
+<!-- Zigzag Dots. Free to use (MIT). Two dots swap places along a zigzag. Pure CSS (or a tiny inline SVG), no script. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef3f0;--fg:#14231c;--mute:#62756b;--acc:#1f9d6b;--acc2:#6a4cff;--soft:#d9e6de}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.l{width:80px;height:40px;position:relative}.l i{position:absolute;top:13px;width:14px;height:14px;border-radius:50%;background:var(--acc);animation:a 1.2s ease-in-out infinite}.l i:last-child{background:var(--acc2);animation-name:b}@keyframes a{0%,100%{transform:translateX(0)}50%{transform:translate(66px,-12px)}}@keyframes b{0%,100%{transform:translateX(66px)}50%{transform:translate(0,12px)}}
+.card{display:grid;gap:18px;justify-items:center;padding:36px 44px;border-radius:20px;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:4s!important}}
+</style>
+</head>
+<body>
+<div class="card"><div role="status" aria-label="Loading"><div class="l"><i></i><i></i></div></div><p class="hint">Just a moment…</p></div>
+</body>
+</html>

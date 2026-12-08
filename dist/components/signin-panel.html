@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign-in Panel · Motion Commons</title>
+<!-- Sign-in Panel. Free to use (MIT). A sign-in form with labels that float up, a show/hide password button,
+     messages that say what to fix, a shake when something is wrong and a tick when it works.
+     This file sends nothing anywhere: signIn() below is a stand-in. Replace it with a request to your own server
+     and keep the checks on the server too. -->
+<style>
+:root{--bg:#e8ebf3;--panel:#fff;--fg:#141826;--mute:#687089;--line:#cfd5e2;--acc:#3346d3;--bad:#c62f3d;--ok:#1d8a5a}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:center;background:radial-gradient(80% 60% at 70% 10%,#d5dcf7,transparent),var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+form{width:min(400px,100%);padding:34px 30px 30px;border-radius:24px;background:var(--panel);box-shadow:0 30px 70px rgba(30,40,90,.16);animation:up .6s cubic-bezier(.2,.9,.3,1) both}
+h1{font-size:28px;letter-spacing:-.02em;line-height:1.1}
+form > p{color:var(--mute);margin:8px 0 24px;font-size:15px}
+.f{position:relative;margin-bottom:6px}
+.f input{width:100%;font:inherit;padding:24px 14px 8px;border-radius:13px;border:1.5px solid var(--line);background:none;color:var(--fg);outline:0;transition:border-color .2s,box-shadow .2s}
+.f label{position:absolute;left:15px;top:16px;color:var(--mute);pointer-events:none;transform-origin:0 0;transition:transform .2s cubic-bezier(.2,.8,.3,1),color .2s}
+.f input:focus + label,.f input:not(:placeholder-shown) + label{transform:translateY(-10px) scale(.78)}
+.f input:focus{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 16%,transparent)}
+.f input:focus + label{color:var(--acc)}
+.f.bad input{border-color:var(--bad)} .f.bad label{color:var(--bad)}
+.f.pw input{padding-right:70px}
+.eye{position:absolute;right:8px;top:9px;font:600 13px/1 inherit;padding:11px 10px;border:0;border-radius:9px;background:none;color:var(--mute);cursor:pointer}
+.eye:hover{color:var(--fg);background:var(--bg)}
+.err{min-height:22px;font-size:13px;color:var(--bad);padding:2px 4px 0}
+.go{position:relative;width:100%;margin-top:8px;font:650 16px/1 inherit;padding:17px;border-radius:13px;border:0;background:var(--fg);color:#fff;cursor:pointer;transition:background .25s,transform .15s}
+.go:hover{background:var(--acc)} .go:active{transform:scale(.985)}
+.go[aria-busy=true]{color:transparent;pointer-events:none}
+.go[aria-busy=true]::after{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
+.go.done{background:var(--ok);pointer-events:none}
+.alt{margin-top:18px;font-size:14px;color:var(--mute);text-align:center} .alt a{color:var(--fg)}
+form.shake{animation:shake .4s}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px} .f input:focus-visible{outline:0}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){form,form.shake{animation:none}.f label{transition:none}}
+</style>
+</head>
+<body>
+<form id="form" novalidate>
+  <h1>Welcome back</h1>
+  <p>Sign in to see this week's orders.</p>
+  <div class="f"><input id="email" type="email" autocomplete="username" placeholder=" " aria-describedby="e1"><label for="email">Email</label></div>
+  <div class="err" id="e1" aria-live="polite"></div>
+  <div class="f pw"><input id="pw" type="password" autocomplete="current-password" placeholder=" " aria-describedby="e2"><label for="pw">Password</label>
+    <button class="eye" id="eye" type="button" aria-pressed="false" aria-controls="pw">Show</button></div>
+  <div class="err" id="e2" aria-live="polite"></div>
+  <button class="go" id="go">Sign in</button>
+  <p class="alt"><a href="#">Forgot your password?</a></p>
+</form>
+<script>
+const form = document.getElementById('form'), email = document.getElementById('email'), pw = document.getElementById('pw'), go = document.getElementById('go'), eye = document.getElementById('eye');
+// Stand-in. Replace with: fetch('/your-sign-in', { method: 'POST', body: … }) and return true when the server says yes.
+const signIn = async () => { await new Promise(r => setTimeout(r, 1100)); return true; };
+const rules = [
+  [email, 'e1', v => !v ? 'Enter your email address.' : /^\S+@\S+\.\S+$/.test(v) ? '' : 'That email looks incomplete. Check for a missing @ or dot.'],
+  [pw, 'e2', v => !v ? 'Enter your password.' : v.length < 8 ? 'Passwords here are at least 8 characters.' : ''],
+];
+function check(only){
+  let firstBad = null;
+  for (const [input, id, rule] of rules){
+    if (only && input !== only) continue;
+    const msg = rule(input.value.trim());
+    document.getElementById(id).textContent = msg; input.parentElement.classList.toggle('bad', !!msg); input.setAttribute('aria-invalid', !!msg);
+    if (msg && !firstBad) firstBad = input;
+  }
+  return firstBad;
+}
+rules.forEach(([input]) => { input.addEventListener('blur', () => { if (input.value) check(input); }); input.addEventListener('input', () => { if (input.parentElement.classList.contains('bad')) check(input); }); });
+eye.onclick = () => { const show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; eye.textContent = show ? 'Hide' : 'Show'; eye.setAttribute('aria-pressed', show); };
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const bad = check();
+  if (bad){ form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake'); bad.focus(); return; }
+  go.setAttribute('aria-busy', true);
+  const ok = await signIn();
+  go.removeAttribute('aria-busy');
+  if (ok){ go.classList.add('done'); go.textContent = 'Signed in ✓'; setTimeout(() => { go.classList.remove('done'); go.textContent = 'Sign in'; }, 2400); }   // demo only: reset
+  else { document.getElementById('e2').textContent = 'That email and password don\'t match. Try again or reset your password.'; form.classList.add('shake'); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blur Counter · Motion Commons</title>
+<!-- Blur Counter. Free to use (MIT). Numbers blur while they race and sharpen when they stop. Starts when the stats scroll into view. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f2ee;--fg:#1b1a17;--mute:#76716a;--acc:#3b5bfd;--acc2:#ff7a59;--soft:#e7e3dc}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.st{display:flex;flex-wrap:wrap;gap:clamp(20px,5vw,60px);justify-content:center}
+.s{display:grid;gap:6px;justify-items:center;min-width:150px}
+.n{font-size:clamp(44px,8vw,80px);font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;display:flex}
+.l{color:var(--mute);font-size:14px}
+.w{display:inline-block;height:1em;overflow:hidden}.w>span{display:flex;flex-direction:column;transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
+.fl{display:inline-block;perspective:300px}.fl b{display:inline-block;min-width:.62em;padding:0 .04em;margin:0 1px;border-radius:6px;background:var(--soft);transform-origin:50% 50%}
+.rg{width:120px;height:120px;position:relative;display:grid;place-items:center}.rg svg{position:absolute;inset:0;transform:rotate(-90deg)}.rg circle{fill:none;stroke-width:6}.rg .t{stroke:var(--soft)}.rg .f{stroke:var(--acc);stroke-dasharray:339;stroke-dashoffset:339;stroke-linecap:round}.rg .n{font-size:32px}
+.br{width:140px;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.br i{display:block;height:100%;width:0;background:var(--acc);border-radius:3px}
+.pop .s{opacity:0;transform:scale(.6)}.pop .s.on{opacity:1;transform:none;transition:.5s cubic-bezier(.3,1.6,.5,1)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<p class="hint">Numbers blur while they race and sharpen when they stop.</p><div class="st"><div class="s" data-v="1284" data-c=""><span class="n">0</span><span class="l">trees planted</span></div><div class="s" data-v="96" data-c=""><span class="n">0</span><span class="l">percent on time</span></div><div class="s" data-v="47" data-c=""><span class="n">0</span><span class="l">towns visited</span></div></div>
+<script>
+const mode = "blur", rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = (v, s) => (s.dataset.c || '') + (mode === 'money' ? v.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Math.round(v).toLocaleString('en-GB'));
+const ease = { ease: t => 1 - Math.pow(1 - t, 3), spring: t => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2), steps: t => Math.floor(t * 20) / 20, blur: t => 1 - Math.pow(1 - t, 4), money: t => 1 - Math.pow(1 - t, 3), ring: t => 1 - Math.pow(1 - t, 3), bar: t => 1 - Math.pow(1 - t, 3), pop: t => 1 - Math.pow(1 - t, 3) };
+function tween(s, dur = 1800){ const n = s.querySelector('.n'), v = +s.dataset.v, f = s.querySelector('.f'), b = s.querySelector('.br i'), mx = Math.max(...[...document.querySelectorAll('.s')].map(x => +x.dataset.v)), t0 = performance.now();
+  if (rm){ n.textContent = fmt(v, s); if (f) f.style.strokeDashoffset = 339 * (1 - v / mx); if (b) b.style.width = v / mx * 100 + '%'; return; }
+  (function step(now){ const t = Math.min(1, (now - t0) / dur), k = (ease[mode] || ease.ease)(t); n.textContent = fmt(v * k, s);
+    if (mode === 'blur') n.style.filter = 'blur(' + (1 - t) * 4 + 'px)';
+    if (f) f.style.strokeDashoffset = 339 * (1 - k * v / mx); if (b) b.style.width = k * v / mx * 100 + '%';
+    if (t < 1) requestAnimationFrame(step); else n.textContent = fmt(v, s); })(t0); }
+function odo(s, slot){ const n = s.querySelector('.n'), str = (s.dataset.c || '') + Math.round(+s.dataset.v).toLocaleString('en-GB'); n.textContent = '';
+  [...str].forEach((c, k) => { if (!/\d/.test(c)){ n.append(c); return; } const w = document.createElement('span'); w.className = 'w'; const col = document.createElement('span'); const loops = slot ? 3 : 1;
+    for (let j = 0; j < 10 * loops; j++){ const d = document.createElement('span'); d.textContent = j % 10; col.append(d); } w.append(col); n.append(w);
+    const target = slot ? 10 * (loops - 1) + +c : +c; col.style.transitionDuration = rm ? '0s' : (slot ? 1 + k * .25 : 1.6) + 's';
+    requestAnimationFrame(() => requestAnimationFrame(() => col.style.transform = 'translateY(-' + target + 'em)')); }); }
+function flip(s){ const n = s.querySelector('.n'), str = Math.round(+s.dataset.v).toString(); n.innerHTML = [...str].map(() => '<span class="fl"><b>0</b></span>').join(''); const bs = n.querySelectorAll('b');
+  [...str].forEach((c, k) => { let cur = 0; const go = () => { if (cur == c) return; cur++; const b = bs[k]; if (rm){ b.textContent = c; return; } b.animate([{ transform: 'rotateX(0)' }, { transform: 'rotateX(-90deg)' }], { duration: 90 }).onfinish = () => { b.textContent = cur; b.animate([{ transform: 'rotateX(90deg)' }, { transform: 'rotateX(0)' }], { duration: 90 }); setTimeout(go, 60); }; }; setTimeout(go, k * 120); }); }
+function scramble(s){ const n = s.querySelector('.n'), str = Math.round(+s.dataset.v).toLocaleString('en-GB'); let f = 0; if (rm){ n.textContent = str; return; }
+  const id = setInterval(() => { f++; n.textContent = [...str].map((c, k) => /\d/.test(c) && f < 10 + k * 4 ? Math.floor(Math.random() * 10) : c).join(''); if (f > 10 + str.length * 4){ clearInterval(id); n.textContent = str; } }, 45); }
+function run(){ const ss = [...document.querySelectorAll('.s')];
+  ss.forEach((s, k) => { const go = () => mode === 'odo' ? odo(s) : mode === 'slot' ? odo(s, true) : mode === 'flip' ? flip(s) : mode === 'scramble' ? scramble(s) : tween(s);
+    if (mode === 'pop'){ setTimeout(() => { s.classList.add('on'); go(); }, rm ? 0 : k * 450); } else go(); }); }
+const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)){ io.disconnect(); run(); } }, { threshold: .4 }); io.observe(document.querySelector('.st'));
+</script>
+</body>
+</html>

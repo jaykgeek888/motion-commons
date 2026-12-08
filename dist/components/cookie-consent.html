@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cookie Consent Card · Motion Commons</title>
+<!-- Cookie Consent Card. Free to use (MIT). A corner card that slides in, offers accept and reject as equally prominent buttons, and unfolds a list of switches when you want to choose. After a choice it tucks away into a small settings button. This demo stores nothing. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef2ee;--fg:#17201a;--mute:#66706a;--panel:#fff;--acc:#1f7a4d}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.card{position:fixed;left:20px;bottom:20px;width:min(400px,calc(100vw - 40px));padding:22px;border-radius:20px;background:var(--panel);box-shadow:0 20px 60px rgba(20,40,25,.2);display:grid;gap:12px;transform:translateY(calc(100% + 40px));opacity:0;visibility:hidden;transition:transform .5s cubic-bezier(.25,1,.3,1),opacity .3s,visibility 0s .5s}
+.card.on{transform:none;opacity:1;visibility:visible;transition-delay:0s}
+.card h2{font-size:18px;letter-spacing:-.01em} .card p{color:var(--mute);font-size:15px}
+.fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.3,1,.3,1)} .fold.on{grid-template-rows:1fr} .fold > ul{overflow:hidden;min-height:0;list-style:none;padding:0;visibility:hidden;transition:visibility 0s .4s} .fold.on > ul{visibility:visible;transition-delay:0s}
+.fold li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 0;border-top:1px solid #e7ece8;font-size:15px} .fold li small{display:block;color:var(--mute);font-size:13.5px}
+.sw{flex:none;width:46px;height:28px;border-radius:999px;border:0;background:#cfd6d1;cursor:pointer;position:relative;transition:background .25s} .sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.sw[aria-checked=true]{background:var(--acc)} .sw[aria-checked=true]::after{transform:translateX(18px)} .sw:disabled{opacity:.55;cursor:not-allowed}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px} .acts button{font:650 15px/1 inherit;padding:13px 10px;border-radius:11px;border:0;cursor:pointer;background:var(--fg);color:#fff}
+.acts .wide{grid-column:1/-1;background:none;color:var(--fg);box-shadow:inset 0 0 0 1.5px #d5dcd7}
+.tiny{position:fixed;left:20px;bottom:20px;font:600 14px/1 inherit;padding:11px 15px;border-radius:999px;border:0;background:var(--panel);color:var(--fg);box-shadow:0 4px 14px rgba(20,40,25,.14);cursor:pointer;transition:opacity .3s,transform .3s} .tiny[hidden]{display:block;opacity:0;transform:translateY(10px);pointer-events:none;visibility:hidden}
+main{max-width:460px;text-align:center;display:grid;gap:8px} main h1{font-size:30px;letter-spacing:-.02em;line-height:1.1}
+@media (prefers-reduced-motion:reduce){.card,.fold,.sw,.sw::after,.tiny{transition:none}}
+</style>
+</head>
+<body>
+<main><h1>Allotment Almanac</h1><p class="hint" id="out" role="status">No choice made yet.</p></main>
+<section class="card" id="card" aria-labelledby="c-t">
+  <h2 id="c-t">Your choice on cookies</h2>
+  <p>We use a few to keep the site working. With your say-so we would also count visits and remember what you read.</p>
+  <div class="fold" id="fold"><ul>
+    <li><span>Necessary<small>Sign-in and basket. Always on.</small></span><button class="sw" type="button" role="switch" aria-checked="true" aria-label="Necessary cookies" disabled></button></li>
+    <li><span>Visit counting<small>Anonymous page counts.</small></span><button class="sw" type="button" role="switch" aria-checked="false" aria-label="Visit counting" data-k="stats"></button></li>
+    <li><span>Reading history<small>Suggests articles like ones you opened.</small></span><button class="sw" type="button" role="switch" aria-checked="false" aria-label="Reading history" data-k="history"></button></li>
+  </ul></div>
+  <div class="acts"><button type="button" data-do="none">Only necessary</button><button type="button" data-do="all">Accept all</button><button class="wide" type="button" data-do="pick" id="pick" aria-expanded="false" aria-controls="fold">Let me choose</button></div>
+</section>
+<button class="tiny" id="tiny" type="button" hidden>Cookie settings</button>
+<script>
+const card = document.getElementById('card'), fold = document.getElementById('fold'), pick = document.getElementById('pick'), tiny = document.getElementById('tiny'), out = document.getElementById('out');
+const sws = [...card.querySelectorAll('.sw[data-k]')];
+function unfold(on){ fold.classList.toggle('on', on); pick.setAttribute('aria-expanded', on); pick.textContent = on ? 'Save my choices' : 'Let me choose'; }
+function show(on, focus){ card.classList.toggle('on', on); card.inert = !on; tiny.hidden = on; if (!on) unfold(false); if (focus) (on ? card.querySelector('.acts button') : tiny).focus(); }
+function done(){
+  const yes = sws.filter(s => s.getAttribute('aria-checked') === 'true').map(s => s.getAttribute('aria-label').toLowerCase());
+  out.textContent = yes.length ? 'Allowed: necessary, ' + yes.join(', ') + '.' : 'Allowed: necessary cookies only.';   // replace with a call to your consent store
+  show(false, true);
+}
+sws.forEach(s => s.addEventListener('click', () => s.setAttribute('aria-checked', s.getAttribute('aria-checked') !== 'true')));
+card.querySelector('.acts').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const what = b.dataset.do;
+  if (what === 'pick'){ if (fold.classList.contains('on')) done(); else { unfold(true); sws[0].focus(); } return; }
+  sws.forEach(s => s.setAttribute('aria-checked', what === 'all')); done();
+});
+card.addEventListener('keydown', e => { if (e.key === 'Escape' && fold.classList.contains('on')){ unfold(false); pick.focus(); } });
+tiny.addEventListener('click', () => show(true, true));
+card.inert = true; setTimeout(() => show(true), 500);
+</script>
+</body>
+</html>

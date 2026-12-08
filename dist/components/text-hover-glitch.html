@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glitch Hover Headline · Motion Commons</title>
+<!-- Glitch Hover Headline. Free to use (MIT). Colour-split copies jitter behind the word. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#fbf6e9;--fg:#22201a;--mute:#7a735f;--acc:#e0a100;--acc2:#d6336c;--soft:#f0e6c8}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+h1{font-size:clamp(44px,10vw,110px);line-height:1;letter-spacing:-.03em;cursor:default;white-space:nowrap}
+h1 span{display:inline-block}
+h1{position:relative}h1::before,h1::after{content:attr(data-t);position:absolute;inset:0;opacity:0}h1::before{color:var(--acc)}h1::after{color:var(--acc2)}h1:hover::before{opacity:.8;animation:g1 .3s steps(2) infinite}h1:hover::after{opacity:.8;animation:g2 .3s steps(2) infinite}@keyframes g1{50%{transform:translate(-3px,2px)}}@keyframes g2{50%{transform:translate(3px,-2px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<h1 data-t="Field notes" aria-label="Field notes"><span aria-hidden="true" style="display:contents"><span style="--i:0">F</span><span style="--i:1">i</span><span style="--i:2">e</span><span style="--i:3">l</span><span style="--i:4">d</span> <span style="--i:6">n</span><span style="--i:7">o</span><span style="--i:8">t</span><span style="--i:9">e</span><span style="--i:10">s</span></span></h1><p class="hint">Point at the headline.</p>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oscilloscope Hero · Motion Commons</title>
+<!-- Oscilloscope Hero. Free to use (MIT). A phosphor-green trace draws a Lissajous figure on a graticule and leaves a glowing afterimage. Two knobs (real range inputs) set the X and Y frequencies, so the figure morphs as you turn them; on its own it drifts slowly through shapes. Canvas 2D. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#050806;--fg:#d9ffe6;--mute:#7fa28b;--trace:#4dff8f;--panel:#0d130f}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center;padding:40px clamp(20px,6vw,80px);background:var(--bg);color:var(--fg);font:16px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (max-width:760px){body{grid-template-columns:1fr}}
+.copy{display:grid;gap:14px}
+small{color:var(--trace);letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+h1{font:700 clamp(34px,5vw,64px)/1.02 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.035em}
+p{color:var(--mute);max-width:42ch;font-size:15px}
+.scope{background:var(--panel);border-radius:22px;padding:16px;box-shadow:inset 0 0 0 1px #1c2a20,0 30px 60px rgba(0,0,0,.5)}
+canvas{display:block;width:100%;aspect-ratio:4/3;border-radius:12px;background:#020403}
+.knobs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px;font-size:12px;color:var(--mute)}
+label{display:grid;gap:6px}
+input[type=range]{accent-color:var(--trace);width:100%}
+input:focus-visible{outline:2px solid var(--trace);outline-offset:4px}
+output{color:var(--fg)}
+</style>
+</head>
+<body>
+<div class="copy">
+  <small>Signal Bench · v2</small>
+  <h1>Hear what your circuit is saying</h1>
+  <p>A pocket scope and analyser that streams to your laptop. Four channels, 200 MHz, and a battery that lasts the whole hack night.</p>
+</div>
+<div class="scope">
+  <canvas id="c" aria-label="Oscilloscope showing a moving Lissajous figure" role="img"></canvas>
+  <div class="knobs">
+    <label>X frequency <output id="ox">3.0</output><input id="fx" type="range" min="1" max="7" step=".01" value="3"></label>
+    <label>Y frequency <output id="oy">2.0</output><input id="fy" type="range" min="1" max="7" step=".01" value="2"></label>
+  </div>
+</div>
+<script>
+const c = document.getElementById('c'), x = c.getContext('2d'), fx = document.getElementById('fx'), fy = document.getElementById('fy');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W, H, touched = 0, a = 3, b = 2, phase = 0, last = performance.now();
+function size(){ const d = Math.min(devicePixelRatio || 1, 2), r = c.getBoundingClientRect(); W = r.width; H = r.height; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); x.fillStyle = '#020403'; x.fillRect(0, 0, W, H); }
+new ResizeObserver(size).observe(c);
+[fx, fy].forEach(el => el.addEventListener('input', () => { touched = performance.now(); document.getElementById(el === fx ? 'ox' : 'oy').value = (+el.value).toFixed(1); }));
+function grid(){
+  x.strokeStyle = 'rgba(77,255,143,.12)'; x.lineWidth = 1; x.beginPath();
+  for (let i = 1; i < 10; i++){ x.moveTo(W * i / 10, 0); x.lineTo(W * i / 10, H); }
+  for (let i = 1; i < 8; i++){ x.moveTo(0, H * i / 8); x.lineTo(W, H * i / 8); }
+  x.stroke();
+}
+function frame(now){
+  if (!W){ requestAnimationFrame(frame); return; }
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (!still && now - touched > 4000){ fx.value = (3 + Math.sin(now / 9000) * 1.6).toFixed(2); fy.value = (2 + Math.sin(now / 13000 + 1) * 1.2).toFixed(2); document.getElementById('ox').value = (+fx.value).toFixed(1); document.getElementById('oy').value = (+fy.value).toFixed(1); }
+  a += (+fx.value - a) * .1; b += (+fy.value - b) * .1; phase += dt * .7;
+  x.globalCompositeOperation = 'source-over'; x.fillStyle = still ? '#020403' : 'rgba(2,4,3,.16)'; x.fillRect(0, 0, W, H);   // the translucent wipe leaves the phosphor afterglow
+  grid();
+  x.globalCompositeOperation = 'lighter'; x.lineJoin = 'round';
+  const N = 700, rx = W * .4, ry = H * .38;
+  for (const [lw, al] of [[6, .08], [2.2, .35], [1, .9]]){
+    x.strokeStyle = `rgba(77,255,143,${al})`; x.lineWidth = lw; x.beginPath();
+    for (let i = 0; i <= N; i++){ const t = i / N * Math.PI * 2; const px = W / 2 + Math.sin(a * t + phase) * rx, py = H / 2 + Math.sin(b * t) * ry; i ? x.lineTo(px, py) : x.moveTo(px, py); }
+    x.stroke();
+  }
+  if (!still) requestAnimationFrame(frame); else setTimeout(() => requestAnimationFrame(frame), 120);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

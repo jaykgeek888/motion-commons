@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Link Peek · Motion Commons</title>
+<!-- Link Peek. Free to use (MIT). Links inside a paragraph show a small picture card that trails the pointer.
+     Give a link data-peek="image url" and data-note="one line". Keyboard focus shows the card above the link;
+     on touch screens nothing pops up and the links just work. -->
+<style>
+:root{--bg:#faf7f2;--fg:#201c18;--mute:#7c7469;--acc:#b0492f;--card:#fff}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:17px/1.5 Georgia,"Iowan Old Style",serif;padding:8vh 7vw}
+article{max-width:26em;font-size:clamp(24px,3.4vw,40px);line-height:1.32;letter-spacing:-.015em;text-wrap:pretty}
+article a{color:var(--acc);text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.16em;transition:background .2s}
+article a:hover,article a:focus-visible{background:color-mix(in srgb,var(--acc) 12%,transparent);outline:0;border-radius:4px}
+.peek{position:fixed;left:0;top:0;z-index:5;width:220px;padding:8px 8px 12px;border-radius:14px;background:var(--card);box-shadow:0 18px 44px rgba(40,25,10,.22);pointer-events:none;
+  font:14px/1.35 system-ui,sans-serif;opacity:0;scale:.86;transform:translate(var(--x,0px),var(--y,0px)) rotate(var(--r,0deg));transform-origin:50% 100%;transition:opacity .2s,scale .3s cubic-bezier(.2,.9,.3,1.3)}
+.peek.on{opacity:1;scale:1}
+.peek img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:linear-gradient(140deg,#d9c3a5,#7d958a)}
+.peek p{padding:10px 6px 0;color:var(--mute)}
+</style>
+</head>
+<body>
+<article>
+  We bake before sunrise: <a href="#" data-peek="../../public/img/bakery/p0.webp" data-note="Country loaf, 36-hour ferment">sourdough</a> first, then the
+  <a href="#" data-peek="../../public/img/bakery/p1.webp" data-note="Laminated on Tuesdays and Fridays">morning pastries</a>, and by ten the
+  <a href="#" data-peek="../../public/img/bakery/p2.webp" data-note="Whatever fruit the market had">seasonal tarts</a> are on the counter.
+</article>
+<div class="peek" id="peek" aria-hidden="true"><img alt=""><p></p></div>
+<script>
+const peek = document.getElementById('peek'), img = peek.querySelector('img'), note = peek.querySelector('p');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let x = 0, y = 0, tx = 0, ty = 0, on = false, raf = 0, last = 0;
+const show = a => { img.src = a.dataset.peek; note.textContent = a.dataset.note; on = true; peek.classList.add('on'); if (!raf) raf = requestAnimationFrame(t => { last = t; tick(t); }); };
+const hide = () => { on = false; peek.classList.remove('on'); };
+const aim = (px, py) => { tx = Math.max(8, Math.min(innerWidth - 228, px - 110)); ty = Math.max(8, py - 230); };
+function tick(now){
+  const k = still ? 1 : 1 - Math.exp(-(now - last) / 90); last = now;
+  const vx = tx - x; x += vx * k; y += (ty - y) * k;
+  peek.style.setProperty('--x', x.toFixed(1) + 'px'); peek.style.setProperty('--y', y.toFixed(1) + 'px');
+  peek.style.setProperty('--r', Math.max(-9, Math.min(9, vx * .12)).toFixed(2) + 'deg');     // leans the way it is travelling
+  raf = on || Math.abs(vx) > .5 ? requestAnimationFrame(tick) : 0;
+}
+document.querySelectorAll('a[data-peek]').forEach(a => {
+  new Image().src = a.dataset.peek;                                                          // warm the cache so the card never opens empty
+  a.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; aim(e.clientX, e.clientY); x = tx; y = ty; show(a); });
+  a.addEventListener('pointermove', e => { if (on) aim(e.clientX, e.clientY); });
+  a.addEventListener('pointerleave', hide);
+  a.addEventListener('focus', () => { if (!a.matches(':focus-visible')) return; const b = a.getBoundingClientRect(); aim(b.left + b.width / 2, b.top); x = tx; y = ty; show(a); });
+  a.addEventListener('blur', hide);
+});
+</script>
+</body>
+</html>

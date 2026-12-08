@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drip Divider · Motion Commons</title>
+<!-- Drip Divider. Free to use (MIT). Paint drips grow down from the top section. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f2ee;--fg:#1b1a17;--mute:#76716a;--acc:#3b5bfd;--acc2:#ff7a59;--soft:#e7e3dc}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+section{min-height:44vh;display:grid;place-content:center;text-align:center;padding:30px 20px}
+.a{background:var(--bg)}.b{background:var(--fg);color:var(--bg)}
+.dv{line-height:0;overflow:hidden;background:var(--fg);color:var(--bg)}
+.dv svg{display:block;width:100%;height:80px;fill:currentColor;overflow:visible}
+.dv svg path,.dv svg rect{transform-box:view-box}
+
+h2{font-size:clamp(26px,5vw,44px);letter-spacing:-.02em}
+.dr{transform-box:fill-box;transform-origin:50% 0;animation:a 3s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -.4s)}@keyframes a{from{transform:scaleY(.4)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<section class="a"><h2>The first section</h2><p class="hint">Paint drips grow down from the top section.</p></section><div class="dv" aria-hidden="true"><svg viewBox="0 0 1200 90" preserveAspectRatio="none" class="flip"><rect class="dr" x="60" y="-10" width="18" height="40" rx="12" style="--i:0"/><rect class="dr" x="180" y="-10" width="26" height="63" rx="12" style="--i:1"/><rect class="dr" x="320" y="-10" width="34" height="46" rx="12" style="--i:2"/><rect class="dr" x="470" y="-10" width="18" height="69" rx="12" style="--i:3"/><rect class="dr" x="600" y="-10" width="26" height="52" rx="12" style="--i:4"/><rect class="dr" x="760" y="-10" width="34" height="75" rx="12" style="--i:5"/><rect class="dr" x="900" y="-10" width="18" height="58" rx="12" style="--i:6"/><rect class="dr" x="1050" y="-10" width="26" height="41" rx="12" style="--i:7"/><rect class="dr" x="1150" y="-10" width="34" height="64" rx="12" style="--i:8"/><rect x="0" y="-10" width="1200" height="22"/></svg></div><section class="b"><h2>The next section</h2></section>
+</body>
+</html>

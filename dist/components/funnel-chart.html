@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Funnel Chart · Motion Commons</title>
+<!-- Funnel Chart. Free to use (MIT). Five stages from first visit to paid order. Each bar is as wide as the people who reached it, the gap between bars carries the share that carried on, and the biggest loss is pointed out underneath. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f3f1ec;--fg:#1c1a16;--mute:#77736a;--panel:#fff;--bar:#2d6a8f;--acc:#2d6a8f;--warn:#b4541a}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.card{width:min(520px,100%);border-radius:24px;background:var(--panel);box-shadow:0 10px 30px rgba(40,35,20,.08);padding:24px;display:grid;gap:14px}
+.card h1{font-size:21px;letter-spacing:-.015em} .card > p{color:var(--mute);font-size:15px}
+ol{list-style:none;padding:0;display:grid;gap:0}
+.st{display:grid;justify-items:center;gap:0;border-radius:14px;cursor:default;padding:2px 0}
+.bar{width:max(calc(var(--w) * 1%),116px);height:50px;border-radius:12px;background:var(--bar);opacity:calc(.55 + var(--w) * .0045);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 14px;font-size:14.5px;white-space:nowrap;transform:scaleX(0);transition:transform .7s cubic-bezier(.3,1.1,.3,1) calc(var(--i) * 90ms),filter .2s,box-shadow .2s} .go .bar{transform:none}
+.bar b{font-weight:600;overflow:hidden;text-overflow:ellipsis} .bar span{font-weight:700;font-variant-numeric:tabular-nums}
+.st:hover .bar,.st:focus-visible .bar{filter:brightness(1.12);box-shadow:0 6px 18px rgba(45,106,143,.35)}
+.step{height:30px;display:grid;place-items:center;color:var(--mute);font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .4s calc(var(--i) * 90ms + .3s)} .go .step{opacity:1} .step.worst{color:var(--warn)}
+.det{min-height:24px;font-size:15px} .sum{padding:12px 14px;border-radius:12px;background:#fbf1e6;color:#6f3610;font-size:14.5px}
+@media (prefers-reduced-motion:reduce){.bar,.step{transition:none}}
+</style>
+</head>
+<body>
+<div class="card" id="card"><h1>Checkout funnel, last 30 days</h1><p>Visitors who reached each stage of buying a workshop place.</p>
+  <ol id="fn"></ol><p class="det" id="det" role="status">Point at a stage for the detail.</p><p class="sum" id="sum"></p></div>
+<script>
+const stages = [['Visited the workshops page', 18420], ['Opened a workshop', 9310], ['Chose a date', 4120], ['Started checkout', 1980], ['Paid', 1460]];
+const nf = new Intl.NumberFormat('en-GB'), fn = document.getElementById('fn'), det = document.getElementById('det'), first = stages[0][1]; let worst = 1;
+stages.forEach((s, i) => { if (i && s[1] / stages[i - 1][1] < stages[worst][1] / stages[worst - 1][1]) worst = i; });
+fn.innerHTML = stages.map((s, i) => { const pct = Math.round(s[1] / (i ? stages[i - 1][1] : s[1]) * 100);
+  return (i ? '<li class="step' + (i === worst ? ' worst' : '') + '" style="--i:' + i + '" aria-hidden="true">' + pct + '% carried on</li>' : '') + '<li class="st" tabindex="0" data-i="' + i + '" style="--i:' + i + ';--w:' + (s[1] / first * 100).toFixed(1) + '"><div class="bar"><b>' + s[0] + '</b><span>' + nf.format(s[1]) + '</span></div></li>'; }).join('');
+function show(i){ const s = stages[i], share = (s[1] / first * 100).toFixed(s[1] / first < .1 ? 1 : 0); det.textContent = i ? nf.format(s[1]) + ' people, ' + share + '% of all visitors. ' + nf.format(stages[i - 1][1] - s[1]) + ' left after the previous stage.' : nf.format(s[1]) + ' people started here.'; }
+fn.querySelectorAll('.st').forEach(li => { ['pointerenter', 'focus'].forEach(t => li.addEventListener(t, () => show(+li.dataset.i))); });
+document.getElementById('sum').textContent = 'Biggest loss: only ' + Math.round(stages[worst][1] / stages[worst - 1][1] * 100) + '% go from "' + stages[worst - 1][0] + '" to "' + stages[worst][0] + '".';
+requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('card').classList.add('go')));
+</script>
+</body>
+</html>

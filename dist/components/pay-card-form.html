@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Payment Card Form · Motion Commons</title>
+<!-- Live Payment Card Form. Free to use (MIT). The picture of the card mirrors the form: digits appear in groups, the name and expiry update, the field you are in is outlined on the card, and it turns over when you reach the security code. Nothing is sent anywhere. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#e9edf5;--fg:#151a26;--mute:#667089;--panel:#fff;--acc:#3b55e6}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+
+.wrap{width:min(400px,100%)}
+.scene{perspective:1000px;margin:0 18px -70px;position:relative;z-index:1}
+.pc{position:relative;aspect-ratio:1.586;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.1,.4,1)} .pc.back{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:18px;padding:22px;color:#fff;background:linear-gradient(135deg,#27306b,#6a3fb5 60%,#d6587c);backface-visibility:hidden;box-shadow:0 24px 50px rgba(40,30,110,.35);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.face.b{transform:rotateY(180deg);padding:0} .strip{height:42px;margin-top:26px;background:#14162b} .sig{margin:18px 22px 0;height:38px;border-radius:6px;background:#f1f1f5;color:#151a26;display:flex;align-items:center;justify-content:flex-end;padding:0 12px;letter-spacing:.2em}
+.chip{width:44px;height:32px;border-radius:7px;background:linear-gradient(135deg,#f6d98b,#c79a3a)}
+.num{position:absolute;left:22px;right:22px;top:50%;font-size:clamp(17px,5.4vw,23px);letter-spacing:.06em;white-space:nowrap}
+.row2{position:absolute;left:22px;right:22px;bottom:20px;display:flex;justify-content:space-between;gap:12px;font-size:13.5px} .row2 small{display:block;opacity:.65;font-size:10.5px;font-family:system-ui,sans-serif} .row2 div:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frame{position:absolute;border-radius:9px;box-shadow:0 0 0 1.5px rgba(255,255,255,.75);opacity:0;transition:all .4s cubic-bezier(.3,1.1,.4,1);pointer-events:none}
+form{padding:94px 24px 24px;border-radius:24px;background:var(--panel);box-shadow:0 20px 50px rgba(30,35,80,.1);display:grid;grid-template-columns:1fr 1fr;gap:14px}
+form label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--mute)} form label.w{grid-column:1/-1}
+form input{font:16px/1 inherit;padding:13px 14px;border-radius:11px;border:1.5px solid #d6dbe8;color:var(--fg);width:100%;transition:border-color .2s,box-shadow .2s} form input:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 4px rgba(59,85,230,.15)}
+form p{grid-column:1/-1;color:var(--mute);font-size:13px}
+@media (prefers-reduced-motion:reduce){.pc,.frame{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="scene" aria-hidden="true"><div class="pc" id="pc">
+    <div class="face"><div class="chip"></div><div class="num" id="vnum" data-for="num"></div><div class="row2"><div id="vname" data-for="name"><small>Card holder</small><span>YOUR NAME</span></div><div id="vexp" data-for="exp"><small>Expires</small><span>MM/YY</span></div></div><div class="frame" id="frame"></div></div>
+    <div class="face b"><div class="strip"></div><div class="sig" id="vcvc">•••</div></div></div></div>
+  <form id="f" autocomplete="on" onsubmit="return false">
+    <label class="w">Card number<input id="num" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" maxlength="19"></label>
+    <label class="w">Name on card<input id="name" autocomplete="cc-name" placeholder="As printed on the card" maxlength="26"></label>
+    <label>Expiry<input id="exp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5"></label>
+    <label>Security code<input id="cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="3 digits" maxlength="4"></label>
+    <p>Demo only. Nothing you type here is sent or saved.</p>
+  </form>
+</div>
+<script>
+const $ = id => document.getElementById(id), pc = $('pc'), frame = $('frame');
+function paint(){
+  const d = $('num').value.replace(/\D/g, '').slice(0, 16); $('num').value = d.replace(/(.{4})(?=.)/g, '$1 ');
+  $('vnum').textContent = (d + '•'.repeat(16 - d.length)).replace(/(.{4})(?=.)/g, '$1 ');
+  $('vname').lastElementChild.textContent = $('name').value.trim().toUpperCase() || 'YOUR NAME';
+  let e = $('exp').value.replace(/\D/g, '').slice(0, 4); if (e.length > 2) e = e.slice(0, 2) + '/' + e.slice(2); $('exp').value = e; $('vexp').lastElementChild.textContent = e || 'MM/YY';
+  const c = $('cvc').value.replace(/\D/g, ''); $('cvc').value = c; $('vcvc').textContent = '•'.repeat(c.length) || '•••';
+}
+function point(id){                                                    // glide the outline to the value being edited
+  const el = pc.querySelector('[data-for="' + id + '"]'); pc.classList.toggle('back', id === 'cvc');
+  if (!el){ frame.style.opacity = 0; return; }
+  frame.style.cssText = `opacity:1;left:${el.offsetLeft - 8}px;top:${el.offsetTop - 6}px;width:${el.offsetWidth + 16}px;height:${el.offsetHeight + 12}px`;
+}
+$('f').addEventListener('input', paint);
+$('f').addEventListener('focusin', e => point(e.target.id));
+$('f').addEventListener('focusout', () => { pc.classList.remove('back'); frame.style.opacity = 0; });
+paint();
+</script>
+</body>
+</html>

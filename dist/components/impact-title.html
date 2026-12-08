@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comic Impact Title · Motion Commons</title>
+<!-- Comic Impact Title. Free to use (MIT). A comic-book impact frame: speed lines burst out from the centre, the frame flashes, and the title slams in tilted with a hard offset shadow and a halftone fill, then holds still like a freeze frame. Speed lines are generated SVG; the rest is CSS keyframes. Press "Hit it" (or Space) to play it again. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#fff8e8;--ink:#111;--acc:#ff3b30;--acc2:#ffd400}
+html,body{height:100%}
+body{display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+.panel{position:relative;width:min(900px,94vw);aspect-ratio:16/10;border:6px solid var(--ink);background:var(--bg);overflow:hidden;display:grid;place-items:center;box-shadow:10px 10px 0 var(--ink)}
+@media (max-width:560px){.panel{aspect-ratio:4/5}}
+.lines{position:absolute;inset:-20%;width:140%;height:140%;opacity:0}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.title{position:relative;text-align:center;opacity:0}
+.title h1{font:900 clamp(56px,13vw,150px)/.85 Impact,"Arial Black",system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.01em;color:transparent;-webkit-text-stroke:3px var(--ink);filter:drop-shadow(7px 7px 0 var(--ink));background:radial-gradient(circle,var(--acc) 28%,transparent 31%) 0 0/9px 9px,var(--acc2);-webkit-background-clip:text;background-clip:text}
+.title p{display:inline-block;margin-top:14px;background:var(--ink);color:#fff;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;transform:rotate(2deg)}
+button{position:absolute;right:14px;bottom:14px;font:800 14px/1 inherit;text-transform:uppercase;padding:12px 16px;border:3px solid var(--ink);background:var(--acc2);box-shadow:4px 4px 0 var(--ink);cursor:pointer}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.go .lines{animation:lines .7s cubic-bezier(.1,.8,.2,1) forwards}
+.go .flash{animation:flash .35s ease-out}
+.go .title{animation:slam .5s cubic-bezier(.2,1.5,.35,1) .08s forwards}
+.go.panel{animation:quake .35s .14s}
+@keyframes lines{0%{opacity:0;transform:scale(1.8)}30%{opacity:1}100%{opacity:1;transform:scale(1)}}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+@keyframes slam{0%{opacity:0;transform:scale(3) rotate(-14deg)}60%{opacity:1}100%{opacity:1;transform:scale(1) rotate(-5deg)}}
+@keyframes quake{25%{transform:translate(-7px,4px)}50%{transform:translate(6px,-4px)}75%{transform:translate(-3px,2px)}}
+@media (prefers-reduced-motion:reduce){.go .lines,.go .title{animation:none;opacity:1}.go .title{transform:rotate(-5deg)}.go .flash,.go.panel{animation:none}}
+</style>
+</head>
+<body>
+<section class="panel" id="panel" aria-label="Comic Con Weekend title">
+  <svg class="lines" id="lines" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+  <div class="flash"></div>
+  <div class="title"><h1>Comic<br>Con!</h1><p>Two days · 300 artists</p></div>
+  <button type="button" id="hit">Hit it</button>
+</section>
+<script>
+const svg = document.getElementById('lines'), panel = document.getElementById('panel');
+let d = '';
+for (let i = 0; i < 90; i++){                          // thin wedges from the edge towards the centre, with random gaps
+  const a = i / 90 * Math.PI * 2 + Math.random() * .03, w = .008 + Math.random() * .022, r0 = 28 + Math.random() * 26;
+  d += `M${Math.cos(a - w) * 150} ${Math.sin(a - w) * 150}L${Math.cos(a) * r0} ${Math.sin(a) * r0}L${Math.cos(a + w) * 150} ${Math.sin(a + w) * 150}Z`;
+}
+svg.innerHTML = `<path d="${d}" fill="#111"/>`;
+const play = () => { panel.classList.remove('go'); void panel.offsetWidth; panel.classList.add('go'); };
+document.getElementById('hit').addEventListener('click', play);
+addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body){ e.preventDefault(); play(); } });
+new IntersectionObserver(([e], o) => { if (e.isIntersecting){ play(); o.disconnect(); } }, { threshold: .5 }).observe(panel);
+</script>
+</body>
+</html>

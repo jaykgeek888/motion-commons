@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seat Price Calculator · Motion Commons</title>
+<!-- Seat Price Calculator. Free to use (MIT). A stepper sets the number of seats. Volume bands lower the price per seat; the active band is highlighted, a bar shows how close you are to the next one, and the total counts to its new value. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f6f3ec;--fg:#1c1914;--mute:#766f63;--panel:#fff;--acc:#1f6f5c}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+
+.card{width:min(460px,100%);padding:28px;border-radius:26px;background:var(--panel);box-shadow:0 22px 56px rgba(50,40,20,.1);display:grid;gap:20px}
+.card h2{font-size:20px;letter-spacing:-.015em}
+.step{display:flex;align-items:center;gap:10px} .step button{width:52px;height:52px;border-radius:14px;border:0;background:#efebe2;font-size:26px;color:var(--fg);cursor:pointer;transition:background .2s,transform .1s} .step button:active{transform:scale(.94);background:#e2ddd0} .step button:disabled{opacity:.4}
+.step input{flex:1;min-width:0;height:52px;border-radius:14px;border:1.5px solid #ded8cb;text-align:center;font:700 24px/1 inherit;color:var(--fg);-moz-appearance:textfield;font-variant-numeric:tabular-nums} .step input::-webkit-inner-spin-button{-webkit-appearance:none}
+.bands{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .bands div{padding:12px;border-radius:12px;background:#f4f1ea;font-size:13.5px;color:var(--mute);transition:background .3s,color .3s,transform .3s cubic-bezier(.3,1.4,.5,1)} .bands b{display:block;font-size:17px;color:var(--fg)}
+.bands .on{background:var(--acc);color:#cfeee4;transform:translateY(-3px)} .bands .on b{color:#fff}
+.next{font-size:14px;color:var(--mute)} .meter{height:6px;border-radius:6px;background:#ece7dc;margin-top:8px;overflow:hidden} .meter i{display:block;height:100%;border-radius:6px;background:var(--acc);transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform .4s cubic-bezier(.3,1,.3,1)}
+.total{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-top:18px;border-top:1px solid #ece7dc} .total small{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums} .total strong{font-size:44px;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid #3b6cf0;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){.bands div,.meter i{transition:none}}
+</style>
+</head>
+<body>
+<section class="card"><h2>How many people need a seat?</h2>
+  <div class="step"><button type="button" id="dn" aria-label="One fewer seat">−</button><input id="n" type="number" min="1" max="200" value="8" inputmode="numeric" aria-label="Seats"><button type="button" id="upb" aria-label="One more seat">+</button></div>
+  <div class="bands" id="bands"><div><b>£12</b>1 to 9 seats</div><div><b>£10</b>10 to 49 seats</div><div><b>£8</b>50 or more</div></div>
+  <div><p class="next" id="next"></p><div class="meter"><i></i></div></div>
+  <div class="total"><small id="sum"></small><strong id="tot">£0</strong></div><p class="sr" role="status" id="say"></p></section>
+<script>
+const n = document.getElementById('n'), tot = document.getElementById('tot'), bands = [...document.getElementById('bands').children], cuts = [[1, 12], [10, 10], [50, 8]];
+let shown = 0, raf = 0, sayT = 0;
+function roll(to){ const from = shown, t0 = performance.now(); cancelAnimationFrame(raf); (function s(now){ const k = Math.min(1, (now - t0) / 350); shown = from + (to - from) * (1 - Math.pow(1 - k, 3)); tot.textContent = '£' + Math.round(shown).toLocaleString('en-GB'); if (k < 1) raf = requestAnimationFrame(s); })(t0); }
+function render(){
+  const v = Math.max(1, Math.min(200, Math.round(+n.value) || 1)); if (document.activeElement !== n) n.value = v;
+  const b = v >= 50 ? 2 : v >= 10 ? 1 : 0, rate = cuts[b][1], nextAt = cuts[b + 1]?.[0];
+  bands.forEach((el, i) => el.classList.toggle('on', i === b));
+  document.getElementById('next').textContent = nextAt ? (nextAt - v) + ' more ' + (nextAt - v === 1 ? 'seat' : 'seats') + ' and everyone drops to £' + cuts[b + 1][1] : 'You have the best rate.';
+  document.querySelector('.meter').style.setProperty('--p', nextAt ? (v - cuts[b][0]) / (nextAt - cuts[b][0]) : 1);
+  document.getElementById('sum').textContent = v + ' × £' + rate + ' a month'; roll(v * rate);
+  document.getElementById('dn').disabled = v <= 1; document.getElementById('upb').disabled = v >= 200;
+  clearTimeout(sayT); sayT = setTimeout(() => { document.getElementById('say').textContent = v + ' seats, ' + v * rate + ' pounds a month'; }, 600);
+}
+function hold(btn, d){ let t, i; const go = () => { n.value = Math.max(1, Math.min(200, (+n.value || 1) + d)); render(); };
+  btn.addEventListener('pointerdown', () => { t = setTimeout(() => { i = setInterval(go, 70); }, 400); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => btn.addEventListener(e, () => { clearTimeout(t); clearInterval(i); })); btn.addEventListener('click', go); }
+hold(document.getElementById('dn'), -1); hold(document.getElementById('upb'), 1);
+n.addEventListener('input', render); n.addEventListener('blur', render); render();
+</script>
+</body>
+</html>

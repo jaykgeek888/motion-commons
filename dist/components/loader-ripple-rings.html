@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ripple Ring Loader · Motion Commons</title>
+<!-- Ripple Ring Loader. Free to use (MIT). Rings spread out from the centre and fade. Pure CSS (or a tiny inline SVG), no script. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f2ee;--fg:#1b1a17;--mute:#76716a;--acc:#3b5bfd;--acc2:#ff7a59;--soft:#e7e3dc}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.l{width:72px;height:72px;position:relative}.l i{position:absolute;inset:0;border-radius:50%;border:3px solid var(--acc);opacity:0;animation:r 1.8s cubic-bezier(.2,.6,.3,1) infinite}.l i:nth-child(2){animation-delay:.6s}.l i:nth-child(3){animation-delay:1.2s}@keyframes r{0%{transform:scale(.1);opacity:1}100%{transform:scale(1);opacity:0}}
+.card{display:grid;gap:18px;justify-items:center;padding:36px 44px;border-radius:20px;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:4s!important}}
+</style>
+</head>
+<body>
+<div class="card"><div role="status" aria-label="Loading"><div class="l"><i></i><i></i><i></i></div></div><p class="hint">Just a moment…</p></div>
+</body>
+</html>

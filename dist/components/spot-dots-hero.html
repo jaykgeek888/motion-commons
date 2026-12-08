@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dot Grid Spotlight Hero · Motion Commons</title>
+<!-- Dot Grid Spotlight Hero. Free to use (MIT). A grid of small dots behind a headline. Dots near the pointer grow and take the accent colour, as if a torch were passing over them. When nothing is moving a gentle wave rolls across so the page never looks dead. Drawn on one canvas. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0c0e13;--fg:#f2f3f7;--mute:#9298aa;--acc:#7c9dff}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+.hero{position:relative;min-height:100vh;display:grid;place-content:center;justify-items:center;text-align:center;gap:18px;padding:40px 24px}
+.hero > *:not(canvas):not(.fx){position:relative;z-index:1}
+h1{font-size:clamp(38px,7vw,84px);line-height:1;letter-spacing:-.04em;max-width:14ch;text-wrap:balance}
+.hero p{color:var(--mute);max-width:44ch;font-size:clamp(16px,1.6vw,19px)}
+.cta{font:650 16px/1 inherit;padding:16px 26px;border-radius:999px;border:0;background:var(--fg);color:var(--bg);cursor:pointer;text-decoration:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+</style>
+</head>
+<body>
+<section class="hero" id="hero"><canvas id="c" aria-hidden="true"></canvas><h1>Find the one log line that matters</h1><p>Search a week of logs in the time it takes to say what you are looking for.</p><a class="cta" href="#">Start searching</a></section>
+<script>
+const hero = document.getElementById('hero'), c = document.getElementById('c'), g = c.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+let W = 0, H = 0, dpr = 1, gap = 28, px = -999, py = -999, tx = -999, ty = -999, glow = 0, want = 0, raf = 0, seen = true;
+function size(){ dpr = Math.min(2, devicePixelRatio || 1); W = hero.clientWidth; H = hero.clientHeight; c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); gap = W < 600 ? 22 : 28; if (calm.matches) draw(0); }
+function draw(t){
+  g.clearRect(0, 0, W, H); px += (tx - px) * .12; py += (ty - py) * .12; glow += (want - glow) * .08;
+  const ox = (W % gap) / 2, oy = (H % gap) / 2, R = 190;
+  for (let y = oy; y < H; y += gap) for (let x = ox; x < W; x += gap){
+    const d = Math.hypot(x - px, y - py), near = Math.max(0, 1 - d / R) * glow, wave = calm.matches ? 0 : (Math.sin((x + y) * .012 - t * .0011) + 1) * .11;
+    const k = Math.min(1, near * near + wave);
+    g.fillStyle = 'rgba(' + Math.round(70 + 54 * k) + ',' + Math.round(78 + 79 * k) + ',' + Math.round(104 + 151 * k) + ',' + (.35 + .65 * k) + ')';
+    g.beginPath(); g.arc(x, y, 1.1 + k * 2.6, 0, 6.2832); g.fill();
+  }
+}
+function loop(t){ draw(t); raf = requestAnimationFrame(loop); }
+function play(){ cancelAnimationFrame(raf); if (!calm.matches && seen && !document.hidden) raf = requestAnimationFrame(loop); }
+hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; if (want === 0){ px = tx; py = ty; } want = 1; });
+hero.addEventListener('pointerleave', () => { want = 0; });
+new IntersectionObserver(es => { seen = es[0].isIntersecting; play(); }).observe(hero);
+document.addEventListener('visibilitychange', play); addEventListener('resize', size); calm.addEventListener('change', () => { size(); play(); });
+size(); play();
+</script>
+</body>
+</html>

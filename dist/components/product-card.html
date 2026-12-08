@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product Card with Swatches · Motion Commons</title>
+<!-- Product Card with Swatches. Free to use (MIT). Colour swatches recolour the drawing through one custom property, the heart pops when saved, and a quick-add row rises from the bottom of the picture on hover or focus. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eeeae4;--fg:#1d1b18;--mute:#77726a;--panel:#fff}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+
+.card{width:min(320px,100%);border-radius:24px;background:var(--panel);overflow:hidden;box-shadow:0 14px 40px rgba(40,30,15,.1)}
+.pic{position:relative;aspect-ratio:1;background:color-mix(in srgb,var(--tone) 16%,#f4f1ec);transition:background .4s;overflow:hidden;display:grid;place-items:center}
+.pic svg{width:66%;transition:transform .5s cubic-bezier(.3,1,.3,1)} .card:hover .pic svg{transform:translateY(-10px) rotate(-3deg)}
+.pic svg .t{fill:var(--tone);transition:fill .4s} .pic svg .d{fill:color-mix(in srgb,var(--tone) 70%,#000);transition:fill .4s}
+.new{position:absolute;left:14px;top:14px;font-size:12.5px;font-weight:650;padding:5px 10px;border-radius:999px;background:var(--fg);color:#fff}
+.heart{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;cursor:pointer;display:grid;place-items:center}
+.heart svg{width:20px;fill:none;stroke:var(--fg);stroke-width:1.8;transition:fill .2s,stroke .2s} .heart[aria-pressed=true] svg{fill:#e5484d;stroke:#e5484d;animation:pop .4s cubic-bezier(.3,1.8,.5,1)}
+.quick{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:6px;padding:8px;border-radius:16px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);transform:translateY(130%);transition:transform .4s cubic-bezier(.3,1.2,.4,1)}
+.card:hover .quick,.card:focus-within .quick{transform:none}
+.quick button{flex:1;height:38px;border-radius:10px;border:0;background:#f0ede8;font:600 14px/1 inherit;color:var(--fg);cursor:pointer;transition:background .2s,color .2s} .quick button:hover{background:var(--fg);color:#fff}
+.quick.done button{display:none} .quick.done::after{content:"Added to bag";flex:1;height:38px;display:grid;place-items:center;font-weight:650;color:#17794a}
+.meta{padding:16px 18px 18px;display:grid;gap:10px} .line{display:flex;justify-content:space-between;align-items:baseline;gap:10px} .line h2{font-size:18px;letter-spacing:-.01em} .line b{font-size:17px}
+.sw{display:flex;align-items:center;gap:8px;border:0;padding:0} .sw input{position:absolute;opacity:0}
+.sw label{width:24px;height:24px;border-radius:50%;background:var(--c);cursor:pointer;box-shadow:0 0 0 2px var(--panel),0 0 0 3px transparent;transition:box-shadow .2s,transform .2s}
+.sw input:checked + label{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--fg);transform:scale(.9)} .sw input:focus-visible + label{outline:3px solid #3b6cf0;outline-offset:4px}
+.sw span{margin-left:6px;color:var(--mute);font-size:14px}
+button:focus-visible{outline:3px solid #3b6cf0;outline-offset:2px}
+@keyframes pop{0%{transform:scale(.6)}}
+@media (hover:none){.quick{transform:none}}
+@media (prefers-reduced-motion:reduce){.pic svg,.quick,.pic{transition:none}.heart svg{animation:none!important}}
+</style>
+</head>
+<body>
+<article class="card" id="card" style="--tone:#d9682f">
+  <div class="pic"><span class="new">New</span>
+    <svg viewBox="0 0 200 200" aria-hidden="true"><path class="d" d="M62 70c0-26 16-44 38-44s38 18 38 44h-12c0-19-11-32-26-32S74 51 74 70z"/><path class="t" d="M40 66h120l12 104a10 10 0 0 1-10 10H38a10 10 0 0 1-10-10z"/><rect class="d" x="78" y="96" width="44" height="30" rx="6"/></svg>
+    <button class="heart" type="button" aria-pressed="false" aria-label="Save to wishlist"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s-6.500-4-6.500-8.500A3.500 3.500 0 0 1 10 6.300a3.500 3.500 0 0 1 6.500 2.200C16.500 13 10 17 10 17z"/></svg></button>
+    <div class="quick" id="quick" role="group" aria-label="Quick add, choose a size"><button type="button">Small</button><button type="button">Medium</button><button type="button">Large</button></div></div>
+  <div class="meta"><div class="line"><h2>Harbour tote</h2><b>£68</b></div>
+    <fieldset class="sw" aria-label="Colour"><input type="radio" name="c" id="c1" value="#d9682f" data-n="Rust" checked><label for="c1" style="--c:#d9682f" title="Rust"></label><input type="radio" name="c" id="c2" value="#2f6b5a" data-n="Pine"><label for="c2" style="--c:#2f6b5a" title="Pine"></label><input type="radio" name="c" id="c3" value="#35508f" data-n="Ink"><label for="c3" style="--c:#35508f" title="Ink"></label><input type="radio" name="c" id="c4" value="#c9a227" data-n="Mustard"><label for="c4" style="--c:#c9a227" title="Mustard"></label><span id="cn" role="status">Rust</span></fieldset></div>
+</article>
+<script>
+const card = document.getElementById('card'), quick = document.getElementById('quick');
+card.querySelector('.sw').addEventListener('change', e => { card.style.setProperty('--tone', e.target.value); document.getElementById('cn').textContent = e.target.dataset.n; });
+const heart = card.querySelector('.heart'); heart.addEventListener('click', () => heart.setAttribute('aria-pressed', heart.getAttribute('aria-pressed') !== 'true'));
+quick.addEventListener('click', e => { if (e.target.tagName !== 'BUTTON') return; quick.classList.add('done'); setTimeout(() => quick.classList.remove('done'), 1600); });
+</script>
+</body>
+</html>

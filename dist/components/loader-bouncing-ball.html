@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bouncing Ball · Motion Commons</title>
+<!-- Bouncing Ball. Free to use (MIT). A ball bounces, squashes on landing, with a shadow. Pure CSS (or a tiny inline SVG), no script. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0f1115;--fg:#f2f3f5;--mute:#8d93a0;--acc:#7cc4ff;--acc2:#ffcf5a;--soft:#1d2129}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.l{width:60px;height:80px;position:relative}.l::before{content:"";position:absolute;left:50%;bottom:0;width:30px;height:6px;margin-left:-15px;border-radius:50%;background:var(--fg);opacity:.2;animation:s .6s ease-in infinite alternate}.l::after{content:"";position:absolute;left:50%;top:0;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--acc);animation:b .6s ease-in infinite alternate}@keyframes b{0%{transform:translateY(0)}85%{transform:translateY(50px) scale(1)}100%{transform:translateY(52px) scale(1.3,.7)}}@keyframes s{0%{transform:scale(.4);opacity:.08}100%{transform:scale(1);opacity:.25}}
+.card{display:grid;gap:18px;justify-items:center;padding:36px 44px;border-radius:20px;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:4s!important}}
+</style>
+</head>
+<body>
+<div class="card"><div role="status" aria-label="Loading"><div class="l"></div></div><p class="hint">Just a moment…</p></div>
+</body>
+</html>

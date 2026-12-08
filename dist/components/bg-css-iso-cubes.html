@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Isometric Cubes · Motion Commons</title>
+<!-- Isometric Cubes. Free to use (MIT). An isometric cube pattern slides diagonally. CSS only. Put your content on top. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#15121f;--fg:#f4f0ff;--mute:#9e95b8;--acc:#b38cff;--acc2:#5ef2c9;--soft:#251f36}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+html,body{min-height:100%}body{--s:60px;background:conic-gradient(from -60deg at 50% calc(100%/3),var(--acc) 0 120deg,transparent 0),conic-gradient(from 120deg at 50% calc(200%/3),var(--acc2) 0 120deg,transparent 0),conic-gradient(from 60deg at calc(200%/3),var(--soft) 60deg,var(--bg) 0 120deg,transparent 0 180deg,var(--soft) 0 240deg,var(--bg) 0 300deg,transparent 0);background-size:var(--s) calc(var(--s)*.577*3);animation:a 4s linear infinite}@keyframes a{to{background-position:var(--s) calc(var(--s)*.577*3)}}
+main{position:relative;z-index:1;min-height:100vh;display:grid;place-content:center;text-align:center;gap:14px;padding:24px}
+.panel{background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(8px);padding:28px 32px;border-radius:20px;max-width:520px}
+h1{font-size:clamp(30px,5vw,56px);line-height:1.02;letter-spacing:-.035em;font-weight:780}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,body{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="fx" aria-hidden="true"></div><main><div class="panel"><h1>Isometric Cubes</h1><p class="hint" style="margin:10px auto 0">An isometric cube pattern slides diagonally.</p></div></main>
+</body>
+</html>

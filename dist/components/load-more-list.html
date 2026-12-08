@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Load More List · Motion Commons</title>
+<!-- Load More List. Free to use (MIT). The list loads the next page when a marker near the bottom scrolls into view. Grey placeholder rows shimmer while it waits, real rows fade in over them, and a button is there as a fallback. It says so when there is nothing left. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f5f5f2;--fg:#1a1a17;--mute:#72726a;--panel:#fff;--acc:#1a1a17}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.btn{font:650 15px/1 inherit;padding:13px 20px;border-radius:999px;border:0;background:var(--fg);color:var(--bg);cursor:pointer} .btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+
+body{background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px 20vh}
+.wrap{max-width:520px;margin:0 auto} h1{font-size:26px;letter-spacing:-.02em;margin-bottom:16px}
+ul{list-style:none;padding:0;display:grid;gap:10px}
+li{display:grid;grid-template-columns:48px 1fr auto;gap:14px;align-items:center;padding:14px;border-radius:16px;background:var(--panel);box-shadow:0 1px 6px rgba(30,30,20,.05)}
+li.new{animation:rise .45s cubic-bezier(.2,.9,.3,1) backwards;animation-delay:calc(var(--n) * 60ms)}
+li i{width:48px;height:48px;border-radius:12px;background:var(--c)} li b{display:block} li small{color:var(--mute)} li span{font-weight:650;font-variant-numeric:tabular-nums}
+li.sk i,li.sk b,li.sk small,li.sk span{background:linear-gradient(90deg,#e9e8e2 25%,#f4f3ee 45%,#e9e8e2 65%) 0 0/300% 100%;animation:shim 1.3s linear infinite;border-radius:8px;color:transparent} li.sk b{width:60%;height:14px;margin-bottom:8px} li.sk small{display:block;width:40%;height:11px} li.sk span{width:44px;height:14px}
+.foot{display:grid;justify-items:center;gap:10px;margin-top:20px;color:var(--mute);font-size:14.5px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}} @keyframes shim{to{background-position:-300% 0}}
+@media (prefers-reduced-motion:reduce){li.new{animation:none}li.sk *{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap"><h1>Second-hand bikes near you</h1><ul id="list"></ul><div class="foot"><button class="btn" id="more" type="button">Load more</button><p id="end" hidden>That is every bike we have, 24 in all.</p></div><div id="sentinel"></div><p class="sr" role="status" id="say"></p></div>
+<script>
+const names = ['Steel tourer', 'Folding commuter', 'Gravel bike', 'Dutch step-through', 'Kids 20 inch', 'Cargo longtail', 'Single speed', 'Hardtail', 'Vintage racer', 'City hybrid', 'Tandem', 'Balance bike'], hues = [12, 38, 160, 205, 265, 330];
+const list = document.getElementById('list'), more = document.getElementById('more'), end = document.getElementById('end'), say = document.getElementById('say'), PER = 8, TOTAL = 24; let loaded = 0, busy = false;
+const fetchPage = from => new Promise(r => setTimeout(() => r(Array.from({ length: Math.min(PER, TOTAL - from) }, (_, k) => { const i = from + k; return { name: names[i % names.length], place: ['Easton', 'Bedminster', 'Clifton', 'Totterdown'][i % 4], price: 60 + (i * 37) % 340, hue: hues[i % hues.length] }; })), 900));
+async function load(){
+  if (busy || loaded >= TOTAL) return; busy = true; more.disabled = true;
+  const sk = Array.from({ length: 3 }, () => { const li = document.createElement('li'); li.className = 'sk'; li.setAttribute('aria-hidden', 'true'); li.innerHTML = '<i></i><div><b></b><small></small></div><span></span>'; list.append(li); return li; });
+  const rows = await fetchPage(loaded); sk.forEach(s => s.remove());
+  rows.forEach((r, n) => { const li = document.createElement('li'); li.className = 'new'; li.style.setProperty('--n', n); li.innerHTML = '<i style="--c:hsl(' + r.hue + ' 70% 62%)"></i><div><b>' + r.name + '</b><small>' + r.place + '</small></div><span>£' + r.price + '</span>'; list.append(li); });
+  loaded += rows.length; busy = false; more.disabled = false; say.textContent = rows.length + ' more bikes loaded, ' + loaded + ' of ' + TOTAL;
+  if (loaded >= TOTAL){ more.hidden = true; end.hidden = false; io.disconnect(); }
+}
+const io = new IntersectionObserver(es => { if (es[0].isIntersecting) load(); }, { rootMargin: '0px 0px 300px 0px' }); io.observe(document.getElementById('sentinel'));
+more.addEventListener('click', load);
+</script>
+</body>
+</html>

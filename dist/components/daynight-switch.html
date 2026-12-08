@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day / Night Switch · Motion Commons</title>
+<!-- Day / Night Switch. Free to use (MIT). A theme toggle: the sun slides across and becomes a moon, clouds leave,
+     stars come out, and the page colours follow. It is a real checkbox, so Space toggles it and screen readers
+     announce it. The choice is saved on <html data-theme> and starts from the visitor's system setting. -->
+<style>
+:root{--bg:#eaf3fb;--fg:#15202b;--mute:#5e6f80;--card:#fff}
+:root[data-theme=dark]{--bg:#0d1220;--fg:#eef2fa;--mute:#93a0b8;--card:#171e30}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:30px;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px;transition:background .6s,color .6s}
+.sw{position:relative;display:block;width:132px;height:60px;cursor:pointer}
+.sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:2}
+.track{position:absolute;inset:0;border-radius:999px;overflow:hidden;background:linear-gradient(#6fb7ff,#bfe1ff);box-shadow:inset 0 2px 6px rgba(0,0,0,.25);transition:background .6s}
+.track::before{content:"";position:absolute;inset:0;background:linear-gradient(#0c1433,#2a2f6b);opacity:0;transition:opacity .6s}
+.orb{position:absolute;top:7px;left:7px;width:46px;height:46px;border-radius:50%;background:#ffd23f;box-shadow:0 0 0 7px rgba(255,210,63,.3),0 0 22px rgba(255,190,40,.8);overflow:hidden;
+  transition:transform .6s cubic-bezier(.5,1.5,.5,1),background .6s,box-shadow .6s}
+/* the "bite" that turns the sun into a crescent */
+.orb::after{content:"";position:absolute;width:40px;height:40px;border-radius:50%;top:-4px;right:-30px;background:#1a2050;opacity:0;transition:right .6s,opacity .3s}
+.cloud{position:absolute;right:16px;bottom:9px;width:40px;height:14px;border-radius:999px;background:#fff;box-shadow:-14px -9px 0 -2px #fff,6px -8px 0 0 #fff;transition:transform .6s,opacity .4s}
+.stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:0;transform:scale(0);transition:transform .5s,opacity .5s}
+.stars i:nth-child(1){left:22px;top:14px} .stars i:nth-child(2){left:44px;top:34px;width:2px;height:2px;transition-delay:.08s} .stars i:nth-child(3){left:60px;top:16px;transition-delay:.16s} .stars i:nth-child(4){left:30px;top:42px;width:2px;height:2px;transition-delay:.24s}
+input:checked ~ .track::before{opacity:1}
+input:checked ~ .track .orb{transform:translateX(72px) rotate(360deg);background:#f3f1e4;box-shadow:0 0 0 7px rgba(240,240,255,.12),0 0 20px rgba(220,225,255,.6)}
+input:checked ~ .track .orb::after{right:-10px;opacity:1}
+input:checked ~ .track .cloud{transform:translate(40px,20px);opacity:0}
+input:checked ~ .track .stars i{opacity:1;transform:scale(1)}
+input:focus-visible ~ .track{outline:3px solid var(--fg);outline-offset:4px}
+.card{width:min(340px,100%);padding:22px 24px;border-radius:18px;background:var(--card);transition:background .6s;box-shadow:0 14px 40px rgba(20,30,60,.12)}
+.card b{font-size:19px} .card p{color:var(--mute);margin-top:6px;font-size:15px;transition:color .6s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<label class="sw">
+  <input id="t" type="checkbox" role="switch" aria-label="Dark theme">
+  <span class="track" aria-hidden="true"><span class="stars"><i></i><i></i><i></i><i></i></span><span class="cloud"></span><span class="orb"></span></span>
+</label>
+<div class="card"><b id="title">Good morning</b><p id="note">Sunrise was at 6:42. You have three things on today.</p></div>
+<script>
+const t = document.getElementById('t'), root = document.documentElement;
+function apply(dark){
+  root.dataset.theme = dark ? 'dark' : 'light'; t.checked = dark;
+  document.getElementById('title').textContent = dark ? 'Good evening' : 'Good morning';
+  document.getElementById('note').textContent = dark ? 'Sunset was at 19:08. Nothing left on today.' : 'Sunrise was at 6:42. You have three things on today.';
+}
+let saved = null; try { saved = localStorage.getItem('theme'); } catch {}
+apply(saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+t.addEventListener('change', () => { apply(t.checked); try { localStorage.setItem('theme', t.checked ? 'dark' : 'light'); } catch {} });
+</script>
+</body>
+</html>

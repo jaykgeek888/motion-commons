@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slide to Confirm · Motion Commons</title>
+<!-- Slide to Confirm. Free to use (MIT). A confirm control that cannot be pressed by accident. Dragging the handle fills the track behind it and fades the label; letting go early springs it back. At the end the handle turns into a tick, the track settles to green and the summary above updates. Drawn inside a phone frame; delete .phone and keep .screen to use it in a real app. Works with touch, mouse and keyboard, and respects reduced motion. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#e2e5ee;--scr:#f6f7fb;--fg:#151a2b;--mute:#6b7288;--acc:#3b5bdb;--ink:#151a2b}
+body{min-height:100vh;display:grid;place-items:center;align-content:center;gap:14px;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.phone{position:relative;width:300px;height:600px;flex:none;border-radius:46px;padding:9px;background:#0c0d10;box-shadow:inset 0 0 0 1.5px #2b2d34,0 34px 70px -28px rgba(0,0,0,.55)}
+.screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--scr);color:var(--fg);isolation:isolate}
+.status{position:absolute;inset:0 0 auto 0;height:42px;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:6px 22px 0;font-size:12.5px;font-weight:650;pointer-events:none}
+.status i{position:relative;width:22px;height:11px;border-radius:3.5px;box-shadow:inset 0 0 0 1.4px currentColor;opacity:.9}
+.status i::after{content:"";position:absolute;inset:2.5px 6px 2.5px 2.5px;border-radius:1.5px;background:currentColor}
+.tip{font-size:13.5px;color:var(--mute);text-align:center;max-width:300px}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pay{position:absolute;inset:58px 20px auto;text-align:center}
+.who{width:64px;height:64px;border-radius:50%;margin:0 auto 12px;background:linear-gradient(140deg,#f6b26b,#e0653a);display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.pay small{color:var(--mute);font-size:13.5px}
+.pay h2{font-size:44px;letter-spacing:-.04em;line-height:1.1;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.rows{position:absolute;left:20px;right:20px;top:250px;background:#fff;border-radius:18px;padding:4px 16px;box-shadow:0 10px 24px -18px rgba(21,26,43,.45)}
+.rows div{display:flex;justify-content:space-between;padding:12px 0;font-size:14px;border-bottom:1px solid #eceef5}
+.rows div:last-child{border:0}.rows span{color:var(--mute)}
+.track{position:absolute;left:20px;right:20px;bottom:44px;height:60px;border-radius:30px;background:#dfe3f1;overflow:hidden;transition:background .35s}
+.fill{position:absolute;inset:0 auto 0 0;width:60px;border-radius:30px;background:var(--acc);transition:background .35s}
+.track em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:650;font-size:15px;color:#4a5270;padding-left:30px;pointer-events:none}
+.knob{position:absolute;left:5px;top:5px;width:50px;height:50px;border-radius:50%;border:0;background:#fff;color:var(--acc);display:grid;place-items:center;box-shadow:0 4px 10px -4px rgba(21,26,43,.5);touch-action:none;cursor:grab}
+.knob svg{width:22px;height:22px;grid-area:1/1;transition:opacity .2s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.knob .tick{opacity:0;transform:scale(.4)}
+.done .track,.done .fill{background:#2b8a5c}.done .knob{color:#2b8a5c;cursor:default}
+.done .knob .go{opacity:0;transform:scale(.4)}.done .knob .tick{opacity:1;transform:none}
+.done .who{transform:scale(1.12)}
+.redo{position:absolute;left:0;right:0;bottom:14px;margin:auto;width:max-content;border:0;background:none;color:var(--acc);font-weight:650;font-size:13.5px;padding:4px 10px;opacity:0;pointer-events:none;transition:opacity .3s}
+.done .redo{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.who,.knob svg,.track,.fill{transition:none}}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen" id="screen">
+<div class="status"><span>10:08</span><i></i></div>
+<div class="pay"><div class="who">IH</div><small id="line">You are sending Imogen Hale</small><h2 id="sum">£48.00</h2><small id="sub">From your everyday account</small></div>
+<div class="rows"><div><b>Reference</b><span>Train tickets</span></div><div><b>Arrives</b><span>In a few seconds</span></div><div><b>Fee</b><span>None</span></div></div>
+<div class="track" id="track"><span class="fill" id="fill"></span><em id="label">Slide to send</em>
+  <button class="knob" id="knob" type="button" role="slider" aria-label="Slide to send £48.00" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
+<button class="redo" id="redo" type="button">Send another</button>
+<p class="sr" id="say" aria-live="polite"></p>
+</div></div>
+<p class="tip">Slide the handle all the way across. Let go early and it springs back</p>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// a small spring: moves a value from a to b and calls draw(value) every frame
+function spring(a, b, draw, done, k = 190, d = 24){
+  if (calm){ draw(b); done && done(); return; }
+  let x = a, v = 0, last = performance.now();
+  (function step(now){
+    const dt = Math.min(.032, (now - last) / 1000); last = now;
+    v += (-k * (x - b) - d * v) * dt; x += v * dt;
+    if (Math.abs(x - b) < .3 && Math.abs(v) < .3){ draw(b); done && done(); return; }
+    draw(x); requestAnimationFrame(step);
+  })(last);
+}
+const track = $('#track'), knob = $('#knob'), fill = $('#fill'), scr = $('#screen');
+let x = 0, done = false, run = 0; const span = () => track.clientWidth - 60;
+function draw(v){
+  x = Math.max(0, Math.min(span(), v)); const p = x / span();
+  knob.style.transform = `translateX(${x}px)`; fill.style.width = `${60 + x}px`; $('#label').style.opacity = Math.max(0, 1 - p / .6); knob.setAttribute('aria-valuenow', Math.round(p * 100));
+}
+function settle(to){ const mine = ++run; spring(x, to, v => { if (mine === run) draw(v); }, null, 260, 22); }
+function finish(){
+  if (done) return; done = true; settle(span()); scr.classList.add('done');
+  $('#line').textContent = 'Sent to Imogen Hale'; $('#sub').textContent = 'Reference: Train tickets'; $('#say').textContent = 'Payment sent'; knob.setAttribute('aria-disabled', 'true');
+}
+function reset(){ done = false; scr.classList.remove('done'); knob.removeAttribute('aria-disabled'); $('#line').textContent = 'You are sending Imogen Hale'; $('#sub').textContent = 'From your everyday account'; settle(0); knob.focus({ preventScroll: true }); }
+let grab = null;
+knob.addEventListener('pointerdown', e => { if (done) return; run++; knob.setPointerCapture(e.pointerId); grab = e.clientX - x; });
+knob.addEventListener('pointermove', e => { if (grab === null) return; draw(e.clientX - grab); if (x >= span() * .98){ grab = null; finish(); } });
+const drop = () => { if (grab === null) return; grab = null; x >= span() * .92 ? finish() : settle(0); };
+knob.addEventListener('pointerup', drop); knob.addEventListener('pointercancel', drop);
+knob.addEventListener('keydown', e => {
+  if (done) return; const k = e.key;
+  if (k === 'ArrowRight'){ const to = x + span() / 4; to >= span() * .98 ? finish() : settle(to); }
+  else if (k === 'ArrowLeft') settle(Math.max(0, x - span() / 4)); else if (k === 'End' || k === 'Enter') finish(); else if (k === 'Home') settle(0); else return;
+  e.preventDefault();
+});
+$('#redo').onclick = reset;
+</script>
+</body>
+</html>

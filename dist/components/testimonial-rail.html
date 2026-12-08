@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Testimonial Rail · Motion Commons</title>
+<!-- Testimonial Rail. Free to use (MIT). Two rows of quote cards slide in opposite directions and pause when you
+     point at or focus them. Edit QUOTES below: the script builds the cards and doubles each row so the loop has
+     no seam. With reduced motion the rows become a normal scrollable strip. -->
+<style>
+:root{--bg:#eef1ec;--card:#fff;--fg:#182019;--mute:#647066;--line:#d7ddd4;--acc:#2f7d4f}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-content:center;gap:16px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 0;overflow-x:hidden}
+.rail{display:flex;width:max-content;gap:16px;padding:0 8px;animation:slide var(--t,60s) linear infinite}
+.rail.back{animation-direction:reverse}
+.view{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.view:hover .rail,.view:focus-within .rail{animation-play-state:paused}
+blockquote{width:min(340px,78vw);flex:none;padding:22px 22px 20px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+blockquote p{font-size:16px}
+footer{display:flex;align-items:center;gap:12px;margin-top:18px;font-size:14px;color:var(--mute)}
+footer b{display:block;color:var(--fg);font-weight:600}
+.av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;background:var(--c,var(--acc))}
+blockquote:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@keyframes slide{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.rail{animation:none}.view{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.rail [aria-hidden]{display:none}}
+</style>
+</head>
+<body>
+<div class="view"><div class="rail" id="r1"></div></div>
+<div class="view"><div class="rail back" id="r2" style="--t:72s"></div></div>
+<script>
+const QUOTES = [
+  ['We stopped losing Saturday bookings the week we switched.', 'Imani Okafor', 'Owner, Fold Yoga', '#2f7d4f'],
+  ['The rota used to take me a whole evening. Now it takes one coffee.', 'Tomás Rey', 'Manager, Brasa', '#c2532d'],
+  ['Clients reschedule themselves. I had forgotten what a quiet phone sounds like.', 'Priya Nair', 'Physio, Northgate Clinic', '#3b5bdb'],
+  ['Set it up between two haircuts. Honestly.', 'Dee Marlow', 'Barber, Third Chair', '#8a4fbf'],
+  ['The reminders alone paid for the year.', 'Jonas Weber', 'Founder, Studio Lumora', '#b8860b'],
+  ['My students book the next lesson before they leave the room.', 'Aiko Tanabe', 'Piano teacher', '#d6336c'],
+  ['No-shows went from six a week to one.', 'Sam Whitlock', 'Clinic lead, Paws & Co', '#0c8599'],
+  ['It feels like it was built by someone who has run a front desk.', 'Lucía Ferrer', 'Reception, Casa Verde Spa', '#5c7c2f'],
+];
+const card = ([q, name, role, c]) => `<blockquote tabindex="0"><p>${q}</p><footer><span class="av" style="--c:${c}" aria-hidden="true">${name.split(' ').map(w => w[0]).join('')}</span><span><b>${name}</b>${role}</span></footer></blockquote>`;
+const fill = (id, list) => { const html = list.map(card).join(''); document.getElementById(id).innerHTML = html + html.replaceAll('<blockquote tabindex="0">', '<blockquote aria-hidden="true">'); };
+fill('r1', QUOTES.slice(0, 4)); fill('r2', QUOTES.slice(4));
+</script>
+</body>
+</html>

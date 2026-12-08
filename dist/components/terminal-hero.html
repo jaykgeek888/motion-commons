@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Typing Terminal Hero · Motion Commons</title>
+<!-- Typing Terminal Hero. Free to use (MIT). Beside the headline a terminal window types each command at a human pace, prints the output line by line, then scrolls on. It loops through three commands and pauses when the tab is hidden. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0d1117;--fg:#e6edf3;--mute:#8b98a8;--acc:#58d68d;--panel:#161b22}
+
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,64px);align-items:center;padding:clamp(24px,6vw,80px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(36px,5.4vw,68px);line-height:1.02;letter-spacing:-.035em;font-weight:750}
+.hero p{color:var(--mute);max-width:42ch;margin:16px 0 24px}
+.cta a{display:inline-block;padding:15px 24px;border-radius:12px;background:var(--acc);color:#06210f;font-weight:700;text-decoration:none} .cta a:focus-visible,.term button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.term{border-radius:16px;background:var(--panel);box-shadow:0 30px 70px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08);overflow:hidden;min-width:0}
+.tb{display:flex;align-items:center;gap:7px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.07)} .tb i{width:11px;height:11px;border-radius:50%;background:#30363d} .tb span{margin-left:8px;color:var(--mute);font-size:13px;flex:1}
+.tb button{font:600 12.5px/1 inherit;padding:7px 10px;border-radius:7px;border:0;background:#30363d;color:var(--fg);cursor:pointer}
+.out{height:300px;padding:16px 18px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font:14.5px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word}
+.out .c::before{content:"$ ";color:var(--acc)} .out .o{color:var(--mute)} .out .ok{color:var(--acc)}
+.cur{display:inline-block;width:.6em;height:1.1em;margin-left:1px;vertical-align:-.2em;background:var(--fg);animation:blink 1s steps(2) infinite}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes blink{50%{opacity:0}}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.cur{animation:none}}
+</style>
+</head>
+<body>
+<section class="hero"><div><h1>From an empty folder to a live site in one command</h1><p>Harbour builds, checks and deploys static sites. No config file until you want one.</p><div class="cta"><a href="#">Read the quick start</a></div></div>
+  <div class="term"><div class="tb"><i></i><i></i><i></i><span>~/projects</span><button type="button" id="pp" aria-pressed="false">Pause</button></div>
+    <div class="out" id="out" aria-hidden="true"></div><p class="sr" id="transcript"></p></div></section>
+<script>
+const steps = [
+  ['npm create harbour@latest fern-and-co', ['Scaffolding project in ./fern-and-co', 'Installed 12 packages in 3.1s', '+Ready. Run "npm run dev" to start.']],
+  ['npm run build', ['Rendering 48 pages', 'Optimising 31 images', '+Built in 1.84s, 412 kB total']],
+  ['harbour deploy', ['Uploading 96 files', 'Checking 212 links', '+Live at https://fern-and-co.example']]
+];
+const out = document.getElementById('out'), pp = document.getElementById('pp'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+document.getElementById('transcript').textContent = steps.map(s => 'Command: ' + s[0] + '. Output: ' + s[1].map(l => l.replace(/^\+/, '')).join('. ')).join('. ');
+let paused = false;
+const wait = ms => new Promise(r => { const t0 = performance.now(); (function chk(){ !paused && performance.now() - t0 >= ms ? r() : setTimeout(chk, 40); })(); });
+function line(cls, text){ const d = document.createElement('div'); d.className = cls; d.textContent = text; out.append(d); while (out.children.length > 9) out.firstChild.remove(); return d; }
+async function play(){
+  for (let i = 0; ; i = (i + 1) % steps.length){
+    const [cmd, res] = steps[i], row = line('c', ''), cur = document.createElement('span'); cur.className = 'cur';
+    const txt = document.createTextNode(''); row.append(txt, cur);
+    for (const ch of cmd){ txt.data += ch; await wait(35 + Math.random() * 70); }
+    await wait(420); cur.remove();
+    for (const l of res){ await wait(360); line(l[0] === '+' ? 'o ok' : 'o', l.replace(/^\+/, '')); }
+    await wait(1600);
+  }
+}
+if (calm.matches){ steps.forEach(([c, r]) => { line('c', c); r.forEach(l => line(l[0] === '+' ? 'o ok' : 'o', l.replace(/^\+/, ''))); }); pp.hidden = true; }
+else play();
+pp.addEventListener('click', () => { paused = !paused; pp.setAttribute('aria-pressed', paused); pp.textContent = paused ? 'Play' : 'Pause'; });
+document.addEventListener('visibilitychange', () => { if (document.hidden && !paused) pp.click(); });
+</script>
+</body>
+</html>

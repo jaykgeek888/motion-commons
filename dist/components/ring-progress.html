@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Progress Rings · Motion Commons</title>
+<!-- Progress Rings. Free to use (MIT). Circular meters that sweep round to their value while the number in the middle counts up, plus a straight bar with a moving sheen. Set data-value (0 to 100) on each ring; the button shows them updating live. Each is a real progressbar for screen readers. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#10131a;--card:#181c26;--fg:#eef1f8;--mute:#8b93a8;--track:#262c3a;--a:#6ee7b7;--b:#7aa8ff;--c:#ffb86b}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:22px;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:min(600px,100%)}
+.tile{display:grid;justify-items:center;gap:12px;padding:22px 12px;border-radius:22px;background:var(--card)} .tile p{color:var(--mute);text-align:center;font-size:14px}
+.ring{position:relative;width:min(120px,24vw);aspect-ratio:1;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9;stroke:var(--track)} .ring .val{stroke:var(--c1);stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--v,0));transition:stroke-dashoffset 1.3s cubic-bezier(.3,.9,.2,1);filter:drop-shadow(0 0 6px var(--c1))}
+.ring b{font-size:clamp(20px,4vw,28px);font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bar{width:min(600px,100%);padding:18px 20px;border-radius:18px;background:var(--card)} .bar div{display:flex;justify-content:space-between;margin-bottom:10px;color:var(--mute)} .bar div b{color:var(--fg);font-variant-numeric:tabular-nums}
+.line{height:10px;border-radius:10px;background:var(--track);overflow:hidden} .line i{position:relative;display:block;height:100%;width:100%;border-radius:10px;background:var(--b);transform-origin:0 50%;transform:translateX(calc((var(--v,0) - 1) * 100%));transition:transform 1.3s cubic-bezier(.3,.9,.2,1);overflow:hidden}
+.line i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);animation:sheen 1.8s linear infinite}
+button{font:650 15px/1 inherit;padding:13px 20px;border-radius:12px;border:1px solid var(--track);background:none;color:var(--fg);cursor:pointer} button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+@keyframes sheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.ring .val,.line i{transition:none}.line i::after{animation:none}}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="tile"><div class="ring" data-value="72" style="--c1:var(--a)" aria-label="Sleep"></div><p>Sleep goal</p></div>
+  <div class="tile"><div class="ring" data-value="45" style="--c1:var(--b)" aria-label="Steps"></div><p>Steps today</p></div>
+  <div class="tile"><div class="ring" data-value="88" style="--c1:var(--c)" aria-label="Water"></div><p>Water</p></div>
+</div>
+<div class="bar"><div><span>Weekly training plan</span><b id="pct">0%</b></div><div class="line" id="line" role="progressbar" aria-label="Weekly training plan" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
+<button id="again" type="button">Log some more</button>
+<script>
+const rings = [...document.querySelectorAll('.ring')], line = document.getElementById('line'), pct = document.getElementById('pct'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+rings.forEach(r => { r.setAttribute('role', 'progressbar'); r.setAttribute('aria-valuemin', 0); r.setAttribute('aria-valuemax', 100);
+  r.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle class="val" cx="50" cy="50" r="44" pathLength="1"/></svg><b>0%</b>'; r._n = 0; });
+function count(el, label, to){                                                    // number counts up alongside the sweep
+  const from = el._n || 0, t0 = performance.now(); el._n = to;
+  (function step(now){ const p = still ? 1 : Math.min(1, (now - t0) / 1300), e = 1 - Math.pow(1 - p, 3); label.textContent = Math.round(from + (to - from) * e) + '%'; if (p < 1) requestAnimationFrame(step); })(t0);
+}
+function set(el, v){ el.style.setProperty('--v', v / 100); el.setAttribute('aria-valuenow', v); count(el, el === line ? pct : el.querySelector('b'), v); }
+const go = () => { rings.forEach(r => set(r, +r.dataset.value)); set(line, Math.round(rings.reduce((a, r) => a + +r.dataset.value, 0) / rings.length)); };
+new IntersectionObserver(([e], io) => { if (e.isIntersecting){ go(); io.disconnect(); } }, { threshold: .3 }).observe(rings[0]);
+document.getElementById('again').onclick = () => { rings.forEach(r => r.dataset.value = Math.min(100, +r.dataset.value + 4 + Math.floor(Math.random() * 14))); go(); };
+</script>
+</body>
+</html>

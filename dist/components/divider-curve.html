@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Breathing Curve Divider · Motion Commons</title>
+<!-- Breathing Curve Divider. Free to use (MIT). A single wide curve that slowly rises and falls. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#15121f;--fg:#f4f0ff;--mute:#9e95b8;--acc:#b38cff;--acc2:#5ef2c9;--soft:#251f36}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+section{min-height:44vh;display:grid;place-content:center;text-align:center;padding:30px 20px}
+.a{background:var(--bg)}.b{background:var(--fg);color:var(--bg)}
+.dv{line-height:0;overflow:hidden;background:var(--bg);color:var(--fg)}
+.dv svg{display:block;width:100%;height:80px;fill:currentColor;overflow:visible}
+.dv svg path,.dv svg rect{transform-box:view-box}
+
+h2{font-size:clamp(26px,5vw,44px);letter-spacing:-.02em}
+.cv{transform-origin:50% 100%;animation:a 5s ease-in-out infinite alternate}@keyframes a{to{transform:scaleY(.4)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<section class="a"><h2>The first section</h2><p class="hint">A single wide curve that slowly rises and falls.</p></section><div class="dv" aria-hidden="true"><svg viewBox="0 0 1200 100" preserveAspectRatio="none"><path class="cv" d="M0 100 Q600 0 1200 100Z"/></svg></div><section class="b"><h2>The next section</h2></section>
+</body>
+</html>

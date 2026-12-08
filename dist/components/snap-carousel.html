@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snap Carousel · Motion Commons</title>
+<!-- Snap Carousel. Free to use (MIT). A card carousel built on native scrolling, so swipe, trackpad and keyboard all work. Cards snap to the centre, the ones either side shrink and dim, dots and arrows follow along, and the arrows switch off at each end. No library and no cloned slides. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#141318;--fg:#f4f1ea;--mute:#9d98a6;--card:#201f27;--acc:#ffb454}
+body{min-height:100vh;display:grid;align-content:center;gap:18px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:6vh 0}
+h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.03em;padding:0 6vw}
+.rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:20px calc(50% - min(170px,38vw));scrollbar-width:none;list-style:none;outline-offset:-4px} .rail::-webkit-scrollbar{display:none}
+.rail li{flex:none;width:min(340px,76vw);scroll-snap-align:center;border-radius:24px;background:var(--card);overflow:hidden;transform:scale(calc(.86 + var(--k,0) * .14));opacity:calc(.45 + var(--k,0) * .55);transition:transform .15s linear,opacity .15s linear}
+.pic{aspect-ratio:4/3;background:linear-gradient(150deg,hsl(var(--h) 55% 60%),hsl(calc(var(--h) + 50) 50% 32%))} .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.rail div{padding:18px 20px 22px} .rail b{font-size:19px;letter-spacing:-.01em} .rail p{color:var(--mute);font-size:15px;margin-top:4px} .rail span{display:inline-block;margin-top:12px;color:var(--acc);font-weight:650;font-size:14.5px}
+.ctl{display:flex;justify-content:center;align-items:center;gap:14px}
+.ctl > button{width:44px;height:44px;border-radius:50%;border:1px solid #3a3944;background:none;color:var(--fg);font-size:17px;cursor:pointer;transition:opacity .2s,background .2s} .ctl > button:hover:not(:disabled){background:#2a2932} .ctl > button:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:8px} .dots button{width:8px;height:8px;padding:0;border-radius:8px;border:0;background:#4a4955;cursor:pointer;transition:width .3s cubic-bezier(.3,1.3,.4,1),background .3s} .dots button[aria-current]{width:26px;background:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.rail li{transition:none}}
+</style>
+</head>
+<body>
+<h1>Weekend walks from the city</h1>
+<ul class="rail" id="rail" tabindex="0" aria-label="Walks">
+  <li style="--h:140"><div class="pic"></div><div><b>Beech Hanger loop</b><p>Chalk ridge, a pub at mile four, and red kites the whole way.</p><span>9 miles · 4 hours</span></div></li>
+  <li style="--h:200"><div class="pic"></div><div><b>Estuary boardwalk</b><p>Flat, pram-friendly, and best an hour before high tide.</p><span>3 miles · 1 hour</span></div></li>
+  <li style="--h:25"><div class="pic"></div><div><b>Quarry and kilns</b><p>Old lime works swallowed by orchids. Steep in two places.</p><span>6 miles · 3 hours</span></div></li>
+  <li style="--h:280"><div class="pic"></div><div><b>Heather top</b><p>Go in August for the purple, or January for the silence.</p><span>7 miles · 3½ hours</span></div></li>
+  <li style="--h:90"><div class="pic"></div><div><b>Mill stream path</b><p>Follows the water through three villages and one very good bakery.</p><span>5 miles · 2 hours</span></div></li>
+</ul>
+<div class="ctl"><button id="prev" type="button" aria-label="Previous walk">←</button><div class="dots" id="dots"></div><button id="next" type="button" aria-label="Next walk">→</button></div>
+<script>
+const rail = document.getElementById('rail'), cards = [...rail.children], dots = document.getElementById('dots'), prev = document.getElementById('prev'), next = document.getElementById('next');
+dots.innerHTML = cards.map((c, i) => `<button type="button" aria-label="Go to ${c.querySelector('b').textContent}"></button>`).join('');
+const dotEls = [...dots.children]; let at = 0, queued = false;
+const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+const go = i => { const c = cards[Math.max(0, Math.min(cards.length - 1, i))]; rail.scrollTo({ left: c.offsetLeft - (rail.clientWidth - c.offsetWidth) / 2, behavior: smooth() }); };
+function paint(){
+  queued = false; const mid = rail.scrollLeft + rail.clientWidth / 2; let best = 0, bestD = 1e9;
+  cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); c.style.setProperty('--k', Math.max(0, 1 - d / (c.offsetWidth * .9)).toFixed(3)); if (d < bestD){ bestD = d; best = i; } });   // 1 at the centre, 0 one card away
+  at = best; dotEls.forEach((d, i) => i === at ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')); prev.disabled = at === 0; next.disabled = at === cards.length - 1;
+}
+rail.addEventListener('scroll', () => { if (!queued){ queued = true; requestAnimationFrame(paint); } }, { passive: true });
+prev.onclick = () => go(at - 1); next.onclick = () => go(at + 1); dotEls.forEach((d, i) => d.onclick = () => go(i));
+rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight'){ e.preventDefault(); go(at + 1); } if (e.key === 'ArrowLeft'){ e.preventDefault(); go(at - 1); } });
+addEventListener('resize', paint); paint();
+</script>
+</body>
+</html>

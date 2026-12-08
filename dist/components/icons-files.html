@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animated File Icons · Motion Commons</title>
+<!-- Animated File Icons. 7 icons, each with its own short animation that plays on hover, on keyboard focus, or when a
+     parent has class="mc-play". Click an icon to copy its SVG together with only the CSS it needs. The icons use
+     currentColor, so they take the text colour of wherever you put them. The motion rules live in the style block with id "motion".
+
+     Icons drawn for Motion Commons on a 24 by 24 grid with a 2 pixel stroke. Icons, motion and page: Motion Commons (MIT). -->
+<style>
+:root{--bg:#eef0f6;--fg:#171b2b;--mute:#6b7189;--tile:#fff;--line:#dcdfeb;--acc:#3b55d9;--on:#fff}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-content:center;gap:22px;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+header{text-align:center} h1{font-size:clamp(24px,3.6vw,34px);letter-spacing:-.03em} header p{color:var(--mute);margin-top:4px}
+.grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(640px,100%)}
+.tile{position:relative;width:100%;display:grid;justify-items:center;gap:4px;padding:22px 8px 14px;border-radius:18px;border:1px solid var(--line);background:var(--tile);color:var(--fg);font:inherit;cursor:pointer;transition:border-color .2s,color .2s,transform .2s}
+.tile:hover,.tile:focus-visible,.tile.mc-play{color:var(--acc);border-color:var(--acc)} .tile:active{transform:scale(.97)}
+.tile:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 40%,transparent);outline-offset:2px}
+.tile svg{width:34px;height:34px;margin-bottom:8px;overflow:visible}
+.tile b{font-weight:600;color:var(--fg)} .tile span{font:12px ui-monospace,Menlo,monospace;color:var(--mute)}
+.tile::after{content:"Copied";position:absolute;top:8px;right:8px;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--acc);color:var(--on);opacity:0;transform:scale(.7);transition:opacity .2s,transform .3s cubic-bezier(.3,1.8,.5,1)}
+.tile.copied::after{opacity:1;transform:none}
+footer{text-align:center;color:var(--mute);font-size:13.5px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style id="motion">
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-folder .e2{animation:folder-a .6s ease-in-out}
+@keyframes folder-a{45%{transform:translateY(2.5px)}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-document .e3,:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-document .e4{stroke-dasharray:1;animation:document-a .45s ease-out backwards}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-document .e4{animation-delay:.2s}
+@keyframes document-a{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-archive .e1{animation:archive-a .7s ease-in-out;transform-origin:3px 9px}
+@keyframes archive-a{40%{transform:translateY(-2px) rotate(-5deg)}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-link .e1{animation:link-a .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes link-a{40%{transform:translate(1.500px,-1.500px)}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-link .e2{animation:link-b .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes link-b{40%{transform:translate(-1.500px,1.500px)}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-clipboard .e3{stroke-dasharray:1;animation:clipboard-a .5s ease-out .1s backwards}
+@keyframes clipboard-a{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-image .e2{animation:image-a .7s cubic-bezier(.3,1.4,.5,1)}
+@keyframes image-a{from{opacity:0;transform:translateY(4px)}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-image .e3{animation:image-b .7s ease-in-out}
+@keyframes image-b{50%{transform:translateY(-1.500px)}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-printer .e3{animation:printer-a .8s ease-out}
+@keyframes printer-a{from{transform:translateY(-4px)}40%{transform:translateY(-2px)}55%{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.mc-icon *{animation:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Files and documents icons</h1><p>Hover or focus to play. Click to copy the icon with its animation.</p></header>
+<ul class="grid">
+  <li><button class="tile" type="button" data-icon="folder" aria-label="Copy the folder icon"><svg class="mc-icon i-folder" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e1" d="M3 7a1.500 1.500 0 0 1 1.500-1.500H9l2 2.500h8.500A1.500 1.500 0 0 1 21 9.500V18a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 18z"/><path class="e2" d="M3 11.500h18"/></svg><b>Folder</b><span>folder</span></button></li>
+  <li><button class="tile" type="button" data-icon="document" aria-label="Copy the document icon"><svg class="mc-icon i-document" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e1" d="M7 3h7l4.500 4.500v12A1.500 1.500 0 0 1 17 21H7a1.500 1.500 0 0 1-1.500-1.500v-15A1.500 1.500 0 0 1 7 3z"/><path class="e2" d="M14 3v4.500h4.500"/><path class="e3" pathLength="1" d="M9 12.500h6"/><path class="e4" pathLength="1" d="M9 16h4"/></svg><b>Document</b><span>document</span></button></li>
+  <li><button class="tile" type="button" data-icon="archive" aria-label="Copy the archive icon"><svg class="mc-icon i-archive" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="e1" x="3" y="4.500" width="18" height="4.500" rx="1.500"/><path class="e2" d="M5 9v9a1.500 1.500 0 0 0 1.500 1.500h11A1.500 1.500 0 0 0 19 18V9"/><path class="e3" d="M10 13h4"/></svg><b>Archive</b><span>archive</span></button></li>
+  <li><button class="tile" type="button" data-icon="link" aria-label="Copy the link icon"><svg class="mc-icon i-link" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e1" d="M10 14a4 4 0 0 0 5.700 0l3.300-3.300a4 4 0 0 0-5.700-5.700L12 6.300"/><path class="e2" d="M14 10a4 4 0 0 0-5.700 0L5 13.300a4 4 0 0 0 5.700 5.700l1.300-1.300"/></svg><b>Link</b><span>link</span></button></li>
+  <li><button class="tile" type="button" data-icon="clipboard" aria-label="Copy the checklist icon"><svg class="mc-icon i-clipboard" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="e1" x="5" y="4.500" width="14" height="16.500" rx="2"/><path class="e2" d="M9 4.500V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v.500a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path class="e3" pathLength="1" d="M9 13.500l2 2 4-4.500"/></svg><b>Checklist</b><span>clipboard</span></button></li>
+  <li><button class="tile" type="button" data-icon="image" aria-label="Copy the picture icon"><svg class="mc-icon i-image" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="e1" x="3" y="4.500" width="18" height="15" rx="2.500"/><circle class="e2" cx="8.500" cy="9.500" r="1.500"/><path class="e3" d="M3.500 17l5-5 4 4 3-3 5 5"/></svg><b>Picture</b><span>image</span></button></li>
+  <li><button class="tile" type="button" data-icon="printer" aria-label="Copy the print icon"><svg class="mc-icon i-printer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e1" d="M7 8.500v-5h10v5"/><path class="e2" d="M7 16.500H5A1.500 1.500 0 0 1 3.500 15v-5A1.500 1.500 0 0 1 5 8.500h14a1.500 1.500 0 0 1 1.500 1.500v5a1.500 1.500 0 0 1-1.500 1.500h-2"/><rect class="e3" x="7" y="13.500" width="10" height="7" rx="1"/></svg><b>Print</b><span>printer</span></button></li>
+</ul>
+<footer>Drawn for Motion Commons. Free to use (MIT).</footer>
+<div class="sr" role="status" id="say"></div>
+<script>
+const tiles = [...document.querySelectorAll('.tile')], say = document.getElementById('say'), rules = [...document.getElementById('motion').sheet.cssRules];
+// One icon's own rules: everything that mentions its class, plus its keyframes.
+const cssFor = name => rules.filter(r => r.selectorText ? r.selectorText.includes('.i-' + name + ' ') : r.name && r.name.startsWith(name + '-')).map(r => r.cssText).join('\n');
+function snippet(tile){ const name = tile.dataset.icon;
+  return `<!-- Icon and motion: Motion Commons (MIT).\n     Plays when a link or button around it is hovered or focused, or when a parent has class="mc-play". -->\n${tile.querySelector('svg').outerHTML}\n<style>\n${cssFor(name)}\n@media (prefers-reduced-motion: reduce){ .mc-icon * { animation: none !important } }\n</style>`; }
+async function copy(text){ try { await navigator.clipboard.writeText(text); } catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); } }
+let auto = 0, at = -1, toast = 0;
+tiles.forEach(tile => tile.addEventListener('click', async () => { await copy(snippet(tile));
+  tile.classList.remove('mc-play'); void tile.offsetWidth; tile.classList.add('mc-play', 'copied'); say.textContent = tile.querySelector('b').textContent + ' copied with its animation';
+  clearTimeout(toast); toast = setTimeout(() => { tiles.forEach(t => t.classList.remove('copied', 'mc-play')); say.textContent = ''; }, 1600); }));
+// Until someone touches the page, play the icons one after another so the set shows itself off.
+const halt = () => { clearInterval(auto); auto = 0; if (at >= 0) tiles[at].classList.remove('mc-play'); };
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  auto = setInterval(() => { if (at >= 0) tiles[at].classList.remove('mc-play'); at = (at + 1) % tiles.length; tiles[at].classList.add('mc-play'); }, 1100);
+  ['pointerenter', 'focusin', 'pointerdown'].forEach(n => document.querySelector('.grid').addEventListener(n, halt, { once: true }));
+}
+</script>
+</body>
+</html>

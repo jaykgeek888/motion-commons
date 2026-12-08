@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colour Swatch Picker · Motion Commons</title>
+<!-- Colour Swatch Picker. Free to use (MIT). A row of named swatches for choosing a product colour. The chosen one gets a ring and a tick, the product picture changes smoothly, and the name and code update underneath. A slider at the end mixes a custom colour. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f0f0ee;--fg:#1b1b19;--mute:#73736c;--panel:#fff;--acc:#1b1b19;--col:#c8553d}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.card{width:min(420px,100%);padding:26px;border-radius:26px;background:var(--panel);box-shadow:0 14px 36px rgba(30,30,20,.1);display:grid;gap:18px;justify-items:center}
+.mug{position:relative;width:150px;height:150px;margin:10px 30px 0 0} .mug i{position:absolute;transition:background .45s,border-color .45s}
+.mug .body{inset:20px 20px 10px 10px;border-radius:14px 14px 46px 46px;background:var(--col);box-shadow:inset -18px -8px 0 rgba(0,0,0,.12),inset 10px 8px 0 rgba(255,255,255,.18)}
+.mug .ear{right:-22px;top:46px;width:50px;height:60px;border:13px solid var(--col);border-left:0;border-radius:0 34px 34px 0;filter:brightness(.92)}
+.mug .lip{left:10px;right:20px;top:14px;height:16px;border-radius:50%;background:color-mix(in srgb,var(--col) 55%,#000)}
+.mug .shade{left:0;right:10px;bottom:-4px;height:14px;border-radius:50%;background:rgba(0,0,0,.1);transition:none}
+.sw{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;border:0;padding:0}
+.sw label{position:relative;width:42px;height:42px;cursor:pointer} .sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.sw span{position:absolute;inset:5px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);transition:transform .25s cubic-bezier(.3,1.5,.5,1)} .sw label:hover span{transform:scale(1.1)}
+.sw label::before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2.5px var(--fg);transform:scale(.7);opacity:0;transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .2s} .sw label:has(:checked)::before{transform:none;opacity:1}
+.sw label::after{content:"";position:absolute;left:16px;top:12px;width:8px;height:14px;border-right:2.6px solid var(--t,#fff);border-bottom:2.6px solid var(--t,#fff);transform:rotate(45deg) scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)} .sw label:has(:checked)::after{transform:rotate(45deg) scale(1)}
+.sw label:has(:focus-visible)::before{box-shadow:0 0 0 3px #3b6cf0;opacity:1;transform:none}
+.sw .mix span{background:conic-gradient(#f55,#fc5,#5d5,#5cf,#75f,#f5c,#f55)}
+.hue{width:100%;display:grid;gap:6px;font-size:14px;color:var(--mute)} .hue[hidden]{display:none} .hue input{width:100%;height:14px;border-radius:14px;appearance:none;-webkit-appearance:none;background:linear-gradient(90deg,hsl(0 62% 52%),hsl(60 62% 52%),hsl(120 62% 52%),hsl(180 62% 52%),hsl(240 62% 52%),hsl(300 62% 52%),hsl(360 62% 52%))}
+.hue input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.4);cursor:grab} .hue input::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+.read{display:flex;align-items:center;gap:10px;font-weight:600} .read code{font:500 14.5px/1 ui-monospace,Menlo,monospace;color:var(--mute)} .read button{font:600 13.5px/1 inherit;padding:8px 11px;border-radius:8px;border:0;background:#f0f0ee;color:var(--fg);cursor:pointer}
+@media (prefers-reduced-motion:reduce){.mug i,.sw span,.sw label::before,.sw label::after{transition:none}}
+</style>
+</head>
+<body>
+<div class="card" id="card"><div class="mug" aria-hidden="true"><i class="shade"></i><i class="ear"></i><i class="body"></i><i class="lip"></i></div>
+  <fieldset class="sw" id="sw" aria-label="Glaze colour"></fieldset>
+  <label class="hue" id="hue" hidden>Mix your own<input type="range" id="h" min="0" max="360" value="200" aria-label="Hue"></label>
+  <p class="read" role="status"><span id="nm"></span><code id="hex"></code><button type="button" id="cp">Copy</button></p></div>
+<script>
+const cols = [['Brick', '#c8553d'], ['Mustard', '#e0a526'], ['Moss', '#5f7f4f'], ['Harbour', '#2f6f8f'], ['Ink', '#27304a'], ['Oatmeal', '#e7dcc6']];
+const card = document.getElementById('card'), sw = document.getElementById('sw'), hue = document.getElementById('hue'), h = document.getElementById('h'), cp = document.getElementById('cp');
+const light = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + (n >> 8 & 255) * 587 + (n & 255) * 114) / 1000 > 160; };   // pick a dark tick on pale swatches
+sw.innerHTML = cols.map((c, i) => '<label style="--c:' + c[1] + ';--t:' + (light(c[1]) ? '#1b1b19' : '#fff') + '"><input type="radio" name="col" value="' + i + '" aria-label="' + c[0] + '"' + (i ? '' : ' checked') + '><span></span></label>').join('') + '<label class="mix"><input type="radio" name="col" value="mix" aria-label="Mix your own colour"><span></span></label>';
+function hsl2hex(hh){ const s = .62, l = .52, a = s * Math.min(l, 1 - l), f = n => { const k = (n + hh / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); }
+function set(nm, hex){ card.style.setProperty('--col', hex); document.getElementById('nm').textContent = nm; document.getElementById('hex').textContent = hex; }
+sw.addEventListener('change', e => { const v = e.target.value; hue.hidden = v !== 'mix'; if (v === 'mix') set('Your mix', hsl2hex(+h.value)); else set(cols[v][0], cols[v][1]); });
+h.addEventListener('input', () => set('Your mix', hsl2hex(+h.value)));
+cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(document.getElementById('hex').textContent); cp.textContent = 'Copied ✓'; } catch (e) { cp.textContent = 'Not allowed'; } setTimeout(() => { cp.textContent = 'Copy'; }, 1600); });
+set(cols[0][0], cols[0][1]);
+</script>
+</body>
+</html>

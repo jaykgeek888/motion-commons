@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drifting Gradient · Motion Commons</title>
+<!-- Drifting Gradient. Free to use (MIT). A large gradient pans slowly between colours. CSS only. Put your content on top. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef3f0;--fg:#14231c;--mute:#62756b;--acc:#1f9d6b;--acc2:#6a4cff;--soft:#d9e6de}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+html,body{min-height:100%}body{background:linear-gradient(120deg,var(--acc),var(--acc2),var(--bg),var(--acc));background-size:300% 300%;animation:a 14s ease-in-out infinite}@keyframes a{50%{background-position:100% 100%}}
+main{position:relative;z-index:1;min-height:100vh;display:grid;place-content:center;text-align:center;gap:14px;padding:24px}
+.panel{background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(8px);padding:28px 32px;border-radius:20px;max-width:520px}
+h1{font-size:clamp(30px,5vw,56px);line-height:1.02;letter-spacing:-.035em;font-weight:780}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,body{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="fx" aria-hidden="true"></div><main><div class="panel"><h1>Drifting Gradient</h1><p class="hint" style="margin:10px auto 0">A large gradient pans slowly between colours.</p></div></main>
+</body>
+</html>

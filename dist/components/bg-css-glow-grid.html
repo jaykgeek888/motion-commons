@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glowing Grid · Motion Commons</title>
+<!-- Glowing Grid. Free to use (MIT). Grid lines with a glow that travels along them. CSS only (a few lines of script place the pieces or track the pointer). Put your content on top. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f2ee;--fg:#1b1a17;--mute:#76716a;--acc:#3b5bfd;--acc2:#ff7a59;--soft:#e7e3dc}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+html,body{min-height:100%}body{background:linear-gradient(var(--soft) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,var(--soft) 1px,transparent 1px) 0 0/40px 40px,var(--bg)}.fx{position:fixed;inset:0;background:linear-gradient(var(--acc) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,var(--acc) 1px,transparent 1px) 0 0/40px 40px;-webkit-mask:radial-gradient(circle 20vmax at var(--x,25%) var(--y,30%),#000,transparent);mask:radial-gradient(circle 20vmax at var(--x,25%) var(--y,30%),#000,transparent)}
+main{position:relative;z-index:1;min-height:100vh;display:grid;place-content:center;text-align:center;gap:14px;padding:24px}
+.panel{background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(8px);padding:28px 32px;border-radius:20px;max-width:520px}
+h1{font-size:clamp(30px,5vw,56px);line-height:1.02;letter-spacing:-.035em;font-weight:780}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,body{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="fx" aria-hidden="true"></div><main><div class="panel"><h1>Glowing Grid</h1><p class="hint" style="margin:10px auto 0">Grid lines with a glow that travels along them.</p></div></main>
+<script>
+addEventListener('pointermove', e => { document.documentElement.style.setProperty('--x', e.clientX + 'px'); document.documentElement.style.setProperty('--y', e.clientY + 'px'); document.querySelectorAll('.fx').forEach(f => { f.style.setProperty('--x', e.clientX + 'px'); f.style.setProperty('--y', e.clientY + 'px'); }); });
+</script>
+</body>
+</html>

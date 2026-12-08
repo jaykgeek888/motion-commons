@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warp Starfield · Motion Commons</title>
+<!-- Warp Starfield. Free to use (MIT). Stars stream towards you from a vanishing point that drifts with the pointer.
+     Hold the button (or Space on it) and they stretch into streaks. STARS sets how many; change colours in :root. -->
+<style>
+:root{--bg:#05060d;--fg:#f4f6ff;--mute:#9aa3c7;--star:#cfd8ff;--acc:#ff8a5b}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:radial-gradient(90% 70% at 50% 55%,#131a3a,var(--bg) 70%);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;min-height:100vh;display:grid;place-content:center;justify-items:center;text-align:center;gap:20px;padding:6vh 6vw}
+h1{font-size:clamp(38px,7vw,96px);line-height:.98;letter-spacing:-.035em;font-weight:720;max-width:13ch;text-wrap:balance;text-shadow:0 0 40px rgba(5,6,13,.9)}
+p{color:var(--mute);max-width:44ch}
+button{margin-top:8px;font:650 15px/1 inherit;padding:16px 26px;border-radius:999px;border:0;background:var(--acc);color:#1d0b03;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;transition:transform .2s,box-shadow .2s}
+button:active,button.on{transform:scale(.96);box-shadow:0 0 0 10px rgba(255,138,91,.18),0 0 60px rgba(255,138,91,.5)}
+button:focus-visible{outline:3px solid var(--fg);outline-offset:4px}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main>
+  <h1>Ship to forty countries by Friday.</h1>
+  <p>Parcelway handles customs forms, duties and the last mile. You print one label.</p>
+  <button id="go" type="button">Hold to go faster</button>
+</main>
+<script>
+const STARS = 420;
+const cv = document.getElementById('c'), g = cv.getContext('2d'), go = document.getElementById('go');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const col = getComputedStyle(document.documentElement).getPropertyValue('--star').trim();
+let W, H, cx, cy, tx, ty, speed = .25, target = .25, last = 0;
+const stars = Array.from({ length: STARS }, () => ({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() }));
+const size = () => { const k = Math.min(devicePixelRatio, 2); W = innerWidth; H = innerHeight; cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0); if (cx === undefined){ cx = tx = W / 2; cy = ty = H / 2; } };
+function draw(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  speed += (target - speed) * Math.min(1, dt * 3); cx += (tx - cx) * .04; cy += (ty - cy) * .04;
+  g.clearRect(0, 0, W, H); g.strokeStyle = col; g.lineCap = 'round';
+  const f = Math.max(W, H) * .6;
+  for (const s of stars){
+    const z0 = s.z; s.z -= speed * dt;
+    if (s.z <= .02){ s.x = Math.random() * 2 - 1; s.y = Math.random() * 2 - 1; s.z = 1; continue; }
+    const x = cx + s.x / s.z * f, y = cy + s.y / s.z * f, x0 = cx + s.x / z0 * f, y0 = cy + s.y / z0 * f;   // now, and one frame ago
+    if (x < -50 || x > W + 50 || y < -50 || y > H + 50){ s.z = 0; continue; }
+    g.globalAlpha = Math.min(1, (1 - s.z) * 1.6); g.lineWidth = (1 - s.z) * 2.2 + .3;
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x + .01, y); g.stroke();
+  }
+  if (!still) requestAnimationFrame(draw);
+}
+addEventListener('pointermove', e => { tx = W / 2 + (e.clientX - W / 2) * .25; ty = H / 2 + (e.clientY - H / 2) * .25; });
+const boost = on => { target = on ? 2.6 : .25; go.classList.toggle('on', on); };
+go.addEventListener('pointerdown', e => { go.setPointerCapture(e.pointerId); boost(true); });
+go.addEventListener('pointerup', () => boost(false)); go.addEventListener('pointercancel', () => boost(false));
+go.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); boost(true); } });
+go.addEventListener('keyup', () => boost(false)); go.addEventListener('blur', () => boost(false));
+size(); addEventListener('resize', () => { size(); if (still) draw(last + 16); });
+if (still){ last = 0; draw(16); } else requestAnimationFrame(t => { last = t; draw(t); });
+</script>
+</body>
+</html>

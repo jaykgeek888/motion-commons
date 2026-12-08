@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hand-drawn Callouts · Motion Commons</title>
+<!-- Hand-drawn Callouts. Free to use (MIT). A product shot gets annotated as if someone is sketching on it: a loop circles a feature, a curved arrow draws towards it, and a handwritten note writes itself in, one callout after another, when the section scrolls into view. Each callout is an SVG path drawn with stroke-dashoffset plus a note revealed with a widening clip. Positions are percentages, so the notes stay on the right spots at any size. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#fbf8f1;--fg:#1f1d1a;--mute:#76706a;--pen:#2c5fe0;--hand:"Segoe Print","Bradley Hand","Comic Sans MS",cursive}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:20px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:40px 16px;text-align:center}
+h1{font-size:clamp(28px,4.4vw,48px);letter-spacing:-.035em;line-height:1.05;max-width:18ch}
+.shot{position:relative;width:min(760px,94vw);aspect-ratio:16/10;margin-top:10px}
+.device{position:absolute;inset:12% 18%;border-radius:18px;background:#fff;box-shadow:0 24px 50px rgba(40,30,10,.15),0 0 0 1px #e6e0d4;display:grid;grid-template-columns:28% 1fr;overflow:hidden}
+.side{background:#f3efe6;padding:10% 12%;display:grid;align-content:start;gap:8px}
+.side i{height:8px;border-radius:4px;background:#ddd5c6} .side i:first-child{background:var(--pen);width:70%}
+.main{padding:7%;display:grid;gap:8px;align-content:start}
+.main .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.main .kpi i{height:36px;border-radius:8px;background:#f1ede4}
+.main .kpi i:nth-child(2){background:#e5ecff}
+.main .graph{height:80px;border-radius:8px;background:linear-gradient(180deg,#eef2ff,transparent);position:relative;overflow:hidden}
+.main .graph::after{content:"";position:absolute;inset:0;background:rgba(44,95,224,.25);clip-path:polygon(0 85%,20% 60%,38% 70%,58% 35%,78% 45%,100% 10%,100% 100%,0 100%)}
+.main .btn{justify-self:end;width:34%;height:22px;border-radius:11px;background:var(--fg)}
+svg.ink{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+svg.ink path{fill:none;stroke:var(--pen);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);vector-effect:non-scaling-stroke}
+.note{position:absolute;font:600 clamp(13px,2vw,19px)/1.15 var(--hand);color:var(--pen);clip-path:inset(0 100% 0 0);width:max-content;max-width:16ch;text-align:left}
+.go svg.ink path{transition:stroke-dashoffset .7s cubic-bezier(.6,0,.3,1);transition-delay:calc(var(--c) * 1.1s + var(--o, 0s));stroke-dashoffset:0}
+.go .note{transition:clip-path .8s steps(14);transition-delay:calc(var(--c) * 1.1s + .75s);clip-path:inset(0 -10% 0 0)}
+p.sub{color:var(--mute);max-width:44ch}
+button{font:650 14px/1 inherit;padding:11px 18px;border-radius:999px;border:0;background:var(--fg);color:#fff;cursor:pointer}
+button:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){svg.ink path{stroke-dashoffset:0;transition:none!important}.note{clip-path:none;transition:none!important}}
+</style>
+</head>
+<body>
+<h1>Your whole week of numbers, on one page</h1>
+<div class="shot" id="shot">
+  <div class="device" aria-hidden="true">
+    <div class="side"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="main"><div class="kpi"><i></i><i></i><i></i></div><div class="graph"></div><div class="btn"></div></div>
+  </div>
+  <svg class="ink" viewBox="0 0 1000 625" preserveAspectRatio="none" aria-hidden="true">
+    <path style="--c:0" d="M600 118c-90-10-200 4-198 28 3 30 150 34 260 22 120-14 150-44 60-56-50-6-120-4-170 4"/>
+    <path style="--c:0;--o:.45s" d="M840 60c-40 8-70 24-100 50m0 0l6-22m-6 22l22-4"/>
+    <path style="--c:1" d="M545 235c-28-2-34 28-6 34 28 5 44-22 16-33"/>
+    <path style="--c:1;--o:.45s" d="M190 330c70-10 240-30 335-72m0 0l-20 0m20 0l-12 16"/>
+    <path style="--c:2" d="M640 296c-28 28 24 46 130 40 46-4 52-32 14-42-40-10-110-8-144 2"/>
+    <path style="--c:2;--o:.45s" d="M880 470c-10-50-40-90-90-112m0 0l6 20m-6-20l20 4"/>
+  </svg>
+  <span class="note" style="--c:0;right:2%;top:2%">your three<br>key numbers</span>
+  <span class="note" style="--c:1;left:0;top:46%">spot the dip<br>before it hurts</span>
+  <span class="note" style="--c:2;right:0;top:76%">one click to<br>send the report</span>
+</div>
+<p class="sub">Tallyhouse turns your shop's sales, stock and staff hours into one weekly page you'll actually read.</p>
+<button type="button" id="again">Draw again</button>
+<script>
+const shot = document.getElementById('shot');
+shot.querySelectorAll('path').forEach(p => p.style.setProperty('--len', Math.ceil(p.getTotalLength() * 1.6)));   // a little extra because the SVG is stretched
+new IntersectionObserver(([e], o) => { if (e.isIntersecting){ shot.classList.add('go'); o.disconnect(); } }, { threshold: .45 }).observe(shot);
+document.getElementById('again').addEventListener('click', () => { shot.classList.remove('go'); void shot.offsetWidth; requestAnimationFrame(() => shot.classList.add('go')); });
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rippling Wave Text · Motion Commons</title>
+<!-- Rippling Wave Text. Free to use (MIT). Each letter moves up and down slightly out of step with the next, so a ripple runs along the line. Moving the pointer over the text makes the nearby letters rise higher and tilt. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#14213d;--fg:#fdf6e3;--mute:#9fb0cf;--acc:#fca311}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+
+h1{font-size:clamp(40px,9vw,120px);line-height:1.1;letter-spacing:-.03em;font-weight:800;text-align:center;cursor:default;padding:.3em 0}
+.w{display:inline-block;white-space:nowrap} .l{display:inline-block;will-change:transform} .w:nth-child(even) .l{color:var(--acc)}
+</style>
+</head>
+<body>
+<h1 id="h">Swim the long tide</h1><p class="hint">Move the pointer across the words.</p>
+<script>
+const h = document.getElementById('h'), text = h.textContent, calm = matchMedia('(prefers-reduced-motion: reduce)'); h.setAttribute('aria-label', text); h.textContent = '';
+const letters = []; text.split(' ').forEach((word, n, all) => { const w = document.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden', 'true'); [...word].forEach(ch => { const l = document.createElement('span'); l.className = 'l'; l.textContent = ch; w.append(l); letters.push(l); }); h.append(w); if (n < all.length - 1) h.append(' '); });
+let mx = -9999, amp = 5, want = 5, raf = 0, seen = true, centres = [];
+const measure = () => { centres = letters.map(l => { const r = l.getBoundingClientRect(); return r.left + r.width / 2; }); };
+function frame(now){
+  amp += (want - amp) * .06; const t = now / 1000;
+  letters.forEach((l, i) => { const near = Math.exp(-((centres[i] - mx) ** 2) / 9000), y = Math.sin(t * 2.4 - i * .45) * amp - near * 26; l.style.transform = `translateY(${y.toFixed(1)}px) rotate(${(near * Math.sin(t * 3 + i) * 8).toFixed(1)}deg)`; });
+  raf = seen && !document.hidden ? requestAnimationFrame(frame) : 0;
+}
+const kick = () => { if (!raf && !calm.matches) raf = requestAnimationFrame(frame); };
+h.addEventListener('pointermove', e => { mx = e.clientX; want = 9; }); h.addEventListener('pointerleave', () => { mx = -9999; want = 5; });
+new IntersectionObserver(es => { seen = es[0].isIntersecting; kick(); }).observe(h); document.addEventListener('visibilitychange', kick);
+addEventListener('resize', measure); document.fonts?.ready.then(measure); measure(); kick();
+</script>
+</body>
+</html>

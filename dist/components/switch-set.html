@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Switch Styles · Motion Commons</title>
+<!-- Switch Styles. Free to use (MIT). A sampler of toggle switches. Each one is a real switch you can press or flip with Space, and each moves differently: one overshoots, one stretches as it travels, one shows its state in words, one trades a moon for a sun. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f1f0ec;--fg:#1c1b18;--mute:#77746c;--panel:#fff;--off:#cfccc3;--acc:#2a7d5f}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.list{width:min(400px,100%);border-radius:22px;background:var(--panel);box-shadow:0 10px 30px rgba(40,35,20,.08);padding:6px 20px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid #eeece6} .row:last-child{border-bottom:0}
+.row b{display:block;font-size:16px;font-weight:600} .row span{color:var(--mute);font-size:14px}
+.sw{position:relative;flex:none;width:52px;height:30px;border-radius:15px;border:0;background:var(--off);cursor:pointer;transition:background .25s;padding:0;overflow:hidden} .sw[aria-checked=true]{background:var(--acc)}
+.sw i{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.3,1,.3,1),width .2s} .sw[aria-checked=true] i{transform:translateX(22px)}
+.spring i{transition:transform .5s cubic-bezier(.3,2,.4,.9)}
+.squish:active i{width:32px} .squish[aria-checked=true]:active i{transform:translateX(14px)}
+.words{width:64px} .words[aria-checked=true] i{transform:translateX(34px)} .words em{position:absolute;top:0;line-height:30px;font:700 11.5px/30px system-ui;color:#fff;transition:opacity .2s,transform .3s} .words .on{left:10px;opacity:0;transform:translateX(-8px)} .words .off{right:9px;color:#5d5a52} .words[aria-checked=true] .on{opacity:1;transform:none} .words[aria-checked=true] .off{opacity:0;transform:translateX(8px)}
+.tick svg{position:absolute;inset:5px;width:14px;height:14px;fill:none;stroke:var(--acc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset .25s .1s} .tick[aria-checked=true] svg{stroke-dashoffset:0}
+.sky{background:#7fbfe8} .sky[aria-checked=true]{background:#1f2547} .sky i{background:#ffd34d;box-shadow:none} .sky i::after{content:"";position:absolute;right:-3px;top:-3px;width:18px;height:18px;border-radius:50%;background:#1f2547;transform:scale(0);transform-origin:100% 0;transition:transform .3s} .sky[aria-checked=true] i{background:#f2f0e4} .sky[aria-checked=true] i::after{transform:scale(1)}
+.sky u{position:absolute;left:9px;top:8px;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:9px 9px 0 -.5px #fff,14px -1px 0 -.8px #fff;opacity:0;transition:opacity .3s} .sky[aria-checked=true] u{opacity:1}
+.lock svg{position:absolute;inset:4px;width:16px;height:16px;fill:none;stroke:#8d8a80;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s} .lock .sh{transform:translateY(-1.5px) rotate(-18deg);transform-origin:7px 9px;transition:transform .3s cubic-bezier(.3,1.6,.5,1)} .lock[aria-checked=true] .sh{transform:none} .lock[aria-checked=true] svg{stroke:var(--acc)}
+@media (prefers-reduced-motion:reduce){.sw,.sw *,.sw i::after{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="list" id="list">
+  <div class="row"><div><b id="a1">Spring</b><span>Overshoots, then settles</span></div><button class="sw spring" type="button" role="switch" aria-checked="true" aria-labelledby="a1"><i></i></button></div>
+  <div class="row"><div><b id="a2">Squish</b><span>Stretches while you press</span></div><button class="sw squish" type="button" role="switch" aria-checked="false" aria-labelledby="a2"><i></i></button></div>
+  <div class="row"><div><b id="a3">Words</b><span>Says its state out loud</span></div><button class="sw words" type="button" role="switch" aria-checked="true" aria-labelledby="a3"><em class="on" aria-hidden="true">On</em><em class="off" aria-hidden="true">Off</em><i></i></button></div>
+  <div class="row"><div><b id="a4">Tick</b><span>Draws a check mark</span></div><button class="sw tick" type="button" role="switch" aria-checked="true" aria-labelledby="a4"><i><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.500 7.500 5.500 10.500 11.500 4"/></svg></i></button></div>
+  <div class="row"><div><b id="a5">Night mode</b><span>Sun sets, stars come out</span></div><button class="sw sky" type="button" role="switch" aria-checked="false" aria-labelledby="a5"><u></u><i></i></button></div>
+  <div class="row"><div><b id="a6">Lock</b><span>The shackle clicks shut</span></div><button class="sw lock" type="button" role="switch" aria-checked="false" aria-labelledby="a6"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path class="sh" d="M5 7.500V5.500a3 3 0 0 1 6 0v2"/><rect x="3.500" y="7.500" width="9" height="6.500" rx="1.500"/></svg></i></button></div>
+</div>
+<script>
+document.getElementById('list').addEventListener('click', e => { const s = e.target.closest('[role=switch]'); if (s) s.setAttribute('aria-checked', s.getAttribute('aria-checked') !== 'true'); });
+</script>
+</body>
+</html>

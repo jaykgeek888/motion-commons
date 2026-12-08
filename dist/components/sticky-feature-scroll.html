@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sticky Picture Scroll · Motion Commons</title>
+<!-- Sticky Picture Scroll. Free to use (MIT). The classic scrolling explainer. A picture stays pinned while paragraphs scroll beside it, and it changes as each paragraph reaches the middle of the screen. Dots show which part you are on and jump to any part when pressed. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f5f4f0;--fg:#1a1a17;--mute:#74756d;--panel:#fff;--acc:#2a5bd0}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+header,.end{min-height:50vh;display:grid;place-content:center;text-align:center;padding:40px 24px;gap:8px} header h1{font-size:clamp(34px,5.6vw,58px);letter-spacing:-.035em;line-height:1.02;max-width:16ch} header p,.end p{color:var(--mute)}
+.sec{width:min(1040px,100%);margin:0 auto;padding:0 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,6vw,80px)}
+.step{min-height:82vh;display:grid;align-content:center;gap:10px;opacity:.28;transition:opacity .4s} .step.on{opacity:1}
+.step h2{font-size:clamp(26px,3.6vw,38px);letter-spacing:-.025em;line-height:1.08} .step p{color:var(--mute);max-width:36ch}
+.pinned{position:sticky;top:0;height:100vh;display:grid;align-content:center;gap:16px}
+.frame{position:relative;aspect-ratio:1;border-radius:28px;background:var(--panel);box-shadow:0 24px 60px rgba(30,30,20,.12);overflow:hidden}
+.scene{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(1.06);transition:opacity .5s,transform .8s cubic-bezier(.3,1,.3,1);background:var(--b)} .scene.on{opacity:1;transform:none}
+.scene i{position:absolute;border-radius:50%} .sun{width:34%;aspect-ratio:1;background:var(--s);left:33%;top:var(--y)} .hill{width:150%;aspect-ratio:2;background:var(--h);left:-25%;bottom:-48%}
+.star{width:5px;height:5px;background:#fff}
+.dots{display:flex;gap:8px;justify-content:center} .dots button{width:11px;height:11px;padding:0;border-radius:50%;border:0;background:#d4d3cc;cursor:pointer;transition:width .3s,background .3s} .dots button[aria-current]{width:30px;border-radius:11px;background:var(--fg)}
+@media (max-width:760px){.sec{grid-template-columns:minmax(0,1fr)}.pinned{order:-1;height:auto;padding:12px 0;z-index:2;background:var(--bg)}.frame{aspect-ratio:16/10;border-radius:20px}.step{min-height:70vh}}
+@media (prefers-reduced-motion:reduce){.scene,.step,.dots button{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>A day at the bothy</h1><p>Scroll down. The picture keeps up with the story.</p></header>
+<section class="sec"><div id="steps">
+  <article class="step"><h2>Dawn comes over the ridge</h2><p>The stove is cold and the window is silver. Somebody fills the kettle from the burn while the light finds the far hill.</p></article>
+  <article class="step"><h2>By noon the glen is wide open</h2><p>Boots by the door, map on the table. The path to the loch takes two hours if nobody stops for the view.</p></article>
+  <article class="step"><h2>Evening turns everything copper</h2><p>Back with wet socks and a pocket of bilberries. The hill goes dark before the sky does.</p></article>
+  <article class="step"><h2>Then there are only stars</h2><p>No road for nine miles. The fire ticks, and through the skylight the whole sky is busy.</p></article></div>
+  <div class="pinned"><div class="frame" id="frame" aria-hidden="true">
+    <div class="scene on" style="--b:linear-gradient(#f6d9c4,#fbeedd);--s:#f7b267;--y:52%;--h:#6f8f7b"><i class="sun"></i><i class="hill"></i></div>
+    <div class="scene" style="--b:linear-gradient(#9fd0f5,#e3f3fc);--s:#fff3b0;--y:10%;--h:#5aa56d"><i class="sun"></i><i class="hill"></i></div>
+    <div class="scene" style="--b:linear-gradient(#e2734a,#f7c59f);--s:#fbe6a2;--y:56%;--h:#3c3a4f"><i class="sun"></i><i class="hill"></i></div>
+    <div class="scene" style="--b:linear-gradient(#0d1330,#26315e);--s:#eef0ff;--y:14%;--h:#090c1c"><i class="sun" style="width:16%;left:64%"></i><i class="star" style="left:18%;top:20%"></i><i class="star" style="left:34%;top:38%"></i><i class="star" style="left:52%;top:14%"></i><i class="star" style="left:80%;top:44%"></i><i class="star" style="left:26%;top:54%"></i><i class="hill"></i></div>
+  </div><div class="dots" id="dots" role="group" aria-label="Parts of the story"></div></div></section>
+<div class="end"><p>That is the whole day.</p></div>
+<script>
+const steps = [...document.querySelectorAll('.step')], scenes = [...document.getElementById('frame').children], dots = document.getElementById('dots'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+dots.innerHTML = steps.map((s, i) => '<button type="button" aria-label="' + s.querySelector('h2').textContent + '"></button>').join('');
+function show(i){ steps.forEach((s, n) => s.classList.toggle('on', n === i)); scenes.forEach((s, n) => s.classList.toggle('on', n === i)); [...dots.children].forEach((d, n) => n === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')); }
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) show(steps.indexOf(e.target)); }), { rootMargin: '-50% 0px -50% 0px' });   // a zero-height band across the middle of the screen
+steps.forEach(s => io.observe(s));
+dots.addEventListener('click', e => { const i = [...dots.children].indexOf(e.target); if (i > -1) steps[i].scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' }); });
+show(0);
+</script>
+</body>
+</html>

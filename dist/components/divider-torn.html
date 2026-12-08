@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Torn Paper Divider · Motion Commons</title>
+<!-- Torn Paper Divider. Free to use (MIT). A rough torn edge that jitters slightly like paper in the wind. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#15121f;--fg:#f4f0ff;--mute:#9e95b8;--acc:#b38cff;--acc2:#5ef2c9;--soft:#251f36}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+section{min-height:44vh;display:grid;place-content:center;text-align:center;padding:30px 20px}
+.a{background:var(--bg)}.b{background:var(--fg);color:var(--bg)}
+.dv{line-height:0;overflow:hidden;background:var(--bg);color:var(--fg)}
+.dv svg{display:block;width:100%;height:80px;fill:currentColor;overflow:visible}
+.dv svg path,.dv svg rect{transform-box:view-box}
+
+h2{font-size:clamp(26px,5vw,44px);letter-spacing:-.02em}
+.tp{animation:a .6s steps(2) infinite}@keyframes a{50%{transform:translateY(1.5px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<section class="a"><h2>The first section</h2><p class="hint">A rough torn edge that jitters slightly like paper in the wind.</p></section><div class="dv" aria-hidden="true"><svg viewBox="0 0 1200 50" preserveAspectRatio="none"><path class="tp" d="M0 50 L0 20 L0 12 L30 26 L60 17 L90 31 L120 22 L150 13 L180 27 L210 18 L240 32 L270 23 L300 14 L330 28 L360 19 L390 33 L420 24 L450 15 L480 29 L510 20 L540 34 L570 25 L600 16 L630 30 L660 21 L690 12 L720 26 L750 17 L780 31 L810 22 L840 13 L870 27 L900 18 L930 32 L960 23 L990 14 L1020 28 L1050 19 L1080 33 L1110 24 L1140 15 L1170 29 L1200 20 L1200 50Z"/></svg></div><section class="b"><h2>The next section</h2></section>
+</body>
+</html>

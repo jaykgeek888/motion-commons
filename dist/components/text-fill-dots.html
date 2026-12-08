@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Halftone Headline · Motion Commons</title>
+<!-- Halftone Headline. Free to use (MIT). A halftone dot pattern pulses inside the letters. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f6efe7;--fg:#2a1d16;--mute:#8b766a;--acc:#d9572b;--acc2:#2f7d6b;--soft:#ead9c9}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+h1{font-size:clamp(48px,11vw,130px);line-height:1.05;letter-spacing:-.035em;font-weight:900;background:radial-gradient(var(--acc) var(--d),transparent calc(var(--d) + .5px)) 0 0/8px 8px;animation:a 2.4s ease-in-out infinite alternate;-webkit-background-clip:text;background-clip:text;color:transparent}
+
+@property --d{syntax:"<length>";inherits:false;initial-value:2.6px}@keyframes a{to{--d:4.4px}}
+@media (prefers-reduced-motion:reduce){h1,h1 *{animation:none!important}}
+</style>
+</head>
+<body>
+<h1>Night swim</h1><p class="hint">A halftone dot pattern pulses inside the letters.</p>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Line Chart with Crosshair · Motion Commons</title>
+<!-- Line Chart with Crosshair. Free to use (MIT). The line draws from left to right. Move across the chart and a marker snaps to the nearest point with its date and value; the arrow keys do the same from the keyboard. Scales, grid lines and the path are all computed from a plain array. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f2f5f4;--fg:#16201d;--mute:#67746f;--panel:#fff;--acc:#0f8a6c}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.card{width:min(640px,100%);padding:22px 22px 14px;border-radius:22px;background:var(--panel);box-shadow:0 12px 34px rgba(20,50,40,.09)}
+.cap{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px} .cap b{font-size:18px;letter-spacing:-.01em} .cap span{color:var(--mute);font-size:14.5px}
+.plot{position:relative;touch-action:pan-y;border-radius:10px} .plot svg{display:block;width:100%;height:auto;overflow:visible}
+.gl{stroke:#e6ecea;stroke-width:1} .lab{fill:var(--mute);font:500 11px system-ui}
+.area{fill:var(--acc);opacity:0;transition:opacity .8s .5s} .line{fill:none;stroke:var(--acc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1)}
+.go .area{opacity:.1} .go .line{stroke-dashoffset:0}
+.guide{stroke:var(--fg);stroke-width:1;stroke-dasharray:3 4;opacity:0} .pt{fill:var(--panel);stroke:var(--acc);stroke-width:3;opacity:0;transition:r .15s} .live .guide{opacity:.35} .live .pt{opacity:1}
+.tip{position:absolute;top:0;left:0;padding:8px 11px;border-radius:10px;background:var(--fg);color:#fff;font-size:13.5px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s} .tip b{display:block;font-size:16px;font-variant-numeric:tabular-nums} .live .tip{opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){.line,.area{transition:none}}
+</style>
+</head>
+<body>
+<div class="card"><div class="cap"><b>Loaves sold per day</b><span>Two weeks in May</span></div>
+  <div class="plot" id="plot" tabindex="0" role="img" aria-label="Line chart of loaves sold per day over two weeks. Use the left and right arrow keys to read each day."><svg viewBox="0 0 600 260" id="svg" aria-hidden="true"></svg><div class="tip" id="tip" aria-hidden="true"></div></div>
+  <p class="sr" id="say" role="status"></p></div>
+<script>
+const data = [62, 71, 58, 84, 97, 131, 118, 66, 74, 69, 92, 108, 143, 126], days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const plot = document.getElementById('plot'), svg = document.getElementById('svg'), tip = document.getElementById('tip'), say = document.getElementById('say');
+const W = 600, H = 260, L = 34, R = 10, T = 14, B = 28, hi = Math.ceil(Math.max(...data) / 50) * 50;
+const X = i => L + i * (W - L - R) / (data.length - 1), Y = v => T + (1 - v / hi) * (H - T - B);
+let d = '', g = '';
+data.forEach((v, i) => { if (!i){ d = 'M' + X(0) + ' ' + Y(v); return; } const mx = (X(i - 1) + X(i)) / 2; d += ' C' + mx + ' ' + Y(data[i - 1]) + ' ' + mx + ' ' + Y(v) + ' ' + X(i) + ' ' + Y(v); });   // soft curve through every point
+for (let v = 0; v <= hi; v += 50) g += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="lab" x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + '</text>';
+data.forEach((v, i) => { if (i % 2 === 0) g += '<text class="lab" x="' + X(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + days[i % 7] + '</text>'; });
+svg.innerHTML = g + '<path class="area" d="' + d + ' L' + X(data.length - 1) + ' ' + Y(0) + ' L' + X(0) + ' ' + Y(0) + ' Z"/><path class="line" pathLength="1" d="' + d + '"/><line class="guide" id="guide" y1="' + T + '" y2="' + Y(0) + '"/><circle class="pt" id="pt" r="5.500"/>';
+const guide = document.getElementById('guide'), pt = document.getElementById('pt'); let at = -1;
+function show(i, speak){
+  at = Math.max(0, Math.min(data.length - 1, i)); const x = X(at), y = Y(data[at]), k = plot.clientWidth / W;
+  guide.setAttribute('x1', x); guide.setAttribute('x2', x); pt.setAttribute('cx', x); pt.setAttribute('cy', y);
+  const text = days[at % 7] + ', week ' + (at < 7 ? 1 : 2); tip.innerHTML = '<b>' + data[at] + ' loaves</b>' + text; plot.classList.add('live');
+  const w = tip.offsetWidth, right = x * k + 14 + w > plot.clientWidth; tip.style.transform = 'translate(' + (right ? x * k - 14 - w : x * k + 14) + 'px,' + Math.max(0, y * k - 50) + 'px)';
+  if (speak) say.textContent = text + ': ' + data[at] + ' loaves';
+}
+const hide = () => { plot.classList.remove('live'); at = -1; };
+plot.addEventListener('pointermove', e => { const r = plot.getBoundingClientRect(); show(Math.round(((e.clientX - r.left) / r.width * W - L) / ((W - L - R) / (data.length - 1)))); });
+plot.addEventListener('pointerleave', () => { if (document.activeElement !== plot) hide(); });
+plot.addEventListener('blur', hide);
+plot.addEventListener('keydown', e => { const to = { ArrowRight: at + 1, ArrowLeft: at < 0 ? data.length - 1 : at - 1, Home: 0, End: data.length - 1 }[e.key]; if (to === undefined) return; e.preventDefault(); show(to, true); });
+requestAnimationFrame(() => requestAnimationFrame(() => plot.classList.add('go')));
+</script>
+</body>
+</html>

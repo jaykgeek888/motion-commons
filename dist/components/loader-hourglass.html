@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hourglass Flip · Motion Commons</title>
+<!-- Hourglass Flip. Free to use (MIT). Sand runs down, then the glass flips over. Pure CSS (or a tiny inline SVG), no script. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0f1115;--fg:#f2f3f5;--mute:#8d93a0;--acc:#7cc4ff;--acc2:#ffcf5a;--soft:#1d2129}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.l{width:40px;height:60px;position:relative;animation:f 2.4s cubic-bezier(.6,0,.4,1) infinite}.l::before,.l::after{content:"";position:absolute;left:0;right:0;height:50%;background:linear-gradient(var(--acc),var(--acc)) bottom/100% var(--h,0%) no-repeat,var(--soft)}.l::before{top:0;clip-path:polygon(0 0,100% 0,52% 100%,48% 100%);animation:t 2.4s linear infinite}.l::after{bottom:0;clip-path:polygon(48% 0,52% 0,100% 100%,0 100%);animation:b 2.4s linear infinite}@property --h{syntax:"<percentage>";inherits:false;initial-value:0%}@keyframes t{0%{--h:100%}75%,100%{--h:0%}}@keyframes b{0%{--h:0%}75%,100%{--h:100%}}@keyframes f{0%,80%{transform:none}100%{transform:rotate(180deg)}}
+.card{display:grid;gap:18px;justify-items:center;padding:36px 44px;border-radius:20px;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:4s!important}}
+</style>
+</head>
+<body>
+<div class="card"><div role="status" aria-label="Loading"><div class="l"></div></div><p class="hint">Just a moment…</p></div>
+</body>
+</html>

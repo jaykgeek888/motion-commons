@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bulk Select Table · Motion Commons</title>
+<!-- Bulk Select Table. Free to use (MIT). A table with a checkbox on every row. The header box selects everything and shows a dash when only some rows are ticked; shift-click selects a range. While anything is selected, a floating bar shows the count and the actions. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f1f3f7;--fg:#161a24;--mute:#697086;--panel:#fff;--acc:#3457e6;--tint:#eef2ff}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.card{width:min(640px,100%);border-radius:18px;background:var(--panel);box-shadow:0 10px 30px rgba(30,35,70,.08);overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:480px} th{text-align:left;font-size:13.5px;font-weight:600;color:var(--mute);padding:14px 14px 10px} td{padding:13px 14px;border-top:1px solid #eceef4}
+th:first-child,td:first-child{width:44px;padding-right:0} td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{transition:background .2s,opacity .3s} tbody tr.sel{background:var(--tint)} tbody tr.bye{opacity:0}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);cursor:pointer;vertical-align:middle}
+.tag{font-size:13px;font-weight:600;padding:4px 9px;border-radius:999px;background:#eceef4;color:var(--fg)}
+.bulk{position:fixed;left:50%;bottom:24px;translate:-50% 0;display:flex;align-items:center;gap:6px;padding:8px 8px 8px 16px;border-radius:16px;background:var(--fg);color:#fff;box-shadow:0 18px 44px rgba(20,25,50,.35);white-space:nowrap;transform:translateY(calc(100% + 40px));opacity:0;visibility:hidden;transition:transform .45s cubic-bezier(.3,1.35,.4,1),opacity .2s,visibility 0s .45s}
+.bulk.on{transform:none;opacity:1;visibility:visible;transition-delay:0s}
+.bulk b{font-weight:600;margin-right:8px;font-variant-numeric:tabular-nums} .bulk button{font:650 14.5px/1 inherit;padding:10px 13px;border-radius:10px;border:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer} .bulk button:hover{background:rgba(255,255,255,.25)} .bulk .risk{background:#e5484d}
+@media (prefers-reduced-motion:reduce){.bulk,tbody tr{transition:none}}
+</style>
+</head>
+<body>
+<div class="card"><table><thead><tr><th><input type="checkbox" id="all" aria-label="Select all rows"></th><th>Subscriber</th><th>Plan</th><th>Joined</th><th>Paid</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="hint" id="out" role="status">Tip: shift-click to select a range.</p>
+<div class="bulk" id="bulk"><b id="n"></b><button type="button" data-do="Archived">Archive</button><button class="risk" type="button" data-do="Deleted">Delete</button><button type="button" id="clear" aria-label="Clear selection">Clear</button></div>
+<script>
+const tb = document.getElementById('tb'), all = document.getElementById('all'), bulk = document.getElementById('bulk'), out = document.getElementById('out');
+const data = [['Ingrid Solheim', 'Yearly', '3 Mar', '£84'], ['Kwabena Asante', 'Monthly', '19 Mar', '£9'], ['Lucía Ferrer', 'Yearly', '2 Apr', '£84'], ['Tavita Leota', 'Gift', '14 Apr', '£0'], ['Anneke de Boer', 'Monthly', '30 Apr', '£9'], ['Rafiq Chowdhury', 'Yearly', '8 May', '£84'], ['Maeve Gallagher', 'Monthly', '21 May', '£9']];
+tb.innerHTML = data.map(d => '<tr><td><input type="checkbox" aria-label="Select ' + d[0] + '"></td><td>' + d[0] + '</td><td><span class="tag">' + d[1] + '</span></td><td>' + d[2] + '</td><td>' + d[3] + '</td></tr>').join('');
+let last = null;
+const boxes = () => [...tb.querySelectorAll('input')];
+function sync(){
+  const b = boxes(), n = b.filter(x => x.checked).length;
+  b.forEach(x => x.closest('tr').classList.toggle('sel', x.checked));
+  all.checked = n > 0 && n === b.length; all.indeterminate = n > 0 && n < b.length; all.disabled = !b.length;
+  bulk.classList.toggle('on', n > 0); bulk.inert = !n; if (n) document.getElementById('n').textContent = n + ' selected';
+}
+tb.addEventListener('click', e => {
+  if (e.target.type !== 'checkbox') return; const b = boxes(), i = b.indexOf(e.target);
+  if (e.shiftKey && last !== null && b[last]){ const lo = Math.min(i, last), hi = Math.max(i, last); for (let k = lo; k <= hi; k++) b[k].checked = e.target.checked; }   // range select
+  last = i; sync();
+});
+all.addEventListener('change', () => { boxes().forEach(x => x.checked = all.checked); sync(); });
+document.getElementById('clear').addEventListener('click', () => { boxes().forEach(x => x.checked = false); sync(); all.focus(); });
+bulk.addEventListener('click', e => {
+  const what = e.target.dataset.do; if (!what) return; const rows = boxes().filter(x => x.checked).map(x => x.closest('tr'));
+  rows.forEach(r => { r.classList.add('bye'); r.querySelector('input').checked = false; }); out.textContent = what + ' ' + rows.length + (rows.length === 1 ? ' subscriber.' : ' subscribers.');
+  bulk.classList.remove('on'); bulk.inert = true; setTimeout(() => { rows.forEach(r => r.remove()); last = null; sync(); }, 300); all.focus();
+});
+sync();
+</script>
+</body>
+</html>

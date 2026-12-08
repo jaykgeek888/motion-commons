@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulse Bar Progress · Motion Commons</title>
+<!-- Pulse Bar Progress. Free to use (MIT). A rounded progress bar with a glow that breathes at the leading edge. A short script feeds it a rising value; replace tick() with your own progress. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#fbf6e9;--fg:#22201a;--mute:#7a735f;--acc:#e0a100;--acc2:#d6336c;--soft:#f0e6c8}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.track{width:min(360px,80vw);height:14px;border-radius:7px}
+.track{position:relative;background:var(--soft);overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;transition:width .5s cubic-bezier(.3,.9,.3,1)}
+.fill{background:var(--acc)}.fill::after{content:"";position:absolute;right:-6px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 var(--acc);animation:pu 1.2s ease-out infinite}@keyframes pu{to{box-shadow:0 0 0 12px transparent}}
+#lab{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.fill,.fill::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="track" id="bar" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100"><div class="fill" id="fill"></div></div><p id="lab">Uploading photos…</p>
+<script>
+const fill = document.getElementById('fill'), bar = document.getElementById('bar'), pct = document.getElementById('pct');
+let v = 0;
+function tick(){ v = v >= 100 ? 0 : Math.min(100, v + 4 + Math.random() * 14); fill.style.width = v + '%'; bar.setAttribute('aria-valuenow', Math.round(v)); if (pct) pct.textContent = Math.round(v) + '%'; document.getElementById('lab').textContent = v >= 100 ? 'Done' : 'Uploading photos… ' + Math.round(v) + '%'; }
+tick(); setInterval(tick, 700);
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Custom Cursor with Trail · Motion Commons</title>
+<!-- Custom Cursor with Trail. Free to use (MIT). A dot follows the pointer exactly while a ring trails behind it on a spring. Over links and buttons the ring grows and can show a word (data-cursor="View"); on press it squeezes. Only switches on for a mouse, never on touch, and the real cursor returns if the script fails. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f0ebe3;--fg:#1c1814;--mute:#7b7267;--acc:#e3502a}
+body{min-height:100vh;display:grid;place-content:center;gap:22px;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:8vh 7vw}
+.fx body,.fx a,.fx button{cursor:none}
+h1{font-size:clamp(34px,6vw,76px);line-height:1.02;letter-spacing:-.035em;max-width:13ch} p{color:var(--mute);max-width:40ch}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.tile{width:150px;aspect-ratio:4/5;border-radius:16px;background:linear-gradient(160deg,#d9b08c,#8c6a5d);display:block} .tile:nth-child(2){background:linear-gradient(160deg,#a8b9a0,#55705f)} .tile:nth-child(3){background:linear-gradient(160deg,#c9c0d8,#6d6488)}
+button{font:650 15px/1 inherit;padding:15px 22px;border-radius:999px;border:0;background:var(--fg);color:#fff;justify-self:start}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.dot,.ring{position:fixed;left:0;top:0;z-index:99;pointer-events:none;border-radius:50%;opacity:0;transition:opacity .3s} .fx.live .dot,.fx.live .ring{opacity:1}
+.dot{width:8px;height:8px;margin:-4px;background:var(--acc)}
+.ring{width:40px;height:40px;margin:-20px;display:grid;place-items:center;border:1.5px solid var(--acc);color:#fff;font-size:12px;font-weight:700;transition:opacity .3s,width .3s cubic-bezier(.3,1.4,.4,1),height .3s cubic-bezier(.3,1.4,.4,1),margin .3s cubic-bezier(.3,1.4,.4,1),background .25s}
+.ring.big{width:76px;height:76px;margin:-38px;background:var(--acc)} .ring.link{width:56px;height:56px;margin:-28px;background:color-mix(in srgb,var(--acc) 18%,transparent)}
+</style>
+</head>
+<body>
+<h1>Chairs made to be handed down.</h1><p>Move the mouse over the pictures and the button.</p>
+<div class="row"><a class="tile" href="#" data-cursor="View" aria-label="Ash dining chair"></a><a class="tile" href="#" data-cursor="View" aria-label="Oak stool"></a><a class="tile" href="#" data-cursor="View" aria-label="Elm bench"></a></div>
+<button type="button">Visit the workshop</button>
+<div class="dot" aria-hidden="true"></div><div class="ring" aria-hidden="true"></div>
+<script>
+if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const dot = document.querySelector('.dot'), ring = document.querySelector('.ring'), root = document.documentElement;
+  let x = 0, y = 0, rx = 0, ry = 0, vx = 0, vy = 0, k = 1, last = performance.now();
+  root.classList.add('fx');
+  addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; if (!root.classList.contains('live')){ rx = x; ry = y; root.classList.add('live'); }
+    const t = e.target.closest('a,button'); ring.classList.toggle('big', !!t?.dataset.cursor); ring.classList.toggle('link', !!t && !t.dataset.cursor); ring.textContent = t?.dataset.cursor || ''; });
+  addEventListener('pointerdown', () => k = .75); addEventListener('pointerup', () => k = 1);
+  document.addEventListener('pointerleave', () => root.classList.remove('live'));
+  (function frame(now){
+    const dt = Math.min(.04, (now - last) / 1000); last = now;
+    vx += ((x - rx) * 180 - vx * 22) * dt; vy += ((y - ry) * 180 - vy * 22) * dt; rx += vx * dt; ry += vy * dt;      // spring towards the pointer
+    dot.style.transform = `translate(${x}px,${y}px)`; ring.style.transform = `translate(${rx}px,${ry}px) scale(${k})`;
+    requestAnimationFrame(frame);
+  })(last);
+}
+</script>
+</body>
+</html>

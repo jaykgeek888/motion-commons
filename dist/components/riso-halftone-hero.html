@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riso Halftone Hero · Motion Commons</title>
+<!-- Riso Halftone Hero. Free to use (MIT). A two-ink halftone, like a risograph print: a slowly shifting wave field sets the size of every dot, and the second ink is printed slightly out of register with multiply blending. Dots swell around the pointer. Canvas 2D; change INKS, CELL and the paper colour. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--paper:#f4efe4;--ink:#1d1a17;--mute:#6f675a}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;height:100%;display:grid;align-content:end;gap:14px;padding:clamp(24px,6vw,72px)}
+h1{font-size:clamp(44px,9vw,132px);line-height:.86;letter-spacing:-.05em;font-weight:900;text-transform:uppercase;max-width:9ch;background:var(--paper);padding:.08em .12em .02em;justify-self:start;box-shadow:6px 6px 0 var(--ink)}
+p{background:var(--paper);padding:10px 14px;max-width:40ch;justify-self:start;border:2px solid var(--ink)}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main>
+  <h1>Zine fair spring</h1>
+  <p>Two days of small presses, print workshops and a riso room you can actually use. Saturday and Sunday, free entry.</p>
+</main>
+<script>
+const INKS = ['#ff4f7b', '#2f6bff'], CELL = 16, OFFSET = [3, -2];
+const c = document.getElementById('c'), x = c.getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let w, h, px = -999, py = -999, qx = -999, qy = -999;
+function size(){ const d = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight; c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0); }
+addEventListener('resize', size); size();
+addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; });
+addEventListener('pointerleave', () => { px = py = -999; });
+const field = (u, v, t, k) => .5 + .5 * Math.sin(u * .011 + t * .6 + k) * Math.cos(v * .013 - t * .4) * .8 + .2 * Math.sin((u + v) * .02 + t * (1 + k * .3));
+function frame(now){
+  const t = still ? 2 : now / 1000;
+  qx += (px - qx) * .12; qy += (py - qy) * .12;
+  x.globalCompositeOperation = 'source-over'; x.fillStyle = '#f4efe4'; x.fillRect(0, 0, w, h);
+  x.globalCompositeOperation = 'multiply';
+  INKS.forEach((ink, k) => {
+    x.fillStyle = ink; x.beginPath();
+    const ox = k ? OFFSET[0] : 0, oy = k ? OFFSET[1] : 0, rot = k ? .5 : 0;         // second screen is rotated, like a real halftone
+    for (let gy = -CELL; gy < h + CELL; gy += CELL) for (let gx = -CELL; gx < w + CELL; gx += CELL){
+      const u = gx + (k ? (gy / CELL % 2) * CELL * rot : 0), v = gy;
+      let s = field(u, v, t, k * 2.1);
+      const d = Math.hypot(u - qx, v - qy); s += Math.max(0, 1 - d / 160) * .7;
+      const r = Math.min(CELL * .62, Math.max(0, s - .25) * CELL * .55);
+      if (r > .4){ x.moveTo(u + ox + r, v + oy); x.arc(u + ox, v + oy, r, 0, 7); }
+    }
+    x.fill();
+  });
+  if (!still) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

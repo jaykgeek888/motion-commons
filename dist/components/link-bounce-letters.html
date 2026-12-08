@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bouncing Letters Link · Motion Commons</title>
+<!-- Bouncing Letters Link. Free to use (MIT). Each letter hops up in turn. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0f1115;--fg:#f2f3f5;--mute:#8d93a0;--acc:#7cc4ff;--acc2:#ffcf5a;--soft:#1d2129}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:34px;justify-content:center;font-size:clamp(22px,4vw,34px);font-weight:700}
+a{color:var(--fg);text-decoration:none;cursor:pointer}
+a span{display:inline-block}a:hover span,a:focus-visible span{animation:hp .45s calc(var(--i) * 30ms)}@keyframes hp{40%{transform:translateY(-6px);color:var(--acc)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Main"><a href="#" aria-label="Studio"><span style="--i:0">S</span><span style="--i:1">t</span><span style="--i:2">u</span><span style="--i:3">d</span><span style="--i:4">i</span><span style="--i:5">o</span></a><a href="#" aria-label="Journal"><span style="--i:0">J</span><span style="--i:1">o</span><span style="--i:2">u</span><span style="--i:3">r</span><span style="--i:4">n</span><span style="--i:5">a</span><span style="--i:6">l</span></a><a href="#" aria-label="Shop"><span style="--i:0">S</span><span style="--i:1">h</span><span style="--i:2">o</span><span style="--i:3">p</span></a><a href="#" aria-label="Contact"><span style="--i:0">C</span><span style="--i:1">o</span><span style="--i:2">n</span><span style="--i:3">t</span><span style="--i:4">a</span><span style="--i:5">c</span><span style="--i:6">t</span></a></nav><p class="hint">Point at a link, or tab through them.</p>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scrolling Roadmap · Motion Commons</title>
+<!-- Scrolling Roadmap. Free to use (MIT). Plans grouped by quarter along a vertical spine. The spine fills as you scroll down, each item fades in as it arrives, and chips at the top narrow the list to shipped, in progress or planned work. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f3f4f1;--fg:#181a17;--mute:#6d7069;--panel:#fff;--acc:#2f7d5b}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.wrap{width:min(680px,100%);margin:0 auto;padding:clamp(40px,8vw,90px) 22px 30vh}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.04;letter-spacing:-.03em;margin-bottom:8px} .lede{color:var(--mute);margin-bottom:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px} .chips button{font:600 14.5px/1 inherit;padding:10px 15px;border-radius:999px;border:0;background:#e6e8e2;color:var(--fg);cursor:pointer;transition:background .2s,color .2s} .chips button[aria-pressed=true]{background:var(--fg);color:#fff}
+.count{color:var(--mute);font-size:14.5px;margin-bottom:26px}
+.road{position:relative;padding-left:34px} .road::before,.road .fill{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:3px;border-radius:3px;background:#dfe2da} .road .fill{background:var(--acc);transform-origin:50% 0;transform:scaleY(var(--k,0))}
+.road h2{font-size:15px;font-weight:650;color:var(--mute);margin:26px 0 10px} .road h2:first-of-type{margin-top:0} .road [hidden]{display:none}
+.it{position:relative;padding:16px 18px;margin-bottom:10px;border-radius:16px;background:var(--panel);box-shadow:0 3px 12px rgba(30,40,25,.06);opacity:0;transform:translateY(14px);transition:opacity .5s,transform .6s cubic-bezier(.3,1,.3,1)} .it.in{opacity:1;transform:none}
+.it::before{content:"";position:absolute;left:-32px;top:20px;width:15px;height:15px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 3px #cfd3c9;transition:box-shadow .3s,background .3s} .it.lit::before{background:var(--acc);box-shadow:inset 0 0 0 3px var(--acc)}
+.it b{font-size:17px;letter-spacing:-.01em} .it p{color:var(--mute);font-size:15.5px;margin-top:2px}
+.st{float:right;margin-left:10px;font-size:13px;font-weight:650;padding:4px 10px;border-radius:999px;background:var(--c1);color:var(--c2)}
+.st.shipped{--c1:#dff1e6;--c2:#1c6b45} .st.building{--c1:#fdecc8;--c2:#855a08} .st.planned{--c1:#e7e9e3;--c2:#51554c}
+@media (prefers-reduced-motion:reduce){.it{transition:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap"><h1>What we are building</h1><p class="lede">Updated on the first Monday of every month.</p>
+  <div class="chips" id="chips" role="group" aria-label="Filter by status"><button type="button" data-f="all" aria-pressed="true">Everything</button><button type="button" data-f="shipped" aria-pressed="false">Shipped</button><button type="button" data-f="building" aria-pressed="false">In progress</button><button type="button" data-f="planned" aria-pressed="false">Planned</button></div>
+  <p class="count" id="count" role="status"></p><div class="road" id="road"><span class="fill" aria-hidden="true"></span></div></div>
+<script>
+const data = [['Winter 2026', [['shipped', 'Offline mode', 'Read and edit notes with no signal; changes sync when you are back.'], ['shipped', 'Faster search', 'Results now appear as you type, even with ten thousand notes.']]], ['Spring 2026', [['shipped', 'Shared notebooks', 'Invite someone to a notebook and write in it together.'], ['building', 'Handwriting to text', 'Photograph a page and get it back as text you can search.'], ['building', 'Tablet layout', 'Two panes side by side on larger screens.']]], ['Summer 2026', [['planned', 'Voice notes', 'Record, and get a transcript under the recording.'], ['planned', 'Templates', 'Start a meeting note or a recipe from a ready-made shape.']]], ['Later', [['planned', 'Public pages', 'Publish a single note to the web with one switch.']]]];
+const road = document.getElementById('road'), label = { shipped: 'Shipped', building: 'In progress', planned: 'Planned' }, count = document.getElementById('count');
+road.insertAdjacentHTML('beforeend', data.map(q => '<section><h2>' + q[0] + '</h2>' + q[1].map(i => '<article class="it" data-s="' + i[0] + '"><span class="st ' + i[0] + '">' + label[i[0]] + '</span><b>' + i[1] + '</b><p>' + i[2] + '</p></article>').join('') + '</section>').join(''));
+const items = [...road.querySelectorAll('.it')]; let queued = false;
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }); items.forEach(i => io.observe(i));
+function fill(){
+  queued = false; const r = road.getBoundingClientRect(), line = innerHeight * .6, k = Math.max(0, Math.min(1, (line - r.top) / r.height));
+  road.style.setProperty('--k', k.toFixed(3)); items.forEach(i => i.classList.toggle('lit', i.getBoundingClientRect().top + 27 < line));
+}
+addEventListener('scroll', () => { if (!queued){ queued = true; requestAnimationFrame(fill); } }, { passive: true }); addEventListener('resize', fill);
+document.getElementById('chips').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const f = b.dataset.f; let n = 0;
+  document.querySelectorAll('#chips button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  items.forEach(i => { const on = f === 'all' || i.dataset.s === f; i.hidden = !on; if (on){ n++; i.classList.add('in'); } });
+  road.querySelectorAll('section').forEach(s => { s.hidden = !s.querySelector('.it:not([hidden])'); });
+  count.textContent = n + (n === 1 ? ' item' : ' items'); fill();
+});
+count.textContent = items.length + ' items'; fill();
+</script>
+</body>
+</html>

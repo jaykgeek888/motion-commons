@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Typewriter Rotator · Motion Commons</title>
+<!-- Typewriter Rotator. Free to use (MIT). Types a phrase, pauses, deletes it and types the next. Edit PHRASES; screen readers get the full sentence once instead of every keystroke. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#fbfaf7;--fg:#16181d;--mute:#6b7080;--acc:#2f5bff}
+body{min-height:100vh;display:grid;place-content:center;gap:18px;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:8vh 7vw}
+h1{font-size:clamp(34px,6vw,76px);line-height:1.05;letter-spacing:-.035em;font-weight:750;max-width:14ch}
+.line{display:block;min-height:1.05em;color:var(--acc);white-space:nowrap}
+.line::after{content:"";display:inline-block;width:.06em;height:.9em;margin-left:.06em;background:currentColor;vertical-align:-.08em;animation:blink 1s steps(2) infinite}
+p{color:var(--mute);max-width:42ch}
+a{justify-self:start;font-weight:650;font-size:15px;padding:14px 22px;border-radius:12px;background:var(--fg);color:#fff;text-decoration:none}
+a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.line::after{animation:none}}
+</style>
+</head>
+<body>
+<h1><span aria-hidden="true">Notes that turn into <span class="line" id="type"></span></span><span class="sr">Notes that turn into meeting agendas, project plans, weekly reports and client briefs.</span></h1>
+<p>Jot writes the tidy version while you keep typing the messy one.</p>
+<a href="#">Try it free</a>
+<script>
+const PHRASES = ['meeting agendas', 'project plans', 'weekly reports', 'client briefs'];
+const out = document.getElementById('type'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let p = 0, n = 0, del = false;
+function tick(){
+  const s = PHRASES[p];
+  if (still){ out.textContent = s; p = (p + 1) % PHRASES.length; return setTimeout(tick, 2800); }   // no typing, just swap
+  n += del ? -1 : 1; out.textContent = s.slice(0, n);
+  let wait = del ? 32 : 55 + Math.random() * 50;                                 // uneven typing feels human
+  if (!del && n === s.length){ del = true; wait = 1700; }
+  else if (del && n === 0){ del = false; p = (p + 1) % PHRASES.length; wait = 350; }
+  setTimeout(tick, wait);
+}
+tick();
+</script>
+</body>
+</html>

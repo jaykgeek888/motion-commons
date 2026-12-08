@@ -1,0 +1,29 @@
+# Shuffle Deck
+
+Drag the top card away and it tucks behind the stack. Group: Cards and galleries.
+
+- Ready-made file: [shuffle-deck.html](./shuffle-deck.html)
+
+Replace the {{PLACEHOLDERS}}, then paste this into any coding AI.
+
+```text
+Build this UI component as one self-contained HTML file with inline CSS and JavaScript, no frameworks and no external assets.
+
+Component: "Shuffle Deck". Drag the top card away and it tucks behind the stack.
+
+How it works:
+A fanned stack of picture cards. The top card can be dragged; past about 70px it flies off sideways with a spin, moves to the back, and the rest step forward, otherwise it springs back. Buttons and arrow keys do the same, and a counter shows the position. Cards deeper in the stack are offset, slightly rotated and scaled down. Keep vertical page scrolling working on touch.
+
+Make it mine:
+- Brand or product: {{BRAND NAME}}
+- Colours: {{2–4 COLOURS}}
+- Where it goes: {{e.g. the top of my pricing page}}
+- Write real labels and copy for this brand. No lorem ipsum.
+
+Requirements:
+- Put the colours in CSS custom properties at the top so they are easy to change.
+- Responsive from 360px wide to a large desktop.
+- Keyboard accessible with visible focus states; use real buttons, links and inputs.
+- Honour prefers-reduced-motion with a calm static version.
+- Time-based animation (not frame-based), and no layout shift when it starts.
+```

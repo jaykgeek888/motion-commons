@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Undo Toast · Motion Commons</title>
+<!-- Undo Toast. Free to use (MIT). Removing a row shows a toast with an Undo button and a ring that drains over five seconds. Hovering or focusing the toast pauses the countdown. If the time runs out the delete becomes final; Undo puts the row back where it was. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f0f2f6;--fg:#171a22;--mute:#6a7080;--panel:#fff;--acc:#f2b33d}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.list{list-style:none;padding:0;width:min(440px,100%)}
+.list li{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s cubic-bezier(.3,1,.3,1),opacity .25s} .list li.out{grid-template-rows:0fr;opacity:0}
+.list li > div{overflow:hidden;min-height:0} .row{display:flex;align-items:center;gap:12px;padding:13px 14px;margin-bottom:8px;border-radius:14px;background:var(--panel);box-shadow:0 2px 8px rgba(30,35,60,.06)}
+.row span{flex:1;min-width:0} .row b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .row small{color:var(--mute)}
+.row button{flex:none;width:36px;height:36px;border-radius:10px;border:0;background:#f1f3f8;cursor:pointer;position:relative} .row button::before,.row button::after{content:"";position:absolute;left:11px;right:11px;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:var(--fg);transform:rotate(45deg)} .row button::after{transform:rotate(-45deg)}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 14px;border-radius:16px;background:var(--fg);color:#fff;box-shadow:0 16px 40px rgba(20,25,45,.35);max-width:calc(100vw - 32px);transform:translateY(calc(100% + 40px));opacity:0;visibility:hidden;transition:transform .45s cubic-bezier(.3,1.3,.4,1),opacity .2s,visibility 0s .45s}
+.toast.on{transform:none;opacity:1;visibility:visible;transition-delay:0s}
+.toast svg{width:26px;height:26px;flex:none;transform:rotate(-90deg)} .toast circle{fill:none;stroke-width:3} .toast .tr{stroke:rgba(255,255,255,.2)} .toast .rg{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:63;stroke-dashoffset:0}
+.toast.run .rg{animation:drain 5s linear forwards} .toast:hover .rg,.toast:focus-within .rg{animation-play-state:paused}
+.toast p{font-size:15px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast button{flex:none;font:650 14.5px/1 inherit;padding:10px 14px;border-radius:10px;border:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer} .toast button:hover{background:rgba(255,255,255,.24)}
+@keyframes drain{to{stroke-dashoffset:63}}
+@media (prefers-reduced-motion:reduce){.list li,.toast{transition:none}}
+</style>
+</head>
+<body>
+<ul class="list" id="list"></ul>
+<p class="hint" id="note">Remove a recording, then change your mind.</p>
+<div class="toast" id="toast" role="status"><svg viewBox="0 0 26 26" aria-hidden="true"><circle class="tr" cx="13" cy="13" r="10"/><circle class="rg" id="ring" cx="13" cy="13" r="10"/></svg><p id="msg"></p><button type="button" id="undo">Undo</button></div>
+<script>
+const list = document.getElementById('list'), toast = document.getElementById('toast'), ring = document.getElementById('ring'), msg = document.getElementById('msg'), note = document.getElementById('note');
+const data = [['Dawn chorus, Hollin Wood', '4 min 12 s'], ['Rain on the tin roof', '11 min 40 s'], ['Ferry horn at low tide', '0 min 38 s'], ['Kettle and radio, Sunday', '2 min 05 s']];
+list.innerHTML = data.map(d => '<li><div><div class="row"><span><b>' + d[0] + '</b><small>' + d[1] + '</small></span><button type="button" aria-label="Remove ' + d[0] + '"></button></div></div></li>').join('');
+let pending = null;
+function finalise(){ if (!pending) return; const li = pending; pending = null; li.remove(); toast.classList.remove('on', 'run'); if (!list.children.length) note.textContent = 'All recordings removed.'; }
+list.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  finalise();                                                              // a second delete makes the first one final
+  pending = b.closest('li'); pending.classList.add('out'); pending.inert = true;
+  msg.textContent = 'Removed “' + pending.querySelector('b').textContent + '”';
+  toast.classList.remove('run'); void ring.getBoundingClientRect(); toast.classList.add('on', 'run');   // restart the ring
+});
+ring.addEventListener('animationend', finalise);
+document.getElementById('undo').addEventListener('click', () => { if (!pending) return; const li = pending; pending = null; li.classList.remove('out'); li.inert = false; toast.classList.remove('on', 'run'); li.querySelector('button').focus(); });
+</script>
+</body>
+</html>

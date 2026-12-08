@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Newsletter Sign-up Band · Motion Commons</title>
+<!-- Newsletter Sign-up Band. Free to use (MIT). A wide band with one promise, one email field and one button. On a valid address the button shows it is working, a paper plane flies off the edge, and the form is replaced by a confirmation that names the address. Errors appear under the field in plain words. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#e9eefc;--fg:#141b33;--mute:#5d6682;--panel:#fff;--acc:#2a46d6}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+body{display:grid;grid-template-columns:minmax(0,1fr);align-content:center}
+
+.band{position:relative;width:min(760px,calc(100% - 32px));margin:40px auto;padding:clamp(32px,6vw,64px);border-radius:32px;background:var(--panel);box-shadow:0 24px 60px rgba(30,50,140,.12);overflow:hidden;text-align:center;display:grid;gap:14px;justify-items:center}
+.band h2{font-size:clamp(28px,4.4vw,44px);line-height:1.06;letter-spacing:-.03em;max-width:16ch} .band > p{color:var(--mute);max-width:44ch}
+form{width:min(460px,100%);display:grid;gap:8px;margin-top:10px;transition:opacity .3s,transform .4s} form.sent{opacity:0;transform:scale(.96);pointer-events:none}
+.field{display:flex;gap:8px;padding:6px;border-radius:16px;background:#f1f4fd;box-shadow:inset 0 0 0 1.5px #dbe2f6;transition:box-shadow .2s} .field:focus-within{box-shadow:inset 0 0 0 2px var(--acc)} .field.bad{box-shadow:inset 0 0 0 2px #cf3b3b}
+.field input{flex:1;min-width:0;border:0;background:none;font:inherit;padding:12px 12px;color:var(--fg)} .field input:focus{outline:0}
+.field button{flex:none;min-width:118px;font:650 15.5px/1 inherit;padding:0 18px;border-radius:11px;border:0;background:var(--acc);color:#fff;cursor:pointer;display:grid;place-items:center} .field button:disabled{cursor:progress}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:turn .7s linear infinite}
+.msg{min-height:1.5em;font-size:14.5px;color:var(--mute);text-align:left;padding:0 8px} .msg.err{color:#c23030}
+.done{position:absolute;inset:auto 0 0 0;padding:0 24px clamp(32px,6vw,56px);display:grid;gap:10px;justify-items:center;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .4s .25s,transform .5s .25s cubic-bezier(.3,1.2,.4,1),visibility 0s .6s} .done.on{opacity:1;visibility:visible;transform:none;transition-delay:.25s}
+.done b{font-size:20px;letter-spacing:-.01em} .done span{color:var(--mute);overflow-wrap:anywhere} .done button{font:600 14.5px/1 inherit;padding:10px 14px;border-radius:999px;border:0;background:#eef1fb;color:var(--fg);cursor:pointer}
+.plane{position:absolute;left:50%;top:62%;width:40px;height:40px;color:var(--acc);opacity:0;pointer-events:none} .plane.fly{animation:fly 1.1s cubic-bezier(.5,0,.7,.4) forwards}
+@keyframes turn{to{transform:rotate(1turn)}} @keyframes fly{0%{opacity:0;transform:translate(-50%,0) rotate(0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(340px,-340px) rotate(-18deg) scale(1.2)}}
+@media (max-width:440px){.field{flex-direction:column}.field button{padding:14px}}
+@media (prefers-reduced-motion:reduce){form,.done{transition:none}.plane.fly{animation:none}}
+</style>
+</head>
+<body>
+<section class="band"><h2>One good letter about the sea, monthly</h2><p>Tide tables explained, a boat worth knowing, and what to look for on the shore this month.</p>
+  <form id="f" novalidate><div class="field" id="field"><input id="em" type="email" placeholder="you@example.com" aria-label="Email address" aria-describedby="msg" autocomplete="email"><button id="go"><span id="lbl">Subscribe</span></button></div>
+    <p class="msg" id="msg">Twelve a year. One click to stop.</p></form>
+  <div class="done" id="done" tabindex="-1"><b>The first letter is on its way</b><span id="to"></span><button type="button" id="again">Use another address</button></div>
+  <svg class="plane" id="plane" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 11.500 22 2l-6.500 20-3.500-8.500z"/></svg></section>
+<script>
+const f = document.getElementById('f'), em = document.getElementById('em'), field = document.getElementById('field'), msg = document.getElementById('msg'), go = document.getElementById('go'), done = document.getElementById('done'), plane = document.getElementById('plane');
+const note = 'Twelve a year. One click to stop.';
+function fail(t){ msg.textContent = t; msg.classList.add('err'); field.classList.add('bad'); em.setAttribute('aria-invalid', 'true'); em.focus(); }
+function clear(){ msg.textContent = note; msg.classList.remove('err'); field.classList.remove('bad'); em.removeAttribute('aria-invalid'); }
+em.addEventListener('input', clear);
+f.addEventListener('submit', e => {
+  e.preventDefault(); const v = em.value.trim();
+  if (!v){ fail('Type your email address first.'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){ fail('That address is missing something, like the part after the @.'); return; }
+  go.disabled = true; em.readOnly = true; go.innerHTML = '<span class="spin" role="status" aria-label="Sending"></span>';
+  setTimeout(() => {                                                   // stands in for the request to your mailing list
+    plane.classList.remove('fly'); void plane.getBoundingClientRect(); plane.classList.add('fly');
+    f.classList.add('sent'); f.inert = true; document.getElementById('to').textContent = 'Sent to ' + v; done.classList.add('on'); done.inert = false; done.focus({ preventScroll: true });
+  }, 900);
+});
+document.getElementById('again').addEventListener('click', () => { done.classList.remove('on'); done.inert = true; f.classList.remove('sent'); f.inert = false; go.disabled = false; em.readOnly = false; go.innerHTML = '<span>Subscribe</span>'; em.value = ''; clear(); em.focus(); });
+done.inert = true;
+</script>
+</body>
+</html>

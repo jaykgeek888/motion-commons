@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account Menu · Motion Commons</title>
+<!-- Account Menu. Free to use (MIT). The menu behind the avatar in the corner of an app: who is signed in, a three-way theme switch that really changes the page, a few links and a sign-out button. Opens with a small spring, closes on Esc or a click elsewhere. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f1f2f6;--fg:#171923;--mute:#6a7085;--panel:#fff;--hit:#f1f3f9;--line:#e6e8f0;--acc:#4a5cf0}
+[data-theme=dark]{--bg:#121319;--fg:#eceef5;--mute:#8e93a6;--panel:#1c1e27;--hit:#272a36;--line:#2c2f3c}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+body{transition:background .35s,color .35s;align-content:start;padding-top:20px}
+.bar{position:relative;width:min(560px,100%);display:flex;justify-content:space-between;align-items:center;padding:10px 12px 10px 20px;border-radius:18px;background:var(--panel);box-shadow:0 8px 24px rgba(20,25,60,.08);transition:background .35s}
+.bar b{font-size:18px;letter-spacing:-.02em}
+.me{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:999px;border:0;background:var(--hit);color:var(--fg);cursor:pointer;font:600 15px/1 inherit}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#f0a35e,#d9577f);color:#fff;display:grid;place-items:center;font:700 14px/1 system-ui;flex:none}
+.me::after{content:"";width:6px;height:6px;border-right:1.8px solid var(--mute);border-bottom:1.8px solid var(--mute);transform:translateY(-2px) rotate(45deg);transition:transform .25s} .me[aria-expanded=true]::after{transform:translateY(1px) rotate(225deg)}
+.panel{position:absolute;right:0;top:calc(100% + 10px);z-index:5;width:min(290px,calc(100vw - 40px));padding:8px;border-radius:18px;background:var(--panel);box-shadow:0 24px 60px rgba(10,15,40,.25),0 0 0 1px var(--line);opacity:0;visibility:hidden;transform:scale(.94);transform-origin:100% 0;transition:opacity .16s,transform .26s cubic-bezier(.3,1.4,.5,1),visibility 0s .16s,background .35s}
+.panel.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.who{display:flex;gap:12px;align-items:center;padding:10px} .who .av{width:44px;height:44px;font-size:16px} .who b{display:block;font-size:16px} .who span{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.theme{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:4px 6px 8px;padding:3px;border-radius:11px;background:var(--hit);border:0}
+.theme::before{content:"";position:absolute;left:3px;top:3px;bottom:3px;width:calc((100% - 6px) / 3);border-radius:8px;background:var(--panel);box-shadow:0 1px 4px rgba(0,0,0,.18);transform:translateX(calc(var(--i,2) * 100%));transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.theme label{position:relative;text-align:center;font-size:14px;font-weight:600;padding:9px 4px;color:var(--mute);cursor:pointer;border-radius:8px} .theme input{position:absolute;opacity:0;inset:0;cursor:pointer} .theme label:has(:checked){color:var(--fg)} .theme label:has(:focus-visible){outline:3px solid var(--acc)}
+.links{list-style:none;padding:6px 0;border-top:1px solid var(--line)} .links a,.out{display:flex;align-items:center;gap:12px;width:100%;padding:10px 11px;border-radius:10px;border:0;background:none;color:var(--fg);font:500 15px/1.2 inherit;text-decoration:none;cursor:pointer;text-align:left} .links a:hover,.links a:focus-visible,.out:hover{background:var(--hit)}
+.links svg{width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.foot{border-top:1px solid var(--line);padding-top:6px} .out{color:#d2453c}
+@media (prefers-reduced-motion:reduce){.panel,.theme::before,body,.bar,.me::after{transition:none}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"><b>Driftwood</b><button class="me" id="me" type="button" aria-expanded="false" aria-controls="panel" aria-label="Account menu for Ione Mackay"><span class="av">IM</span>Ione</button>
+  <div class="panel" id="panel"><div class="who"><span class="av">IM</span><div><b>Ione Mackay</b><span>ione@driftwood.example</span></div></div>
+    <fieldset class="theme" id="theme" aria-label="Theme"><label><input type="radio" name="th" value="light">Light</label><label><input type="radio" name="th" value="dark">Dark</label><label><input type="radio" name="th" value="system" checked>System</label></fieldset>
+    <ul class="links" id="links"><li><a href="#"><svg viewBox="0 0 18 18"><circle cx="9" cy="6.500" r="3"/><path d="M3 15.500c.800-3 3-4.500 6-4.500s5.200 1.500 6 4.500"/></svg>Your profile</a></li><li><a href="#"><svg viewBox="0 0 18 18"><rect x="2.500" y="4" width="13" height="10" rx="2"/><path d="M2.500 7.500h13"/></svg>Billing</a></li><li><a href="#"><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="2.500"/><path d="M9 2v2M9 14v2M2 9h2M14 9h2M4 4l1.500 1.500M12.500 12.500 14 14M4 14l1.500-1.500M12.500 5.500 14 4"/></svg>Settings</a></li></ul>
+    <div class="foot"><button class="out" id="out" type="button">Sign out</button></div></div></div>
+<p class="hint" id="say" role="status">Theme follows your system.</p>
+<script>
+const me = document.getElementById('me'), panel = document.getElementById('panel'), theme = document.getElementById('theme'), links = [...document.querySelectorAll('#links a')], say = document.getElementById('say'), dark = matchMedia('(prefers-color-scheme:dark)');
+let pick = 'system';
+function apply(){ const mode = pick === 'system' ? (dark.matches ? 'dark' : 'light') : pick; document.documentElement.dataset.theme = mode; theme.style.setProperty('--i', ['light', 'dark', 'system'].indexOf(pick)); say.textContent = pick === 'system' ? 'Theme follows your system (' + mode + ' right now).' : 'Theme set to ' + pick + '.'; }
+function show(on, refocus){ panel.classList.toggle('on', on); panel.inert = !on; me.setAttribute('aria-expanded', on); if (!on && refocus) me.focus(); }
+me.addEventListener('click', () => show(!panel.classList.contains('on')));
+theme.addEventListener('change', e => { pick = e.target.value; apply(); });
+dark.addEventListener('change', apply);
+panel.addEventListener('keydown', e => { const i = links.indexOf(document.activeElement); if (i < 0) return; if (e.key === 'ArrowDown'){ e.preventDefault(); (links[i + 1] || document.getElementById('out')).focus(); } if (e.key === 'ArrowUp' && i > 0){ e.preventDefault(); links[i - 1].focus(); } });
+document.getElementById('out').addEventListener('click', () => { show(false, true); say.textContent = 'Signed out (demo only).'; });
+addEventListener('keydown', e => { if (e.key === 'Escape' && panel.classList.contains('on')) show(false, true); });
+addEventListener('pointerdown', e => { if (!document.getElementById('bar').contains(e.target)) show(false); });
+panel.inert = true; apply();
+</script>
+</body>
+</html>

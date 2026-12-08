@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page Progress Cue · Motion Commons</title>
+<!-- Page Progress Cue. Free to use (MIT). A short track fills, hinting at how much page is left. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#15121f;--fg:#f4f0ff;--mute:#9e95b8;--acc:#b38cff;--acc2:#5ef2c9;--soft:#251f36}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.hero{min-height:100vh;display:grid;place-content:center;justify-items:center;text-align:center;gap:10px;position:relative;padding:20px 20px 150px}
+h1{font-size:clamp(34px,7vw,72px);line-height:1;letter-spacing:-.03em}
+.cue{position:absolute;left:50%;bottom:32px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--fg);text-decoration:none}
+.next{min-height:60vh;display:grid;place-content:center;background:var(--soft);color:var(--mute)}
+.pg{width:4px;height:70px;border-radius:2px;background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden}.pg i{display:block;width:100%;height:25%;background:var(--acc);border-radius:2px;animation:pg 2.4s ease-in-out infinite alternate}small{font-size:12px;color:var(--mute)}@keyframes pg{to{height:60%}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<section class="hero"><h1>Field notes<br>from the coast</h1><p class="hint">A small journal of tides, birds and weather.</p><a class="cue" href="#next" aria-label="Scroll to the next section"><span class="pg"><i></i></span><small>1 of 4</small></a></section><section class="next" id="next">The next section starts here.</section>
+<script>
+document.querySelector('.cue').addEventListener('click', e => { e.preventDefault(); document.getElementById('next').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+</script>
+</body>
+</html>

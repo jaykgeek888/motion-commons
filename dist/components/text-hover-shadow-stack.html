@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stacked Shadow Headline · Motion Commons</title>
+<!-- Stacked Shadow Headline. Free to use (MIT). Coloured shadow copies fan out behind the word. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef3f0;--fg:#14231c;--mute:#62756b;--acc:#1f9d6b;--acc2:#6a4cff;--soft:#d9e6de}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+h1{font-size:clamp(44px,10vw,110px);line-height:1;letter-spacing:-.03em;cursor:default;white-space:nowrap}
+h1 span{display:inline-block}
+h1{transition:text-shadow .4s}h1:hover{text-shadow:.04em .04em 0 var(--acc),.08em .08em 0 var(--acc2),.12em .12em 0 color-mix(in srgb,var(--acc) 50%,transparent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<h1 data-t="Good coffee" aria-label="Good coffee"><span aria-hidden="true" style="display:contents"><span style="--i:0">G</span><span style="--i:1">o</span><span style="--i:2">o</span><span style="--i:3">d</span> <span style="--i:5">c</span><span style="--i:6">o</span><span style="--i:7">f</span><span style="--i:8">f</span><span style="--i:9">e</span><span style="--i:10">e</span></span></h1><p class="hint">Point at the headline.</p>
+</body>
+</html>

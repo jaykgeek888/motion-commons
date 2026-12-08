@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scattered Rise Line Reveal · Motion Commons</title>
+<!-- Scattered Rise Line Reveal. Free to use (MIT). A headline that appears line by line, in a random order: each piece slides up from behind a mask. It plays when it scrolls into view and Replay runs it again. The full sentence stays readable to screen readers. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f6efe7;--fg:#2a1d16;--mute:#8b766a;--acc:#d9572b;--acc2:#2f7d6b;--soft:#ead9c9}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+h1{font-size:clamp(34px,6.4vw,76px);line-height:1.05;letter-spacing:-.035em;font-weight:780;max-width:15ch}
+.line{display:block}.w{display:inline-block;white-space:nowrap}
+.mask{display:inline-block;vertical-align:top;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+.u{display:inline-block;white-space:pre;transform:translateY(110%);transition:transform .8s cubic-bezier(.2,1,.3,1),opacity .6s,filter .6s,color 1s}
+.go .u{opacity:1;transform:none;filter:none;color:inherit}
+button{font:650 15px/1 inherit;padding:12px 20px;border-radius:999px;border:0;background:var(--fg);color:var(--bg);cursor:pointer}
+@media (prefers-reduced-motion:reduce){.u{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<h1 id="h"><span>Fresh routes for</span><span>curious travellers.</span></h1><button type="button" id="again">Replay</button>
+<script>
+const h = document.getElementById('h'), UNIT = 'lines', ORDER = 'scatter', STEP = 220;
+const lines = [...h.children].map(l => l.textContent); h.setAttribute('aria-label', lines.join(' '));
+const parts = [];
+h.innerHTML = '';
+lines.forEach(text => {
+  const line = document.createElement('span'); line.className = 'line'; line.setAttribute('aria-hidden', 'true');
+  if (UNIT === 'lines'){ const u = document.createElement('span'); u.className = 'u'; u.textContent = text; line.append(wrap(u)); parts.push(u); }
+  else text.split(' ').forEach((word, wi, all) => {
+    const w = document.createElement('span'); w.className = 'w';
+    if (UNIT === 'words'){ const u = document.createElement('span'); u.className = 'u'; u.textContent = word; w.append(wrap(u)); parts.push(u); }
+    else [...word].forEach(ch => { const u = document.createElement('span'); u.className = 'u'; u.textContent = ch; w.append(wrap(u)); parts.push(u); });
+    line.append(w); if (wi < all.length - 1) line.append(' ');
+  });
+  h.append(line);
+});
+function wrap(u){ const m = document.createElement('span'); m.className = 'mask'; m.append(u); return m; }
+const mid = (parts.length - 1) / 2, rank = parts.map((_, i) => i).sort(() => Math.random() - .5);
+parts.forEach((u, i) => { const k = ORDER === 'center' ? Math.abs(i - mid) : ORDER === 'scatter' ? rank[i] : i; u.style.transitionDelay = (k * STEP) + 'ms'; });
+const play = () => { h.classList.remove('go'); void h.offsetWidth; requestAnimationFrame(() => h.classList.add('go')); };
+new IntersectionObserver(([e], o) => { if (e.isIntersecting){ play(); o.disconnect(); } }, { threshold: .4 }).observe(h);
+document.getElementById('again').addEventListener('click', play);
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scroll Zoom Image · Motion Commons</title>
+<!-- Scroll Zoom Image. Free to use (MIT). A wide image grows from a framed card to full bleed as you scroll past. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#15121f;--fg:#f4f0ff;--mute:#9e95b8;--acc:#b38cff;--acc2:#5ef2c9;--soft:#251f36}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+:root{--p:0}
+.top{min-height:80vh;display:grid;place-content:center;text-align:center;gap:8px;padding:20px}
+.top h1{font-size:clamp(32px,6vw,60px);letter-spacing:-.02em;line-height:1.05}
+.fl{max-width:640px;margin:0 auto;padding:30vh 20px;color:var(--mute)}.fl h2{color:var(--fg);margin-bottom:8px}
+.zw{height:200vh}.zs{position:sticky;top:0;height:100vh;display:grid;place-items:center;overflow:hidden}.zs img{width:calc(50% + 50% * var(--p));height:calc(50% + 50% * var(--p));object-fit:cover;border-radius:calc(24px * (1 - var(--p)))}
+</style>
+</head>
+<body>
+<header class="top"><h1>Scroll Zoom Image</h1><p class="hint">Scroll down slowly.</p></header><div class="zw" data-track><div class="zs"><img src="../../public/img/bakery/p0.webp" alt="A croissant beside a cup of coffee"></div></div><section class="fl"><h2>Keep going</h2><p>There is more page below, so you can feel the effect as you scroll. There is more page below, so you can feel the effect as you scroll. </p></section>
+<script>
+const rm = matchMedia('(prefers-reduced-motion: reduce)').matches, root = document.documentElement;
+document.querySelectorAll('.fill').forEach(p => { const w = p.textContent.split(' '); p.style.setProperty('--n', w.length); p.innerHTML = w.map((t, i) => '<span style="--i:' + i + '">' + t + '</span>').join(' '); });
+const num = document.querySelector('.num'), ring = document.querySelector('.ring');
+if (ring) ring.addEventListener('click', () => scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' }));
+function upd(){
+  const max = root.scrollHeight - innerHeight, pp = max > 0 ? scrollY / max : 0;
+  root.style.setProperty('--p', rm ? 1 : pp.toFixed(4));
+  document.querySelectorAll('[data-track]').forEach(el => { const r = el.getBoundingClientRect();
+    let q = el.dataset.track === 'center' ? 1 - Math.abs((r.top + r.height / 2) - innerHeight / 2) / innerHeight * 1.6 : -r.top / (r.height - innerHeight);
+    q = rm ? 1 : Math.min(1, Math.max(0, q)); el.style.setProperty('--p', q.toFixed(4)); if (num && el.contains(num)) num.textContent = Math.round(q * 630).toLocaleString(); });
+}
+addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true }); addEventListener('resize', upd); upd();
+</script>
+</body>
+</html>

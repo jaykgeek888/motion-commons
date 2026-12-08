@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Tag · Motion Commons</title>
+<!-- Live Tag. Free to use (MIT). A red "Live" tag with a blinking dot. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#fbf6e9;--fg:#22201a;--mute:#7a735f;--acc:#e0a100;--acc2:#d6336c;--soft:#f0e6c8}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn{position:relative;width:56px;height:56px;border-radius:16px;border:0;background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--fg);display:grid;place-items:center;cursor:pointer}
+.d{position:absolute;top:8px;right:8px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--acc2);color:#fff;font:700 11px/20px system-ui;text-align:center;transform:translate(40%,-40%);border:2px solid var(--bg);box-sizing:content-box;display:grid;place-items:center}
+.add{font:600 14px/1 inherit;padding:10px 16px;border-radius:999px;border:1.5px solid var(--soft);background:none;color:var(--fg);cursor:pointer}
+.av{width:84px;height:84px;border-radius:50%;position:relative;display:inline-block;isolation:isolate}.av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;border:3px solid var(--bg)}
+.av::after{content:"";position:absolute;right:2px;bottom:2px;width:16px;height:16px;border-radius:50%;background:#2f9e5b;border:3px solid var(--bg)}
+.item{font-size:24px;display:flex;align-items:center;gap:12px}.tag{display:inline-flex;align-items:center;font:800 11px/1 system-ui;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:var(--acc);color:#fff}
+.tag{background:#e5484d}.tag i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-right:6px;animation:a 1s steps(1) infinite}@keyframes a{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<h3 class="item">Autumn collection <span class="tag"><i aria-hidden="true"></i>Live</span></h3><p class="hint">A red "Live" tag with a blinking dot.</p>
+</body>
+</html>

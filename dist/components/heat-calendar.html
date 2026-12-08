@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Activity Heat Calendar · Motion Commons</title>
+<!-- Activity Heat Calendar. Free to use (MIT). Twenty weeks of days, each shaded in one of five strengths. Hover or move with the arrow keys to read the exact count. Columns fade in one after another when the grid first appears. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#101418;--fg:#e8edf2;--mute:#8492a0;--panel:#171d23;--acc:#3ddc97}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.card{position:relative;width:min(660px,100%);padding:22px;border-radius:20px;background:var(--panel);box-shadow:inset 0 0 0 1px #232b33}
+.cap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px} .cap b{font-size:18px;letter-spacing:-.01em} .cap span{color:var(--mute);font-size:14.5px}
+.scroll{overflow-x:auto;padding-bottom:6px} .wrap{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;width:max-content}
+.months{grid-column:2;display:grid;grid-template-columns:repeat(20,22px);gap:4px;font-size:12.5px;color:var(--mute);height:18px} .months span{white-space:nowrap}
+.days{display:grid;grid-template-rows:repeat(7,22px);gap:4px;font-size:12.5px;color:var(--mute);line-height:22px}
+.grid{display:grid;grid-template-rows:repeat(7,22px);grid-auto-flow:column;grid-auto-columns:22px;gap:4px}
+.grid button{border:0;border-radius:6px;background:color-mix(in srgb,var(--acc) calc(var(--l) * 24%),#222a32);cursor:pointer;padding:0;animation:rise .5s both;animation-delay:calc(var(--w) * 28ms)}
+.grid button:hover{box-shadow:0 0 0 2px var(--fg)} .grid button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.tip{position:absolute;z-index:2;left:0;top:0;padding:7px 10px;border-radius:9px;background:var(--fg);color:#101418;font-size:13.5px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
+.tip.on{opacity:1}
+.key{display:flex;align-items:center;gap:5px;justify-content:flex-end;margin-top:12px;color:var(--mute);font-size:13px} .key i{width:14px;height:14px;border-radius:4px;background:color-mix(in srgb,var(--acc) calc(var(--l) * 24%),#222a32)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.grid button{animation:none}.tip{transition:none}}
+</style>
+</head>
+<body>
+<div class="card" id="card"><div class="cap"><b>Pages written</b><span id="sum"></span></div>
+  <div class="scroll"><div class="wrap"><span></span><div class="months" id="months" aria-hidden="true"></div>
+    <div class="days" aria-hidden="true"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
+    <div class="grid" id="grid" role="group" aria-label="Pages written per day, last 20 weeks"></div></div></div>
+  <div class="key" aria-hidden="true">Less <i style="--l:0"></i><i style="--l:1"></i><i style="--l:2"></i><i style="--l:3"></i><i style="--l:4"></i> More</div>
+  <div class="tip" id="tip" aria-hidden="true"></div></div>
+<script>
+const grid = document.getElementById('grid'), tip = document.getElementById('tip'), card = document.getElementById('card'), weeks = 20;
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;          // small repeatable generator, swap for real data
+const first = new Date(2026, 0, 4), fmt = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }), mon = new Intl.DateTimeFormat('en-GB', { month: 'short' });
+let total = 0, html = '', months = '', lastM = -1;
+for (let w = 0; w < weeks; w++){
+  for (let d = 0; d < 7; d++){
+    const date = new Date(first); date.setDate(first.getDate() + w * 7 + d);
+    const r = rnd(), n = d === 0 || d === 6 ? (r > .7 ? Math.round(r * 4) : 0) : (r < .18 ? 0 : Math.round(r * r * 14)), lvl = n === 0 ? 0 : n < 3 ? 1 : n < 6 ? 2 : n < 10 ? 3 : 4; total += n;
+    const text = (n === 0 ? 'No pages' : n + (n === 1 ? ' page' : ' pages')) + ' on ' + fmt.format(date);
+    html += '<button type="button" tabindex="' + (w + d === 0 ? 0 : -1) + '" style="--l:' + lvl + ';--w:' + w + '" aria-label="' + text + '" data-t="' + text + '"></button>';
+    if (d === 0){ const m = date.getMonth(); months += '<span>' + (m !== lastM ? mon.format(date) : '') + '</span>'; lastM = m; }
+  }
+}
+grid.innerHTML = html; document.getElementById('months').innerHTML = months; document.getElementById('sum').textContent = total + ' pages in 20 weeks';
+const cells = [...grid.children];
+function show(c){ const a = c.getBoundingClientRect(), b = card.getBoundingClientRect(); tip.textContent = c.dataset.t; tip.classList.add('on'); const w = tip.offsetWidth; tip.style.left = Math.max(6, Math.min(b.width - w - 6, a.left - b.left + a.width / 2 - w / 2)) + 'px'; tip.style.top = a.top - b.top - 40 + 'px'; }
+const hide = () => tip.classList.remove('on');
+grid.addEventListener('pointerover', e => { if (e.target.dataset.t) show(e.target); }); grid.addEventListener('pointerleave', hide);
+grid.addEventListener('focusin', e => show(e.target)); grid.addEventListener('focusout', hide);
+grid.addEventListener('keydown', e => {
+  const i = cells.indexOf(e.target), to = { ArrowDown: i + 1, ArrowUp: i - 1, ArrowRight: i + 7, ArrowLeft: i - 7, Home: 0, End: cells.length - 1 }[e.key];
+  if (to === undefined || !cells[to]) return; e.preventDefault(); cells[i].tabIndex = -1; cells[to].tabIndex = 0; cells[to].focus(); cells[to].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+});
+</script>
+</body>
+</html>

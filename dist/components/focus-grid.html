@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Focus Dim Grid · Motion Commons</title>
+<!-- Focus Dim Grid. Free to use (MIT). Hovering or tabbing to a card keeps it sharp and lifts it, while its neighbours dim, blur slightly and shrink. It uses the :has() selector, so there is no script at all. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0f1012;--fg:#f2f2ee;--mute:#8b8d94;--panel:#191b1f;--acc:#d7ff5f}
+
+body{min-height:100vh;display:grid;place-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,250px));gap:14px}
+.card{position:relative;display:block;padding:22px;border-radius:20px;background:var(--panel);color:inherit;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);transition:opacity .3s,filter .3s,transform .35s cubic-bezier(.3,1.2,.4,1),box-shadow .3s}
+.card svg{width:30px;height:30px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:26px}
+.card h2{font-size:18px;letter-spacing:-.01em;margin-bottom:4px} .card p{color:var(--mute);font-size:14.5px}
+.card::after{content:"→";position:absolute;right:20px;top:20px;color:var(--acc);opacity:0;transform:translateX(-8px);transition:opacity .25s,transform .3s}
+.grid:has(.card:hover) .card:not(:hover),.grid:has(.card:focus-visible) .card:not(:focus-visible){opacity:.45;filter:blur(2px);transform:scale(.97)}
+.card:hover,.card:focus-visible{transform:translateY(-4px);box-shadow:inset 0 0 0 1px var(--acc),0 18px 40px rgba(0,0,0,.5)}
+.card:hover::after,.card:focus-visible::after{opacity:1;transform:none}
+.card:focus-visible{outline:0}
+@media (max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,250px))}} @media (max-width:480px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.card{transition:opacity .2s;filter:none!important;transform:none!important}}
+</style>
+</head>
+<body>
+<div class="grid">
+  <a class="card" href="#"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 22V8l10-4 10 4v14l-10 4z"/><path d="M5 8l10 4 10-4M15 12v14"/></svg><h2>Storage</h2><p>Files, backups and version history.</p></a>
+  <a class="card" href="#"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="10"/><path d="M15 9v6l4 3"/></svg><h2>Scheduling</h2><p>Jobs that run when you are asleep.</p></a>
+  <a class="card" href="#"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 20l7-8 5 5 10-11"/><path d="M20 6h6v6"/></svg><h2>Analytics</h2><p>Traffic and funnels without cookies.</p></a>
+  <a class="card" href="#"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="5" y="13" width="20" height="12" rx="3"/><path d="M10 13V9a5 5 0 0 1 10 0v4"/></svg><h2>Access</h2><p>Roles, single sign-on and audit logs.</p></a>
+  <a class="card" href="#"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 8h20v12H13l-5 4v-4H5z"/></svg><h2>Messaging</h2><p>Email, push and in-app in one queue.</p></a>
+  <a class="card" href="#"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 4v6M15 20v6M4 15h6M20 15h6"/><circle cx="15" cy="15" r="4"/></svg><h2>Edge</h2><p>Code that runs near every visitor.</p></a>
+</div>
+</body>
+</html>

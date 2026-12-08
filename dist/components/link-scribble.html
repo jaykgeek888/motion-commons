@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scribble Underline Link · Motion Commons</title>
+<!-- Scribble Underline Link. Free to use (MIT). A loose hand-drawn line scribbles itself under the word. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef3f0;--fg:#14231c;--mute:#62756b;--acc:#1f9d6b;--acc2:#6a4cff;--soft:#d9e6de}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:34px;justify-content:center;font-size:clamp(22px,4vw,34px);font-weight:700}
+a{color:var(--fg);text-decoration:none;cursor:pointer}
+a{position:relative}a svg{position:absolute;left:0;bottom:-8px;width:100%;height:10px;fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;transition:stroke-dashoffset .5s;pointer-events:none}a:hover svg,a:focus-visible svg{stroke-dashoffset:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Main"><a href="#">Studio<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6c10-4 20 3 30 0s20-4 30 0 22 3 36-2"/></svg></a><a href="#">Journal<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6c10-4 20 3 30 0s20-4 30 0 22 3 36-2"/></svg></a><a href="#">Shop<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6c10-4 20 3 30 0s20-4 30 0 22 3 36-2"/></svg></a><a href="#">Contact<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6c10-4 20 3 30 0s20-4 30 0 22 3 36-2"/></svg></a></nav><p class="hint">Point at a link, or tab through them.</p>
+</body>
+</html>

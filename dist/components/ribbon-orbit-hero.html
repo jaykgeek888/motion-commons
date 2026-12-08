@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ribbon Orbit Hero · Motion Commons</title>
+<!-- Ribbon Orbit Hero. Free to use (MIT). Points of light circle a centre on tilted orbits and leave fading trails, so the screen fills with slowly turning ribbons. Each frame paints a thin layer of the background over the last one, which is what makes the trails. Pressing or tapping the page speeds the orbits up. Canvas 2D. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#07080b;--fg:#eef2f7;--mute:#8c94a3;--acc:#ff7a45}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+main{position:relative;height:100%;display:grid;place-content:center;text-align:center;gap:14px;padding:24px;pointer-events:none}
+h1{font-size:clamp(40px,7vw,96px);line-height:.95;letter-spacing:-.05em;font-weight:800;mix-blend-mode:difference}
+p{color:var(--mute);max-width:36ch;margin:auto}
+small{color:var(--mute);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main>
+  <small>Orbital · Launch week</small>
+  <h1>Everything in orbit</h1>
+  <p>One calm view of every service, job and alert you run. Press and hold to speed things up.</p>
+</main>
+<script>
+const LINES = 7, PER = 3, COLS = ['#ff7a45', '#ffd166', '#5ad1ff', '#b48cff', '#ffffff'];
+const c = document.getElementById('c'), x = c.getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let w, h, boost = 1, goal = 1, last = performance.now(), T = 0;
+function size(){ const d = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight; c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0); x.fillStyle = '#07080b'; x.fillRect(0, 0, w, h); }
+addEventListener('resize', size); size();
+c.addEventListener('pointerdown', () => goal = 4); addEventListener('pointerup', () => goal = 1); addEventListener('pointercancel', () => goal = 1);
+const orbits = Array.from({ length: LINES }, (_, i) => ({ tilt: (i / LINES) * Math.PI, rx: .28 + Math.random() * .18, ry: .08 + Math.random() * .12, speed: (.25 + Math.random() * .35) * (i % 2 ? 1 : -1), col: COLS[i % COLS.length] }));
+const pts = orbits.flatMap(o => Array.from({ length: PER }, (_, k) => ({ o, ph: k / PER * Math.PI * 2, prev: null })));
+function frame(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  boost += (goal - boost) * .05; T += dt * boost;
+  x.globalCompositeOperation = 'source-over'; x.globalAlpha = .05; x.fillStyle = "#07080b"; x.fillRect(0, 0, w, h);
+  x.globalCompositeOperation = 'lighter'; x.globalAlpha = .9; x.lineCap = 'round';
+  const m = Math.min(w, h), cx = w / 2, cy = h / 2;
+  for (const p of pts){
+    const o = p.o, a = p.ph + T * o.speed + o.tilt * .3, breathe = 1 + .12 * Math.sin(T * .4 + o.tilt);
+    const ex = Math.cos(a) * o.rx * m * 1.4 * breathe, ey = Math.sin(a) * o.ry * m * 1.4 * breathe;
+    const sx = cx + ex * Math.cos(o.tilt + T * .05) - ey * Math.sin(o.tilt + T * .05), sy = cy + ex * Math.sin(o.tilt + T * .05) + ey * Math.cos(o.tilt + T * .05);
+    if (p.prev){ x.strokeStyle = o.col; x.lineWidth = 2.2; x.beginPath(); x.moveTo(p.prev[0], p.prev[1]); x.lineTo(sx, sy); x.stroke(); }
+    p.prev = [sx, sy];
+  }
+  if (!still) requestAnimationFrame(frame);
+}
+if (still){ for (let i = 0; i < 260; i++) frame(last + 16 * i); } else requestAnimationFrame(frame);
+</script>
+</body>
+</html>

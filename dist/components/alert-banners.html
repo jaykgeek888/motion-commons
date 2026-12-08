@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inline Alerts · Motion Commons</title>
+<!-- Inline Alerts. Free to use (MIT). Four kinds of in-page message (information, success, warning, error), each with an icon that draws itself and a coloured edge. They unfold into the page when they appear and fold away when dismissed, so nothing jumps. Errors are announced at once; the others wait their turn. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f5f5f2;--card:#fff;--fg:#1a1b18;--mute:#72746c;--info:#2f6fe0;--ok:#1a8f5f;--warn:#b97a0a;--bad:#cc3b2e}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:18px;background:var(--bg);color:var(--fg);font:15.5px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center} .btns button{font:600 14px/1 inherit;padding:10px 14px;border-radius:10px;border:1.5px solid var(--c);background:none;color:var(--c);cursor:pointer}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--c,#555) 45%,transparent);outline-offset:2px}
+#list{width:min(520px,92vw);min-height:300px}
+.fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.3,1,.3,1)} .fold.on{grid-template-rows:1fr} .fold > div{overflow:hidden;min-height:0}
+.alert{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;margin-bottom:10px;padding:14px 12px 14px 16px;border-radius:14px;background:color-mix(in srgb,var(--c) 8%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent);opacity:0;transform:translateX(-10px);transition:opacity .3s,transform .4s cubic-bezier(.2,.9,.3,1)}
+.fold.on .alert{opacity:1;transform:none;transition-delay:.1s}
+.alert svg{width:22px;height:22px;fill:none;stroke:var(--c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round} .alert svg *{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .6s .3s} .fold.on svg *{stroke-dashoffset:0}
+.alert b{display:block} .alert span{color:var(--mute)} .alert a{color:var(--c);font-weight:650}
+.alert button{width:28px;height:28px;border-radius:8px;border:0;background:none;color:var(--mute);cursor:pointer} .alert button:hover{background:rgba(0,0,0,.06);color:var(--fg)}
+@media (prefers-reduced-motion:reduce){.fold,.alert,.alert svg *{transition:none}}
+</style>
+</head>
+<body>
+<div class="btns"><button type="button" data-k="info" style="--c:var(--info)">Information</button><button type="button" data-k="ok" style="--c:var(--ok)">Success</button><button type="button" data-k="warn" style="--c:var(--warn)">Warning</button><button type="button" data-k="bad" style="--c:var(--bad)">Error</button></div>
+<div id="list"></div>
+<script>
+const KINDS = {
+  info: ['A new version is ready', 'Reload when it suits you. Nothing you have typed will be lost.', '<circle pathLength="1" cx="12" cy="12" r="9"/><path pathLength="1" d="M12 11v5"/><path pathLength="1" d="M12 7.5v.5"/>'],
+  ok: ['Booking confirmed', 'Table for four on Friday at 7:30. We have emailed the details.', '<circle pathLength="1" cx="12" cy="12" r="9"/><path pathLength="1" d="M8 12.5l3 3 5-6"/>'],
+  warn: ['Your card expires next month', 'Update it before the 28th to keep your subscription running. <a href="#">Update card</a>', '<path pathLength="1" d="M12 4l9 16H3z"/><path pathLength="1" d="M12 10v4"/><path pathLength="1" d="M12 17v.5"/>'],
+  bad: ['We couldn\'t save your changes', 'The connection dropped. Your edits are still on this page. <a href="#">Try again</a>', '<circle pathLength="1" cx="12" cy="12" r="9"/><path pathLength="1" d="M9 9l6 6"/><path pathLength="1" d="M15 9l-6 6"/>'] };
+const list = document.getElementById('list'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function add(kind){
+  const [title, text, icon] = KINDS[kind], fold = document.createElement('div'); fold.className = 'fold';
+  fold.innerHTML = `<div><div class="alert" style="--c:var(--${kind})" role="${kind === 'bad' ? 'alert' : 'status'}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><div><b>${title}</b><span>${text}</span></div><button type="button" aria-label="Dismiss">✕</button></div></div>`;
+  fold.querySelector('button').onclick = () => { fold.classList.remove('on'); setTimeout(() => fold.remove(), still ? 0 : 400); };
+  list.prepend(fold); void fold.offsetHeight; fold.classList.add('on');
+}
+document.querySelectorAll('.btns button').forEach(b => b.onclick = () => add(b.dataset.k));
+add('ok'); add('warn');
+</script>
+</body>
+</html>

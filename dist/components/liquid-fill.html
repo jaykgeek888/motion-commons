@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liquid Fill Gauge · Motion Commons</title>
+<!-- Liquid Fill Gauge. Free to use (MIT). The level rises to the value with two waves sliding across the surface at different speeds. The number counts with it, and turns white once the liquid passes behind it. Drag the slider to change the value. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eaf4f7;--fg:#0f2b3a;--mute:#5a7a89;--acc:#1e9fd0}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+
+.gauge{position:relative;width:min(260px,70vw);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 8px #fff,0 0 0 10px #cfe6ee,0 24px 50px rgba(20,90,120,.18);isolation:isolate}
+.liq{position:absolute;left:0;right:0;top:0;height:100%;transform:translateY(calc((1 - var(--v)) * 100%));transition:transform 1.2s cubic-bezier(.3,1,.4,1)}
+.liq::before{content:"";position:absolute;inset:0;background:var(--acc)}
+.w{position:absolute;left:0;bottom:calc(100% - 1px);width:200%;height:22px;fill:var(--acc);animation:roll 4s linear infinite} .w.b{opacity:.45;animation-duration:7s;animation-direction:reverse;height:30px}
+.val{position:absolute;inset:0;display:grid;place-items:center;font-size:64px;font-weight:780;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--fg)} .val small{font-size:.4em;letter-spacing:0}
+.val.lt{color:#fff;clip-path:inset(calc((1 - var(--v)) * 100%) 0 0 0);transition:clip-path 1.2s cubic-bezier(.3,1,.4,1)}
+label{display:grid;gap:8px;justify-items:center;color:var(--mute);font-size:14px} input[type=range]{width:240px;accent-color:var(--acc)}
+@keyframes roll{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.w{animation:none}.liq,.val.lt{transition:none}}
+</style>
+</head>
+<body>
+<div class="gauge" id="g" role="progressbar" aria-label="Tank level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62" style="--v:.62">
+  <div class="val" aria-hidden="true"><span><b class="n">62</b><small>%</small></span></div>
+  <div class="liq"><svg class="w b" viewBox="0 0 800 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 15q50-15 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v15H0z"/></svg><svg class="w" viewBox="0 0 800 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 11q50-11 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v11H0z"/></svg></div>
+  <div class="val lt" aria-hidden="true"><span><b class="n">62</b><small>%</small></span></div></div>
+<label>Rainwater tank level<input type="range" id="r" min="0" max="100" value="62"></label>
+<script>
+const g = document.getElementById('g'), nums = g.querySelectorAll('.n'); let shown = 62, raf = 0;
+document.getElementById('r').addEventListener('input', e => {
+  const to = +e.target.value, from = shown, t0 = performance.now(); g.style.setProperty('--v', to / 100); g.setAttribute('aria-valuenow', to); cancelAnimationFrame(raf);
+  (function s(now){ const k = Math.min(1, (now - t0) / 900); shown = from + (to - from) * (1 - Math.pow(1 - k, 3)); nums.forEach(n => n.textContent = Math.round(shown)); if (k < 1) raf = requestAnimationFrame(s); })(t0);
+});
+</script>
+</body>
+</html>

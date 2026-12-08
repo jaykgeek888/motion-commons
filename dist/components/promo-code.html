@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Promo Code Field · Motion Commons</title>
+<!-- Promo Code Field. Free to use (MIT). A small order summary with a promo field. A valid code shows a spinner, then a ticket-shaped tag slides in, the old total is struck through and the new one counts down. A wrong code shakes and explains. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f7f3ea;--fg:#1e1a13;--mute:#786f60;--panel:#fff;--acc:#c2542c;--ok:#1d7a4d}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+
+.card{width:min(400px,100%);padding:26px;border-radius:24px;background:var(--panel);box-shadow:0 20px 50px rgba(50,40,20,.1);display:grid;gap:12px}
+.card h2{font-size:19px;margin-bottom:4px} .ln{display:flex;justify-content:space-between;gap:10px;color:var(--mute)} .ln b{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+.disc{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .4s cubic-bezier(.3,1,.3,1),opacity .3s} .disc.on{grid-template-rows:1fr;opacity:1} .disc > div{overflow:hidden} .disc b{color:var(--ok)}
+form{display:flex;gap:8px;margin-top:6px} form input{flex:1;min-width:0;font:600 15px/1 inherit;letter-spacing:.06em;text-transform:uppercase;padding:14px;border-radius:12px;border:1.5px dashed #cfc6b4;color:var(--fg)} form input::placeholder{letter-spacing:0;text-transform:none;font-weight:400}
+form input:focus{outline:0;border-style:solid;border-color:var(--fg)} form input[aria-invalid=true]{border-color:#c93a2b;border-style:solid} form.shake{animation:shake .4s}
+form button{position:relative;min-width:84px;font:650 15px/1 inherit;border:0;border-radius:12px;background:var(--fg);color:#fff;cursor:pointer} form button.busy{color:transparent} form button.busy::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:turn .7s linear infinite}
+.err{color:#c93a2b;font-size:14px;min-height:20px}
+.ticket{display:none;align-items:center;gap:12px;padding:12px 14px;margin-top:6px;border-radius:12px;background:#eaf6ef;color:var(--ok);font-weight:650;position:relative;-webkit-mask:radial-gradient(7px at 0 50%,transparent 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(7px at 100% 50%,transparent 98%,#000) 100% 0/51% 100% no-repeat;mask:radial-gradient(7px at 0 50%,transparent 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(7px at 100% 50%,transparent 98%,#000) 100% 0/51% 100% no-repeat}
+.ticket.on{display:flex;animation:tin .45s cubic-bezier(.3,1.4,.5,1)} .ticket span{flex:1;padding-left:8px} .ticket small{display:block;font-weight:500;opacity:.8} .ticket button{font:600 13.5px/1 inherit;background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:6px;margin-right:6px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding-top:14px;border-top:1px solid #ece6d9;font-weight:650} .tot s{color:var(--mute);font-weight:500;margin-right:8px;display:none} .tot.cut s{display:inline} .tot strong{font-size:30px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid #3b6cf0;outline-offset:2px}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}} @keyframes turn{to{transform:rotate(1turn)}} @keyframes tin{from{opacity:0;transform:translateX(-24px) rotate(-3deg)}}
+@media (prefers-reduced-motion:reduce){.disc{transition:none}form.shake,.ticket.on{animation:none}}
+</style>
+</head>
+<body>
+<section class="card"><h2>Order summary</h2><div class="ln"><span>Two enamel mugs</span><b>£36.00</b></div><div class="ln"><span>Delivery</span><b>£4.00</b></div>
+  <div class="disc" id="disc"><div><div class="ln"><span id="dl">Discount</span><b id="dv"></b></div></div></div>
+  <form id="f" novalidate><input id="code" placeholder="Promo code" aria-label="Promo code" aria-describedby="err" autocomplete="off" maxlength="16"><button type="submit" id="ap">Apply</button></form>
+  <div class="ticket" id="ticket"><span><b id="tc"></b><small id="ts"></small></span><button type="button" id="rm">Remove</button></div>
+  <p class="err" id="err" role="alert"></p>
+  <div class="tot" id="tot"><span>Total</span><span><s>£40.00</s><strong id="sum">£40.00</strong></span></div></section>
+<p style="color:var(--mute);font-size:14px">Try <b>SPRING20</b>, <b>FREESHIP</b> or anything else.</p>
+<script>
+const codes = { SPRING20: ['20% off your mugs', 7.2], FREESHIP: ['Free delivery', 4] }, BASE = 40;
+const f = document.getElementById('f'), code = document.getElementById('code'), ap = document.getElementById('ap'), err = document.getElementById('err'), ticket = document.getElementById('ticket'), disc = document.getElementById('disc'), tot = document.getElementById('tot'), sum = document.getElementById('sum');
+let shown = BASE, raf = 0;
+function roll(to){ const from = shown, t0 = performance.now(); cancelAnimationFrame(raf); (function s(now){ const k = Math.min(1, (now - t0) / 500); shown = from + (to - from) * (1 - Math.pow(1 - k, 3)); sum.textContent = '£' + shown.toFixed(2); if (k < 1) raf = requestAnimationFrame(s); })(t0); }
+f.addEventListener('submit', async e => {
+  e.preventDefault(); const c = code.value.trim().toUpperCase(); if (ap.classList.contains('busy')) return;
+  err.textContent = ''; code.removeAttribute('aria-invalid');
+  if (!c){ err.textContent = 'Type a code first.'; code.setAttribute('aria-invalid', 'true'); return; }
+  ap.classList.add('busy'); await new Promise(r => setTimeout(r, 700)); ap.classList.remove('busy');
+  const hit = codes[c];
+  if (!hit){ code.setAttribute('aria-invalid', 'true'); err.textContent = '"' + c + '" is not a code we recognise. Check for typos.'; f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); code.select(); return; }
+  f.hidden = true; ticket.classList.add('on'); document.getElementById('tc').textContent = c; document.getElementById('ts').textContent = hit[0];
+  document.getElementById('dl').textContent = hit[0]; document.getElementById('dv').textContent = '−£' + hit[1].toFixed(2); disc.classList.add('on'); tot.classList.add('cut'); roll(BASE - hit[1]); document.getElementById('rm').focus();
+});
+document.getElementById('rm').addEventListener('click', () => { ticket.classList.remove('on'); disc.classList.remove('on'); tot.classList.remove('cut'); f.hidden = false; code.value = ''; roll(BASE); code.focus(); });
+</script>
+</body>
+</html>

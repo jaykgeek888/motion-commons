@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rising Bubbles · Motion Commons</title>
+<!-- Rising Bubbles. Free to use (MIT). Bubbles float up and wobble. CSS only (a few lines of script place the pieces or track the pointer). Put your content on top. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f2ee;--fg:#1b1a17;--mute:#76716a;--acc:#3b5bfd;--acc2:#ff7a59;--soft:#e7e3dc}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+html,body{min-height:100%}body{background:linear-gradient(var(--acc),var(--bg));overflow:hidden}.fx i{position:fixed;bottom:-60px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(255,255,255,.1);animation:a linear infinite}@keyframes a{to{transform:translate(var(--dx),-115vh)}}
+main{position:relative;z-index:1;min-height:100vh;display:grid;place-content:center;text-align:center;gap:14px;padding:24px}
+.panel{background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(8px);padding:28px 32px;border-radius:20px;max-width:520px}
+h1{font-size:clamp(30px,5vw,56px);line-height:1.02;letter-spacing:-.035em;font-weight:780}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,body{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="fx" aria-hidden="true"><i style="left:85.3%;width:24px;height:24px;--dx:-12px;animation-duration:6.2s;animation-delay:-11.6s"></i><i style="left:12.6%;width:45px;height:45px;--dx:29px;animation-duration:9.0s;animation-delay:-3.7s"></i><i style="left:85.2%;width:38px;height:38px;--dx:21px;animation-duration:6.1s;animation-delay:-8.0s"></i><i style="left:33.5%;width:32px;height:32px;--dx:-17px;animation-duration:13.4s;animation-delay:-8.7s"></i><i style="left:34.4%;width:48px;height:48px;--dx:28px;animation-duration:6.0s;animation-delay:-4.4s"></i><i style="left:35.3%;width:48px;height:48px;--dx:-40px;animation-duration:11.0s;animation-delay:-5.3s"></i><i style="left:47.8%;width:31px;height:31px;--dx:-28px;animation-duration:6.0s;animation-delay:-7.9s"></i><i style="left:39.3%;width:13px;height:13px;--dx:-38px;animation-duration:8.8s;animation-delay:-1.9s"></i><i style="left:87.7%;width:37px;height:37px;--dx:8px;animation-duration:11.2s;animation-delay:-0.7s"></i><i style="left:14.9%;width:12px;height:12px;--dx:-23px;animation-duration:8.1s;animation-delay:-0.4s"></i><i style="left:75.8%;width:19px;height:19px;--dx:-22px;animation-duration:9.3s;animation-delay:-2.4s"></i><i style="left:38.3%;width:37px;height:37px;--dx:4px;animation-duration:12.9s;animation-delay:-4.0s"></i><i style="left:65.9%;width:14px;height:14px;--dx:-7px;animation-duration:12.3s;animation-delay:-3.6s"></i><i style="left:64.6%;width:10px;height:10px;--dx:-30px;animation-duration:12.2s;animation-delay:-10.6s"></i><i style="left:6.7%;width:33px;height:33px;--dx:-19px;animation-duration:13.0s;animation-delay:-0.9s"></i><i style="left:47.9%;width:24px;height:24px;--dx:25px;animation-duration:8.6s;animation-delay:-10.5s"></i><i style="left:46.8%;width:41px;height:41px;--dx:18px;animation-duration:11.0s;animation-delay:-10.6s"></i><i style="left:52.4%;width:23px;height:23px;--dx:-32px;animation-duration:8.4s;animation-delay:-6.5s"></i></div><main><div class="panel"><h1>Rising Bubbles</h1><p class="hint" style="margin:10px auto 0">Bubbles float up and wobble.</p></div></main>
+</body>
+</html>

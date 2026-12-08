@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shimmer Skeleton Article · Motion Commons</title>
+<!-- Shimmer Skeleton Article. Free to use (MIT). A loading placeholder for a article: a light band sweeps across the placeholders. Swaps to real content when it loads. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f2ee;--fg:#1b1a17;--mute:#76716a;--acc:#3b5bfd;--acc2:#ff7a59;--soft:#e7e3dc}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.wrap{width:min(440px,90vw);text-align:left}
+.sk{border-radius:8px}
+.ln{height:12px;margin:0}
+.img{aspect-ratio:16/10;border-radius:12px}
+.card{display:grid;gap:12px;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--fg) 4%,transparent)}
+.prof{display:flex;gap:14px;align-items:center;padding:12px 0}.av{width:52px;height:52px;border-radius:50%;flex:none}
+.art{display:grid;gap:12px}
+.tbl{display:grid;gap:4px}.tr{display:flex;gap:16px;padding:12px 6px;border-bottom:1px solid var(--soft)}.tr .ln{flex:none}
+.real{display:none}.done .real{display:block;animation:in .5s}.done .ghost{display:none}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.real img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;display:block;margin-bottom:10px}
+.sk{background:linear-gradient(100deg,var(--soft) 30%,color-mix(in srgb,var(--soft) 40%,var(--bg)) 50%,var(--soft) 70%) 0 0/300% 100%;animation:s 1.4s linear infinite}@keyframes s{from{background-position:100% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="wrap" aria-busy="true"><div class="ghost" aria-hidden="true"><div class="art"><div class="sk ln" style="height:28px;width:80%"></div><div class="sk ln" style="--i:1;width:40%"></div><div class="sk img" style="--i:2;aspect-ratio:16/7"></div><div class="sk ln" style="--i:3;width:100%"></div><div class="sk ln" style="--i:4;width:96%"></div><div class="sk ln" style="--i:5;width:92%"></div><div class="sk ln" style="--i:6;width:60%"></div></div></div><div class="real"><img src="../../public/img/florist/p0.webp" alt="A bunch of tulips"><h3>Tulip bunch</h3><p class="hint">In season. The real article fades in once it has loaded.</p></div></div><button class="again" style="font:600 14px inherit;padding:10px 18px;border-radius:999px;border:1.5px solid var(--soft);background:none;color:var(--fg);cursor:pointer">Load again</button>
+<script>
+const w = document.querySelector('.wrap'); function load(){ w.classList.remove('done'); w.setAttribute('aria-busy', 'true'); clearTimeout(w.t); w.t = setTimeout(() => { w.classList.add('done'); w.setAttribute('aria-busy', 'false'); }, 4200); } document.querySelector('.again').addEventListener('click', load); load(); setInterval(load, 7000);
+</script>
+</body>
+</html>

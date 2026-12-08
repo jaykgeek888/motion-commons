@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liquid Pill Progress · Motion Commons</title>
+<!-- Liquid Pill Progress. Free to use (MIT). A chunky pill with the percentage inside with a wavy liquid edge. A short script feeds it a rising value; replace tick() with your own progress. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#15121f;--fg:#f4f0ff;--mute:#9e95b8;--acc:#b38cff;--acc2:#5ef2c9;--soft:#251f36}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.track{width:min(340px,80vw);height:34px;border-radius:17px}.pct{position:absolute;inset:0;display:grid;place-items:center;font:700 14px/1 system-ui,sans-serif;color:var(--fg);z-index:1}
+.track{position:relative;background:var(--soft);overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;transition:width .5s cubic-bezier(.3,.9,.3,1)}
+.fill{background:var(--acc)}.fill::after{content:"";position:absolute;right:-10px;top:-50%;width:20px;height:200%;background:radial-gradient(circle at 0 50%,var(--acc) 45%,transparent 47%) 0 0/20px 12px repeat-y;animation:lq 1s linear infinite}@keyframes lq{to{background-position:0 12px}}
+#lab{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.fill,.fill::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="track" id="bar" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100"><div class="fill" id="fill"></div><span class="pct" id="pct">0%</span></div><p id="lab">Uploading photos…</p>
+<script>
+const fill = document.getElementById('fill'), bar = document.getElementById('bar'), pct = document.getElementById('pct');
+let v = 0;
+function tick(){ v = v >= 100 ? 0 : Math.min(100, v + 4 + Math.random() * 14); fill.style.width = v + '%'; bar.setAttribute('aria-valuenow', Math.round(v)); if (pct) pct.textContent = Math.round(v) + '%'; document.getElementById('lab').textContent = v >= 100 ? 'Done' : 'Uploading photos… ' + Math.round(v) + '%'; }
+tick(); setInterval(tick, 700);
+</script>
+</body>
+</html>

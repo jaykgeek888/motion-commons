@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Empty States · Motion Commons</title>
+<!-- Empty States. Free to use (MIT). Three friendly "nothing here yet" panels, each with a small looping illustration drawn in CSS: an empty inbox tray, a search that found nothing, and a first-project prompt. Each explains what happened and offers the next step. Switch between them with the tabs. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f3f4f8;--card:#fff;--fg:#171a26;--mute:#737a90;--line:#dfe3ee;--acc:#4b5df0;--soft:#e9ecfb}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:16px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+.seg{display:flex;padding:4px;border-radius:12px;background:#e6e9f2} .seg button{font:600 14px/1 inherit;padding:9px 14px;border-radius:9px;border:0;background:none;color:var(--mute);cursor:pointer} .seg button[aria-selected=true]{background:#fff;color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 50%,transparent);outline-offset:2px}
+.card{width:min(440px,92vw);min-height:360px;padding:36px 28px;border-radius:24px;background:var(--card);border:1.5px dashed var(--line);display:grid;place-content:center;justify-items:center;text-align:center;gap:8px}
+.card[hidden]{display:none} .card > *{animation:up .5s cubic-bezier(.2,.9,.3,1) backwards} .card > :nth-child(2){animation-delay:.06s} .card > :nth-child(3){animation-delay:.12s} .card > :nth-child(4){animation-delay:.18s}
+h2{font-size:21px;letter-spacing:-.02em;margin-top:14px} .card p{color:var(--mute);max-width:32ch}
+.card a{margin-top:10px;font-weight:650;font-size:15px;padding:12px 18px;border-radius:11px;background:var(--acc);color:#fff;text-decoration:none} .card a.ghost{background:var(--soft);color:var(--acc)}
+.art{position:relative;width:120px;height:96px}
+/* inbox tray with a floating envelope */
+.tray{position:absolute;inset:auto 10px 0;height:44px;border:3px solid var(--acc);border-top:0;border-radius:0 0 14px 14px} .tray::before{content:"";position:absolute;left:22px;right:22px;top:0;height:14px;border:3px solid var(--acc);border-top:0;border-radius:0 0 10px 10px}
+.env{position:absolute;left:38px;top:6px;width:44px;height:30px;border-radius:5px;background:var(--soft);border:3px solid var(--acc);animation:float 3s ease-in-out infinite} .env::before{content:"";position:absolute;left:8px;top:-2px;width:22px;height:22px;border-right:3px solid var(--acc);border-bottom:3px solid var(--acc);transform:scaleY(.55) rotate(45deg);transform-origin:50% 0}
+/* magnifier sweeping over lines */
+.lines{position:absolute;inset:14px 14px auto;display:grid;gap:10px} .lines i{height:8px;border-radius:8px;background:var(--soft)} .lines i:nth-child(2){width:70%} .lines i:nth-child(3){width:85%}
+.glass{position:absolute;left:0;top:10px;width:46px;height:46px;border-radius:50%;border:4px solid var(--acc);background:rgba(255,255,255,.6);animation:look 4s ease-in-out infinite} .glass::after{content:"";position:absolute;right:-14px;bottom:-10px;width:18px;height:5px;border-radius:5px;background:var(--acc);transform:rotate(45deg)}
+/* plus sign inside pulsing dashed square */
+.plus{position:absolute;inset:8px 20px;border-radius:20px;border:3px dashed var(--acc);display:grid;place-items:center;animation:beat 2.4s ease-in-out infinite} .plus::before,.plus::after{content:"";position:absolute;width:30px;height:5px;border-radius:5px;background:var(--acc)} .plus::after{transform:rotate(90deg)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}} @keyframes float{50%{transform:translateY(-10px) rotate(-4deg)}}
+@keyframes look{0%,100%{transform:translate(4px,0)}35%{transform:translate(62px,14px)}70%{transform:translate(24px,26px)}} @keyframes beat{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.card > *,.env,.glass,.plus{animation:none}}
+</style>
+</head>
+<body>
+<div class="seg" role="tablist" aria-label="Examples"><button role="tab" aria-selected="true" aria-controls="e0" id="b0">Inbox zero</button><button role="tab" aria-selected="false" aria-controls="e1" id="b1" tabindex="-1">No results</button><button role="tab" aria-selected="false" aria-controls="e2" id="b2" tabindex="-1">First project</button></div>
+<section class="card" id="e0" role="tabpanel" aria-labelledby="b0"><div class="art" aria-hidden="true"><i class="env"></i><i class="tray"></i></div><h2>You're all caught up</h2><p>New messages from your customers will land here.</p><a class="ghost" href="#">Check archived messages</a></section>
+<section class="card" id="e1" role="tabpanel" aria-labelledby="b1" hidden><div class="art" aria-hidden="true"><div class="lines"><i></i><i></i><i></i></div><i class="glass"></i></div><h2>Nothing matches "invioce"</h2><p>Check the spelling, or search by client name instead.</p><a class="ghost" href="#">Clear the search</a></section>
+<section class="card" id="e2" role="tabpanel" aria-labelledby="b2" hidden><div class="art" aria-hidden="true"><i class="plus"></i></div><h2>Start your first project</h2><p>A project keeps a client's quotes, files and invoices in one place.</p><a href="#">Create a project</a></section>
+<script>
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function pick(i, focus){ i = (i + tabs.length) % tabs.length; tabs.forEach((t, n) => { t.setAttribute('aria-selected', n === i); t.tabIndex = n === i ? 0 : -1; document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i; }); if (focus) tabs[i].focus(); }
+tabs.forEach((t, i) => { t.onclick = () => pick(i); t.addEventListener('keydown', e => { if (e.key === 'ArrowRight') pick(i + 1, true); if (e.key === 'ArrowLeft') pick(i - 1, true); }); });
+</script>
+</body>
+</html>

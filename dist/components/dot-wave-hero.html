@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dot Wave Hero · Motion Commons</title>
+<!-- Dot Wave Hero. Free to use (MIT). Dots sit on a regular grid. Their size and brightness follow two travelling waves, and they grow near the pointer. Drawn on one canvas, paused when the tab is hidden. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f3f1ea;--fg:#17170f;--mute:#6d6c5f;--acc:#e0502a}
+
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+.hero{position:relative;min-height:100vh;display:grid;place-items:center;padding:clamp(24px,6vw,80px);overflow:hidden;isolation:isolate}
+.copy{position:relative;max-width:760px;text-align:center;display:grid;gap:18px;justify-items:center}
+h1{font-size:clamp(38px,7vw,84px);line-height:1;letter-spacing:-.035em;font-weight:750;text-wrap:balance}
+.copy p{color:var(--mute);max-width:46ch;font-size:clamp(16px,1.6vw,19px)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:6px}
+.cta a{padding:15px 26px;border-radius:999px;font-weight:650;text-decoration:none;background:var(--fg);color:var(--bg);transition:transform .2s}
+.cta a + a{background:none;color:var(--fg);box-shadow:inset 0 0 0 1.5px currentColor}
+.cta a:hover{transform:translateY(-2px)} .cta a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+canvas.bgc{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+
+canvas.bgc{-webkit-mask:linear-gradient(transparent 5%,#000 75%);mask:linear-gradient(transparent 5%,#000 75%)}
+.hero{align-items:start;padding-top:16vh}
+</style>
+</head>
+<body>
+<section class="hero"><canvas class="bgc" id="bg" aria-hidden="true"></canvas><div class="copy"><h1>Maps that update while you are still looking at them</h1><p>Live vehicle positions, redrawn sixty times a second, for fleets of five or five thousand.</p><div class="cta"><a href="#">Start a free trial</a><a href="#">See a live map</a></div></div></section>
+<script>
+const cv = document.getElementById('bg'), ctx = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+let W = 0, H = 0, raf = 0;
+function size(){ const d = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); if (typeof setup === 'function') setup(); if (calm.matches) draw(performance.now()); }
+function loop(now){ draw(now); raf = requestAnimationFrame(loop); }
+function start(){ cancelAnimationFrame(raf); if (!calm.matches && !document.hidden) raf = requestAnimationFrame(loop); }
+addEventListener('resize', size); document.addEventListener('visibilitychange', start); calm.addEventListener('change', () => { size(); start(); });
+
+const GAP = 26; let px = -999, py = -999, sx = -999, sy = -999;
+function draw(now){
+  const t = now / 1000; sx += (px - sx) * .08; sy += (py - sy) * .08;
+  ctx.clearRect(0, 0, W, H);
+  for (let y = GAP / 2; y < H; y += GAP) for (let x = GAP / 2; x < W; x += GAP){
+    const wave = Math.sin(x * .012 + y * .018 - t * 1.3) * .5 + Math.sin(x * .02 - y * .011 + t * .8) * .5;      // -1..1
+    const d2 = (x - sx) ** 2 + (y - sy) ** 2, near = Math.exp(-d2 / 14000);
+    const r = 1.2 + (wave + 1) * 1.5 + near * 5;
+    ctx.fillStyle = r > 3.4 ? `rgba(224,80,42,${Math.min(1, .35 + near + (wave + 1) * .2)})` : 'rgba(23,23,15,.22)';
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+  }
+}
+addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; });
+size(); start();
+</script>
+</body>
+</html>

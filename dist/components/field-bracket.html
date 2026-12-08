@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bracket Corners Field · Motion Commons</title>
+<!-- Bracket Corners Field. Free to use (MIT). Corner brackets snap in around the field. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#15121f;--fg:#f4f0ff;--mute:#9e95b8;--acc:#b38cff;--acc2:#5ef2c9;--soft:#251f36}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.form{display:grid;gap:30px;width:min(360px,86vw);text-align:left}
+.f{position:relative}
+.f input{width:100%;font:16px/1.3 inherit;color:var(--fg);padding:15px 14px;border:2px solid var(--soft);border-radius:12px;background:var(--bg);outline:none}
+.f label{font-size:14px;color:var(--mute)}
+.f label{position:absolute;left:4px;top:-22px;font-size:13px}
+.f input:focus-visible{outline:none}
+.f input{border-color:var(--soft)}.f i{position:absolute;width:12px;height:12px;border:2px solid var(--acc);opacity:0;transition:.3s cubic-bezier(.3,1.6,.5,1)}.f i:nth-of-type(1){left:-6px;top:-6px;border-width:2px 0 0 2px;transform:translate(-6px,-6px)}.f i:nth-of-type(2){right:-6px;top:-6px;border-width:2px 2px 0 0;transform:translate(6px,-6px)}.f i:nth-of-type(3){right:-6px;bottom:-6px;border-width:0 2px 2px 0;transform:translate(6px,6px)}.f i:nth-of-type(4){left:-6px;bottom:-6px;border-width:0 0 2px 2px;transform:translate(-6px,6px)}.f:focus-within i{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.f *,.f::before,.f::after{transition-duration:.01s!important;animation:none!important}}
+</style>
+</head>
+<body>
+<form class="form" onsubmit="return false"><div class="f"><input id="f1" type="text" placeholder="Ada Lovelace"><label for="f1">Your name</label><i></i><i></i><i></i><i></i></div><div class="f"><input id="f2" type="email" placeholder="you@example.com" autocomplete="email"><label for="f2">Email</label><i></i><i></i><i></i><i></i></div></form>
+</body>
+</html>

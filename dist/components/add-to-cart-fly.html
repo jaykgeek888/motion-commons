@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fly to Basket · Motion Commons</title>
+<!-- Fly to Basket. Free to use (MIT). Pressing Add throws a small copy of the product along an arc into the basket icon. The basket bumps when it lands, its badge counts up, and the Add button turns into a stepper so the quantity can be changed in place. The total at the bottom rolls to the new price. Drawn inside a phone frame; delete .phone and keep .screen to use it in a real app. Works with touch, mouse and keyboard, and respects reduced motion. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#e6ece4;--scr:#f7faf5;--fg:#18221a;--mute:#6c7b6e;--acc:#2b7a4b;--ink:#18221a}
+body{min-height:100vh;display:grid;place-items:center;align-content:center;gap:14px;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.phone{position:relative;width:300px;height:600px;flex:none;border-radius:46px;padding:9px;background:#0c0d10;box-shadow:inset 0 0 0 1.5px #2b2d34,0 34px 70px -28px rgba(0,0,0,.55)}
+.screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--scr);color:var(--fg);isolation:isolate}
+.status{position:absolute;inset:0 0 auto 0;height:42px;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:6px 22px 0;font-size:12.5px;font-weight:650;pointer-events:none}
+.status i{position:relative;width:22px;height:11px;border-radius:3.5px;box-shadow:inset 0 0 0 1.4px currentColor;opacity:.9}
+.status i::after{content:"";position:absolute;inset:2.5px 6px 2.5px 2.5px;border-radius:1.5px;background:currentColor}
+.tip{font-size:13.5px;color:var(--mute);text-align:center;max-width:300px}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hd{position:absolute;inset:0 0 auto;height:96px;padding:46px 18px 0;display:flex;align-items:center;justify-content:space-between;z-index:2}
+.hd h2{font-size:22px;letter-spacing:-.03em}
+.bag{position:relative;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 6px 14px -8px rgba(24,34,26,.5)}
+.bag svg{width:20px;height:20px}
+.bag.bump{animation:bump .4s cubic-bezier(.3,1.8,.5,1)}
+@keyframes bump{40%{transform:scale(1.25)}}
+.bag b{position:absolute;right:-4px;top:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.8,.5,1)}
+.bag b.has{transform:none}
+.list{position:absolute;inset:100px 14px auto;display:grid;gap:9px}
+.item{display:flex;align-items:center;gap:12px;padding:9px;border-radius:16px;background:#fff}
+.item i{width:50px;height:50px;border-radius:12px;background:var(--g);flex:none}
+.item div{flex:1;min-width:0}.item b{display:block;font-size:14.5px}.item span{font-size:13px;color:var(--mute)}
+.add{height:34px;min-width:64px;padding:0 14px;border:0;border-radius:17px;background:var(--fg);color:#fff;font-weight:650;font-size:13.5px}
+.step{display:flex;align-items:center;height:34px;border-radius:17px;background:#e7efe6;animation:grow .3s cubic-bezier(.3,1.4,.5,1)}
+@keyframes grow{from{transform:scale(.8);opacity:0}}
+.step button{width:30px;height:34px;border:0;background:none;font-size:18px;font-weight:650;color:var(--acc)}
+.step output{min-width:18px;text-align:center;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.sum{position:absolute;left:14px;right:14px;bottom:22px;height:54px;border-radius:27px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-weight:650}
+.sum output{font-variant-numeric:tabular-nums;font-size:17px}
+.fly{position:absolute;left:0;top:0;width:50px;height:50px;border-radius:12px;z-index:5;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.bag.bump,.step{animation:none}.bag b{transition:none}}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen" id="screen">
+<div class="status"><span>10:08</span><i></i></div>
+<header class="hd"><h2>Greengrocer</h2><div class="bag" id="bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11H6.2zM9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="count" aria-hidden="true">0</b></div></header>
+<div class="list" id="list"></div>
+<div class="sum"><span>Basket total</span><output id="total">£0.00</output></div>
+<p class="sr" id="say" aria-live="polite"></p>
+</div></div>
+<p class="tip">Press Add and watch the item fly to the basket</p>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const GOODS = [['Blood oranges', 'Bag of six', 3.2, 'linear-gradient(140deg,#ffb347,#e2552b)'], ['Rainbow chard', 'One bunch', 1.9, 'linear-gradient(140deg,#8fd18b,#2d7d57)'], ['Purple carrots', '500 g', 2.4, 'linear-gradient(140deg,#b08be0,#5a3e9b)'], ['Golden beetroot', 'Three, with leaves', 2.75, 'linear-gradient(140deg,#ffe08a,#d59a1c)']];
+const scr = $('#screen'), list = $('#list'), bag = $('#bag'), qty = GOODS.map(() => 0); let shownTotal = 0;
+const money = n => `£${n.toFixed(2)}`;
+function row(i){
+  const g = GOODS[i], el = $(`[data-i="${i}"]`, list), had = document.activeElement && el.contains(document.activeElement);
+  $('.ctl', el).innerHTML = qty[i] ? `<div class="step"><button type="button" data-d="-1" aria-label="One fewer ${g[0]}">−</button><output>${qty[i]}</output><button type="button" data-d="1" aria-label="One more ${g[0]}">+</button></div>` : `<button type="button" class="add" data-d="1" aria-label="Add ${g[0]} to basket">Add</button>`;
+  if (had) ($('[data-d="1"]', el)).focus({ preventScroll: true });
+}
+list.innerHTML = GOODS.map((g, i) => `<div class="item" data-i="${i}"><i style="--g:${g[3]}"></i><div><b>${g[0]}</b><span>${g[1]}, ${money(g[2])}</span></div><span class="ctl"></span></div>`).join('');
+GOODS.forEach((_, i) => row(i));
+function tally(){
+  const n = qty.reduce((a, b) => a + b, 0), to = qty.reduce((a, q, i) => a + q * GOODS[i][2], 0), from = shownTotal, t0 = performance.now(), b = $('#count');
+  b.textContent = n; b.classList.toggle('has', n > 0); $('#say').textContent = `${n} in basket, ${money(to)}`;
+  (function tick(now){ const p = calm ? 1 : Math.min(1, (now - t0) / 350); shownTotal = from + (to - from) * p; $('#total').textContent = money(shownTotal); if (p < 1) requestAnimationFrame(tick); })(t0);
+}
+function land(){ bag.classList.remove('bump'); void bag.offsetWidth; bag.classList.add('bump'); tally(); }
+function toss(i){
+  if (calm) return land();
+  const s = scr.getBoundingClientRect(), a = $(`[data-i="${i}"] i`, list).getBoundingClientRect(), b = bag.getBoundingClientRect();
+  const p0 = { x: a.left - s.left, y: a.top - s.top }, p2 = { x: b.left - s.left - 5, y: b.top - s.top - 5 }, p1 = { x: (p0.x + p2.x) / 2, y: Math.min(p0.y, p2.y) - 90 };
+  const f = document.createElement('span'); f.className = 'fly'; f.style.background = GOODS[i][3]; scr.append(f); const t0 = performance.now();
+  (function step(now){
+    const t = Math.min(1, (now - t0) / 620), e = t * t * (3 - 2 * t), u = 1 - e;
+    f.style.transform = `translate(${u * u * p0.x + 2 * u * e * p1.x + e * e * p2.x}px,${u * u * p0.y + 2 * u * e * p1.y + e * e * p2.y}px) scale(${1 - .75 * e})`; f.style.opacity = e > .85 ? (1 - e) / .15 : 1;
+    if (t < 1) requestAnimationFrame(step); else { f.remove(); land(); }
+  })(t0);
+}
+list.addEventListener('click', e => {
+  const b = e.target.closest('[data-d]'); if (!b) return; const i = +b.closest('.item').dataset.i, d = +b.dataset.d;
+  qty[i] = Math.max(0, Math.min(9, qty[i] + d)); row(i); d > 0 ? toss(i) : tally();
+});
+</script>
+</body>
+</html>

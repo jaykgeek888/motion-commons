@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbiting Specks · Motion Commons</title>
+<!-- Orbiting Specks. Free to use (MIT). Specks orbit the centre at different distances. CSS only (a few lines of script place the pieces or track the pointer). Put your content on top. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#15121f;--fg:#f4f0ff;--mute:#9e95b8;--acc:#b38cff;--acc2:#5ef2c9;--soft:#251f36}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+html,body{min-height:100%}body{background:var(--bg);overflow:hidden}.fx i{position:fixed;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s) / -2);border-radius:50%;background:var(--acc);opacity:.8;animation:a linear infinite}@keyframes a{from{transform:rotate(0) translateX(var(--r))}to{transform:rotate(360deg) translateX(var(--r))}}
+main{position:relative;z-index:1;min-height:100vh;display:grid;place-content:center;text-align:center;gap:14px;padding:24px}
+.panel{background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(8px);padding:28px 32px;border-radius:20px;max-width:520px}
+h1{font-size:clamp(30px,5vw,56px);line-height:1.02;letter-spacing:-.035em;font-weight:780}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,body{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="fx" aria-hidden="true"><i style="--r:32vmin;--s:5px;animation-duration:12s;animation-delay:-27s"></i><i style="--r:22vmin;--s:4px;animation-duration:25s;animation-delay:-19s"></i><i style="--r:27vmin;--s:6px;animation-duration:18s;animation-delay:-27s"></i><i style="--r:28vmin;--s:5px;animation-duration:18s;animation-delay:-23s"></i><i style="--r:43vmin;--s:10px;animation-duration:35s;animation-delay:-12s"></i><i style="--r:19vmin;--s:9px;animation-duration:17s;animation-delay:-1s"></i><i style="--r:25vmin;--s:7px;animation-duration:25s;animation-delay:-11s"></i><i style="--r:22vmin;--s:6px;animation-duration:38s;animation-delay:-27s"></i><i style="--r:35vmin;--s:7px;animation-duration:33s;animation-delay:-12s"></i><i style="--r:23vmin;--s:11px;animation-duration:31s;animation-delay:-26s"></i><i style="--r:32vmin;--s:5px;animation-duration:21s;animation-delay:-5s"></i><i style="--r:31vmin;--s:7px;animation-duration:16s;animation-delay:-27s"></i><i style="--r:40vmin;--s:7px;animation-duration:26s;animation-delay:-23s"></i><i style="--r:20vmin;--s:8px;animation-duration:15s;animation-delay:-8s"></i><i style="--r:37vmin;--s:9px;animation-duration:33s;animation-delay:-5s"></i><i style="--r:21vmin;--s:11px;animation-duration:17s;animation-delay:-24s"></i><i style="--r:14vmin;--s:6px;animation-duration:25s;animation-delay:-24s"></i><i style="--r:38vmin;--s:11px;animation-duration:22s;animation-delay:-13s"></i><i style="--r:26vmin;--s:4px;animation-duration:18s;animation-delay:-28s"></i><i style="--r:37vmin;--s:7px;animation-duration:18s;animation-delay:-11s"></i><i style="--r:44vmin;--s:8px;animation-duration:12s;animation-delay:-6s"></i><i style="--r:33vmin;--s:6px;animation-duration:25s;animation-delay:-29s"></i><i style="--r:44vmin;--s:6px;animation-duration:26s;animation-delay:-22s"></i><i style="--r:18vmin;--s:5px;animation-duration:18s;animation-delay:-28s"></i></div><main><div class="panel"><h1>Orbiting Specks</h1><p class="hint" style="margin:10px auto 0">Specks orbit the centre at different distances.</p></div></main>
+</body>
+</html>

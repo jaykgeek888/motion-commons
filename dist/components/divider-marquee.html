@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Text Band Divider · Motion Commons</title>
+<!-- Text Band Divider. Free to use (MIT). A tilted band of words scrolls between sections. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f6efe7;--fg:#2a1d16;--mute:#8b766a;--acc:#d9572b;--acc2:#2f7d6b;--soft:#ead9c9}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+section{min-height:44vh;display:grid;place-content:center;text-align:center;padding:30px 20px}
+.a{background:var(--bg)}.b{background:var(--fg);color:var(--bg)}
+.dv{line-height:0;overflow:hidden;background:var(--bg);color:var(--fg)}
+.dv svg{display:block;width:100%;height:80px;fill:currentColor;overflow:visible}
+.dv svg path,.dv svg rect{transform-box:view-box}
+.dv{line-height:normal;background:var(--bg)}
+h2{font-size:clamp(26px,5vw,44px);letter-spacing:-.02em}
+.band{background:var(--acc);color:#fff;transform:rotate(-2deg);margin:20px -10px;overflow:hidden;white-space:nowrap;font:800 18px/1 system-ui;letter-spacing:.06em;text-transform:uppercase;padding:14px 0}.tr{display:inline-block;animation:a 20s linear infinite}@keyframes a{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<section class="a"><h2>The first section</h2><p class="hint">A tilted band of words scrolls between sections.</p></section><div class="dv" aria-hidden="true"><div class="band"><div class="tr">Fresh daily ✦ Made by hand ✦ Shipped with care ✦ Fresh daily ✦ Made by hand ✦ Shipped with care ✦ Fresh daily ✦ Made by hand ✦ Shipped with care ✦ Fresh daily ✦ Made by hand ✦ Shipped with care ✦ Fresh daily ✦ Made by hand ✦ Shipped with care ✦ Fresh daily ✦ Made by hand ✦ Shipped with care ✦ </div></div></div><section class="a"><h2>The next section</h2></section>
+</body>
+</html>

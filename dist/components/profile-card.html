@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tilting Profile Card · Motion Commons</title>
+<!-- Tilting Profile Card. Free to use (MIT). A profile card that tilts towards the pointer with a sheen sliding across it, a status dot that breathes, counters, and a Follow button that flips to Following with a tick. Without a mouse it stays flat and everything else still works. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#ebe9f3;--card:#fff;--fg:#1b1830;--mute:#77728f;--acc:#5a47f0;--ok:#22a86b}
+body{min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:15.5px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px;perspective:1000px}
+.card{position:relative;width:min(330px,100%);border-radius:26px;background:var(--card);box-shadow:0 24px 60px rgba(40,30,110,.16);overflow:hidden;text-align:center;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.3,1,.3,1);transform-style:preserve-3d}
+.card.live{transition:transform .08s linear}
+.card::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.55),transparent 45%);opacity:var(--g,0);transition:opacity .3s;pointer-events:none;mix-blend-mode:soft-light}
+.cover{height:104px;background:linear-gradient(120deg,#7b6cff,#ff8fb8 60%,#ffd27a)}
+.face{position:relative;width:88px;height:88px;margin:-44px auto 10px;border-radius:50%;border:4px solid var(--card);background:linear-gradient(140deg,#3d2f9c,#8a6cf5);display:grid;place-items:center;color:#fff;font-weight:800;font-size:28px}
+.face i{position:absolute;right:2px;bottom:2px;width:18px;height:18px;border-radius:50%;background:var(--ok);border:3px solid var(--card);animation:breathe 2.4s ease-in-out infinite}
+h2{font-size:21px;letter-spacing:-.02em} .card > p{color:var(--mute);padding:4px 26px 0}
+dl{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0;padding:14px 10px;border-block:1px solid #efedf6} dt{color:var(--mute);font-size:13px;order:2} dd{margin:0;font-weight:750;font-size:19px;font-variant-numeric:tabular-nums} dl div{display:grid}
+.row{display:flex;gap:10px;padding:0 20px 22px}
+.row button{flex:1;font:650 15px/1 inherit;height:46px;border-radius:13px;border:1.5px solid #e2dff0;background:none;color:var(--fg);cursor:pointer;transition:background .25s,color .25s,border-color .25s,transform .15s}
+.row button:active{transform:scale(.96)} #follow{background:var(--acc);border-color:var(--acc);color:#fff} #follow[aria-pressed=true]{background:none;color:var(--acc)}
+#follow span{display:inline-block} #follow.flip span{animation:flip .4s cubic-bezier(.3,1.5,.5,1)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 50%,transparent);outline-offset:2px}
+@keyframes breathe{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ok) 30%,transparent)}} @keyframes flip{from{transform:rotateX(90deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.card,.card.live{transition:none;transform:none}.face i,#follow.flip span{animation:none}}
+</style>
+</head>
+<body>
+<article class="card" id="card"><div class="cover"></div><div class="face" role="img" aria-label="Nadia Rahman, online">NR<i></i></div>
+  <h2>Nadia Rahman</h2><p>Letterpress printer. Teaches Saturday workshops and collects broken type.</p>
+  <dl><div><dd>128</dd><dt>Prints</dt></div><div><dd id="fans">2,406</dd><dt>Followers</dt></div><div><dd>37</dd><dt>Workshops</dt></div></dl>
+  <div class="row"><button id="follow" type="button" aria-pressed="false"><span>Follow</span></button><button type="button">Message</button></div></article>
+<script>
+const card = document.getElementById('card'), follow = document.getElementById('follow'), fans = document.getElementById('fans');
+if (matchMedia('(hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  card.addEventListener('pointermove', e => { const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; card.classList.add('live');
+    card.style.setProperty('--ry', (x - .5) * 14 + 'deg'); card.style.setProperty('--rx', (.5 - y) * 14 + 'deg'); card.style.setProperty('--gx', x * 100 + '%'); card.style.setProperty('--gy', y * 100 + '%'); card.style.setProperty('--g', 1); });
+  card.addEventListener('pointerleave', () => { card.classList.remove('live'); ['--rx', '--ry'].forEach(p => card.style.setProperty(p, '0deg')); card.style.setProperty('--g', 0); });
+}
+let n = 2406;
+follow.onclick = () => { const on = follow.getAttribute('aria-pressed') !== 'true'; follow.setAttribute('aria-pressed', on); follow.firstElementChild.textContent = on ? '✓ Following' : 'Follow';
+  n += on ? 1 : -1; fans.textContent = n.toLocaleString('en-GB'); follow.classList.remove('flip'); void follow.offsetWidth; follow.classList.add('flip'); };
+</script>
+</body>
+</html>

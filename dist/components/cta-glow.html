@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glowing Call-to-action · Motion Commons</title>
+<!-- Glowing Call-to-action. Free to use (MIT). A closing call-to-action panel with a soft light that follows the pointer across it, a slow moving grain of colour in the corners, and a button whose arrow nudges forward on hover. The light falls back to a gentle drift on touch screens. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f3f2ee;--panel:#12141c;--fg:#f4f5fa;--mute:#a0a6ba;--a:#7c5cff;--b:#22d3ee;--btn:#fff}
+body{min-height:100vh;display:grid;place-items:center;background:var(--bg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+.cta{position:relative;width:min(900px,100%);padding:clamp(40px,8vw,88px) clamp(24px,6vw,72px);border-radius:32px;background:var(--panel);color:var(--fg);overflow:hidden;isolation:isolate;text-align:center;display:grid;justify-items:center;gap:16px}
+.cta::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(40% 60% at 0% 100%,color-mix(in srgb,var(--a) 55%,transparent),transparent 70%),radial-gradient(40% 60% at 100% 0%,color-mix(in srgb,var(--b) 45%,transparent),transparent 70%);animation:drift 12s ease-in-out infinite alternate}
+.cta::after{content:"";position:absolute;z-index:-1;left:var(--x,50%);top:var(--y,30%);width:520px;height:520px;margin:-260px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.14),transparent);transition:opacity .4s;opacity:var(--on,.5)}
+h2{font-size:clamp(30px,5vw,58px);line-height:1.04;letter-spacing:-.035em;max-width:16ch} .cta p{color:var(--mute);max-width:44ch}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:10px}
+.cta a{display:inline-flex;align-items:center;gap:10px;font-weight:650;font-size:16px;padding:16px 24px;border-radius:14px;text-decoration:none;color:var(--fg);border:1px solid rgba(255,255,255,.22);transition:background .2s,transform .2s}
+.cta a.main{background:var(--btn);color:var(--panel);border-color:transparent} .cta a:hover{transform:translateY(-2px)} .cta a:not(.main):hover{background:rgba(255,255,255,.08)}
+.cta a.main span{display:inline-block;transition:transform .3s cubic-bezier(.3,1.6,.5,1)} .cta a.main:hover span{transform:translateX(5px)}
+.cta a:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+small{color:var(--mute);font-size:14px}
+@keyframes drift{to{transform:scale(1.25) rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.cta::before{animation:none}.cta a,.cta a.main span{transition:none}}
+</style>
+</head>
+<body>
+<section class="cta" id="cta"><h2>Stop chasing late invoices.</h2><p>Set it up this afternoon. Your first reminder goes out tomorrow morning, politely, without you.</p>
+  <div class="row"><a class="main" href="#">Start free for 30 days <span aria-hidden="true">→</span></a><a href="#">See how it works</a></div><small>No card needed. Cancel in two clicks.</small></section>
+<script>
+const cta = document.getElementById('cta');
+cta.addEventListener('pointermove', e => { const r = cta.getBoundingClientRect(); cta.style.setProperty('--x', e.clientX - r.left + 'px'); cta.style.setProperty('--y', e.clientY - r.top + 'px'); cta.style.setProperty('--on', 1); });
+cta.addEventListener('pointerleave', () => cta.style.setProperty('--on', .5));
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Honeycomb Pulse Hero · Motion Commons</title>
+<!-- Honeycomb Pulse Hero. Free to use (MIT). A quiet honeycomb pattern behind the headline. Every so often a cell warms up and fades again, and cells light as the pointer passes over them, leaving a short trail. One canvas, redrawn only while something is glowing. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f3f1ea;--fg:#1c1b16;--mute:#6f6c62;--acc:#d98a1f}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+.hero{position:relative;min-height:100vh;display:grid;place-content:center;justify-items:center;text-align:center;gap:18px;padding:40px 24px}
+.hero > *:not(canvas):not(.fx){position:relative;z-index:1}
+h1{font-size:clamp(38px,7vw,84px);line-height:1;letter-spacing:-.04em;max-width:14ch;text-wrap:balance}
+.hero p{color:var(--mute);max-width:44ch;font-size:clamp(16px,1.6vw,19px)}
+.cta{font:650 16px/1 inherit;padding:16px 26px;border-radius:999px;border:0;background:var(--fg);color:var(--bg);cursor:pointer;text-decoration:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 50%,var(--bg) 20%,transparent 75%);pointer-events:none}
+</style>
+</head>
+<body>
+<section class="hero" id="hero"><canvas id="c" aria-hidden="true"></canvas><h1>Honey from one hillside, jar by jar</h1><p>Forty hives above the Wye. Each jar says which week it was spun and which field the bees were working.</p><a class="cta" href="#">Choose a jar</a></section>
+<script>
+const hero = document.getElementById('hero'), c = document.getElementById('c'), g = c.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+let W = 0, H = 0, R = 26, cells = [], raf = 0, seen = true, last = 0;
+function size(){
+  const dpr = Math.min(2, devicePixelRatio || 1); W = hero.clientWidth; H = hero.clientHeight; c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  R = W < 600 ? 20 : 26; cells = []; const w = Math.sqrt(3) * R, h = R * 1.5;
+  for (let r = -1; r * h < H + R; r++) for (let q = -1; q * w < W + w; q++) cells.push({ x: q * w + (r & 1 ? w / 2 : 0), y: r * h, v: 0 });
+  draw();
+}
+function hex(x, y){ g.beginPath(); for (let i = 0; i < 6; i++){ const a = Math.PI / 3 * i + Math.PI / 6; g.lineTo(x + Math.cos(a) * (R - 1.5), y + Math.sin(a) * (R - 1.5)); } g.closePath(); }
+function draw(){
+  g.clearRect(0, 0, W, H); g.lineWidth = 1;
+  for (const k of cells){ hex(k.x, k.y); if (k.v > .01){ g.fillStyle = 'rgba(217,138,31,' + (k.v * .55).toFixed(3) + ')'; g.fill(); } g.strokeStyle = 'rgba(60,50,20,' + (.09 + k.v * .25).toFixed(3) + ')'; g.stroke(); }
+}
+function loop(t){
+  if (t - last > 260){ last = t; cells[Math.floor(Math.random() * cells.length)].v = 1; }
+  for (const k of cells) k.v *= .965; draw(); raf = requestAnimationFrame(loop);
+}
+function play(){ cancelAnimationFrame(raf); if (!calm.matches && seen && !document.hidden) raf = requestAnimationFrame(loop); }
+hero.addEventListener('pointermove', e => { if (calm.matches) return; const r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; for (const k of cells){ const d = Math.hypot(k.x - x, k.y - y); if (d < R) k.v = 1; else if (d < R * 2.2) k.v = Math.max(k.v, .4); } });
+new IntersectionObserver(es => { seen = es[0].isIntersecting; play(); }).observe(hero);
+document.addEventListener('visibilitychange', play); addEventListener('resize', size); calm.addEventListener('change', () => { cells.forEach(k => k.v = 0); draw(); play(); });
+size(); play();
+</script>
+</body>
+</html>

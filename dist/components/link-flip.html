@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flipping Link · Motion Commons</title>
+<!-- Flipping Link. Free to use (MIT). The word flips over in 3D to a coloured face. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#15121f;--fg:#f4f0ff;--mute:#9e95b8;--acc:#b38cff;--acc2:#5ef2c9;--soft:#251f36}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:34px;justify-content:center;font-size:clamp(22px,4vw,34px);font-weight:700}
+a{color:var(--fg);text-decoration:none;cursor:pointer}
+a{display:inline-block;perspective:300px}a span{display:inline-block;transition:transform .45s;transform-style:preserve-3d;position:relative}a span::after{content:attr(data-t);position:absolute;left:0;top:0;color:var(--acc);transform:rotateX(-90deg) translateZ(.6em);transform-origin:50% 0;backface-visibility:hidden}a:hover span,a:focus-visible span{transform:rotateX(90deg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Main"><a href="#"><span data-t="Studio">Studio</span></a><a href="#"><span data-t="Journal">Journal</span></a><a href="#"><span data-t="Shop">Shop</span></a><a href="#"><span data-t="Contact">Contact</span></a></nav><p class="hint">Point at a link, or tab through them.</p>
+</body>
+</html>

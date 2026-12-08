@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Underline to Box · Motion Commons</title>
+<!-- Underline to Box. Free to use (MIT). An underline grows up the sides into a full box. Hover, keyboard focus and touch all trigger it. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef3f0;--fg:#14231c;--mute:#62756b;--acc:#1f9d6b;--acc2:#6a4cff;--soft:#d9e6de}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.b{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:10px;font:650 17px/1 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px 30px;border:2px solid var(--fg);border-radius:12px;background:transparent;color:var(--fg);cursor:pointer;text-decoration:none;transition:color .35s}
+.b.sm{font-size:14px;padding:12px 20px}
+.row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:center}
+@media (prefers-reduced-motion:reduce){.b,.b *,.b::before,.b::after{transition-duration:.01s!important;animation:none!important}}
+.b{border-color:transparent}.b::before{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border:2px solid var(--acc);border-top-color:transparent;border-radius:0;transition:height .45s cubic-bezier(.3,.9,.3,1),border-top-color .2s;z-index:-1}.b:is(:hover,:focus-visible)::before{height:100%;border-top-color:var(--acc);border-radius:12px;transition:height .45s cubic-bezier(.3,.9,.3,1),border-top-color .2s .35s,border-radius .3s .3s}
+</style>
+</head>
+<body>
+<div class="row"><button class="b" type="button"><span class="t">Get started</span></button><button class="b sm" type="button"><span class="t">Learn more</span></button></div><p class="hint">Hover or focus a button.</p>
+</body>
+</html>

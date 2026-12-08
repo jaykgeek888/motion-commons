@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swinging Letters · Motion Commons</title>
+<!-- Swinging Letters. Free to use (MIT). Each letter hangs from a pin at its top edge like a shop sign. Sweep the pointer through the word and the letters you touch get pushed by the pointer's speed, then swing back and forth on a damped spring until they settle. Keyboard focus or Shake gives them all a nudge. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f3ede2;--fg:#1e2a24;--mute:#6b7268;--acc:#d4572b;--pin:#a89f8f}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:28px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 16px;text-align:center}
+.rail{position:relative;padding-top:22px}
+.rail::before{content:"";position:absolute;left:-4%;right:-4%;top:6px;height:4px;border-radius:2px;background:var(--pin)}
+h1{display:flex;flex-wrap:wrap;justify-content:center;font:800 clamp(54px,12vw,150px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.02em}
+h1:focus-visible{outline:3px solid var(--acc);outline-offset:10px;border-radius:8px}
+.l{display:inline-block;transform-origin:50% -18px;position:relative;will-change:transform}
+.l::before{content:"";position:absolute;left:50%;top:-18px;width:2px;height:18px;margin-left:-1px;background:var(--pin)}
+.l.sp{width:.3em}.l.sp::before{display:none}
+.l:nth-child(3n+2){color:var(--acc)}
+p{color:var(--mute);max-width:36ch}
+button{font:650 15px/1 inherit;padding:12px 20px;border-radius:999px;border:0;background:var(--fg);color:var(--bg);cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="rail"><h1 id="word" tabindex="0" aria-label="The Old Forge">The Old Forge</h1></div>
+<p>Woodfired pizza, cold beer and a garden that catches the evening sun. Sweep across the sign.</p>
+<button type="button" id="shake">Shake the sign</button>
+<script>
+const word = document.getElementById('word'), text = word.textContent; word.textContent = '';
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const L = [...text].map(ch => { const s = document.createElement('span'); s.className = 'l' + (ch === ' ' ? ' sp' : ''); s.textContent = ch === ' ' ? '' : ch; s.setAttribute('aria-hidden', 'true'); word.append(s); return { el: s, a: 0, v: 0 }; });
+let lx = null, ly = null, lt = 0, running = false;
+function kick(q, force){ if (still) return; q.v += force; if (!running){ running = true; requestAnimationFrame(step); } }
+addEventListener('pointermove', e => {
+  const now = performance.now();
+  if (lx !== null){
+    const dt = Math.max(8, now - lt), vx = (e.clientX - lx) / dt;
+    for (const q of L){ const r = q.el.getBoundingClientRect(); if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top - 20 && e.clientY < r.bottom) kick(q, vx * 90); }
+  }
+  lx = e.clientX; ly = e.clientY; lt = now;
+});
+const shake = () => L.forEach((q, i) => setTimeout(() => kick(q, (i % 2 ? -1 : 1) * (60 + Math.random() * 60)), i * 35));
+document.getElementById('shake').addEventListener('click', shake);
+word.addEventListener('focus', shake);
+let prev = performance.now();
+function step(now){
+  const dt = Math.min(.033, (now - prev) / 1000); prev = now;
+  let moving = false;
+  for (const q of L){
+    q.v += (-q.a * 60 - q.v * 2.2) * dt;           // spring back to hanging straight, with damping
+    q.a = Math.max(-70, Math.min(70, q.a + q.v * dt));
+    q.el.style.transform = `rotate(${q.a.toFixed(2)}deg)`;
+    if (Math.abs(q.a) > .05 || Math.abs(q.v) > .05) moving = true;
+  }
+  if (moving) requestAnimationFrame(step); else running = false;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Holographic Foil Card · Motion Commons</title>
+<!-- Holographic Foil Card. Free to use (MIT). Rainbow stripes and a sparkle pattern are blended over the card with colour-dodge. Their positions follow the pointer, so the foil seems to catch the light. On touch screens it shimmers slowly by itself. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0c0d12;--fg:#f1f0ea;--mute:#8a8c98}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+
+.scene{perspective:800px}
+.card{position:relative;width:min(290px,78vw);aspect-ratio:5/7;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,#1d2b4f,#3a1d5c 60%,#141427);color:#fff;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.8,.3,1);box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 0 0 6px #e8d9a0,inset 0 0 0 7px rgba(0,0,0,.4)}
+.card.live{transition:transform .08s}
+.art{position:absolute;inset:22px 22px 36% 22px;border-radius:10px;background:radial-gradient(circle at 50% 70%,#ffd27a,transparent 45%),radial-gradient(circle at 30% 30%,#6fd3ff,transparent 50%),linear-gradient(#27356b,#120f2e);display:grid;place-items:center}
+.art svg{width:56%;fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round;filter:drop-shadow(0 0 12px rgba(255,255,255,.7))}
+.info{position:absolute;left:24px;right:24px;bottom:24px} .info h2{font-size:22px;letter-spacing:-.01em} .info p{font-size:13px;opacity:.75;margin-top:4px} .info b{position:absolute;right:0;top:2px;font-size:13px;color:#e8d9a0}
+.foil,.spark{position:absolute;inset:0;mix-blend-mode:color-dodge;opacity:var(--o,0);transition:opacity .4s;pointer-events:none}
+.foil{background:repeating-linear-gradient(115deg,#ff5f6d,#ffc371 8%,#f9f871 16%,#5ef3a8 24%,#5ec9ff 32%,#b388ff 40%,#ff5f6d 48%);background-size:300% 300%;background-position:var(--fx,50%) var(--fy,50%);filter:brightness(.7) contrast(1.3)}
+.spark{background-image:radial-gradient(circle,#fff 0 1px,transparent 1.6px);background-size:14px 14px;background-position:calc(var(--fx,50%) * -.4) calc(var(--fy,50%) * -.4);-webkit-mask:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),#000,transparent);mask:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),#000,transparent)}
+@media (hover:none){.foil{--o:.55;animation:drift 6s ease-in-out infinite alternate}}
+@keyframes drift{from{background-position:0 0}to{background-position:100% 100%}}
+@media (prefers-reduced-motion:reduce){.card{transform:none!important}.foil{animation:none}}
+</style>
+</head>
+<body>
+<div class="scene"><article class="card" id="card"><div class="art"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8l11 26 28 3-21 19 6 28-24-14-24 14 6-28L11 37l28-3z"/></svg></div>
+  <div class="info"><h2>Morning Star</h2><p>Rare, first printing</p><b>014 / 120</b></div><div class="foil" aria-hidden="true"></div><div class="spark" aria-hidden="true"></div></article></div>
+<p class="hint">Move across the card to catch the light.</p>
+<script>
+const card = document.getElementById('card'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+card.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  const r = card.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height, s = card.style;
+  card.classList.add('live'); s.setProperty('--o', .75); s.setProperty('--fx', px * 100 + '%'); s.setProperty('--fy', py * 100 + '%'); s.setProperty('--mx', px * 100 + '%'); s.setProperty('--my', py * 100 + '%');
+  if (!calm.matches){ s.setProperty('--ry', (px - .5) * 22 + 'deg'); s.setProperty('--rx', (.5 - py) * 22 + 'deg'); }
+});
+card.addEventListener('pointerleave', () => { card.classList.remove('live'); ['--o', '--rx', '--ry'].forEach(p => card.style.removeProperty(p)); });
+</script>
+</body>
+</html>

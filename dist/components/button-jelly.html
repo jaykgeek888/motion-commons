@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jelly Press Button · Motion Commons</title>
+<!-- Jelly Press Button. Free to use (MIT). Squishes like jelly when you press it. Hover, keyboard focus and touch all trigger it. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f6efe7;--fg:#2a1d16;--mute:#8b766a;--acc:#d9572b;--acc2:#2f7d6b;--soft:#ead9c9}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.b{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:10px;font:650 17px/1 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px 30px;border:2px solid var(--fg);border-radius:12px;background:transparent;color:var(--fg);cursor:pointer;text-decoration:none;transition:color .35s}
+.b.sm{font-size:14px;padding:12px 20px}
+.row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:center}
+@media (prefers-reduced-motion:reduce){.b,.b *,.b::before,.b::after{transition-duration:.01s!important;animation:none!important}}
+.b{background:var(--acc2);color:#fff;border:0}.b:active,.b.go{animation:jl .6s cubic-bezier(.3,.7,.3,1)}@keyframes jl{0%{transform:scale(1)}25%{transform:scale(1.18,.78)}45%{transform:scale(.88,1.12)}65%{transform:scale(1.06,.95)}100%{transform:scale(1)}}
+</style>
+</head>
+<body>
+<div class="row"><button class="b" type="button"><span class="t">Get started</span></button><button class="b sm" type="button"><span class="t">Learn more</span></button></div><p class="hint">Hover or focus a button.</p>
+<script>
+document.querySelectorAll('.b').forEach(b => b.addEventListener('click', () => { b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); }));
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flip Cards · Motion Commons</title>
+<!-- Flip Cards. Free to use (MIT). Each card turns over in 3D to show its back when clicked, tapped or activated
+     with Enter or Space; pointing at it lifts one corner as a hint. Each card is one button, and the side that is
+     facing away is hidden from screen readers. Replace the pictures and text (a gradient shows if a picture is missing). -->
+<style>
+:root{--bg:#eceae4;--fg:#1c1b18;--mute:#75726a;--card:#fffefb;--back:#1c2b3a;--acc:#e0733a}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:28px 20px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,250px));gap:20px;justify-content:center;width:100%}
+.flip{aspect-ratio:3/4;border:0;padding:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;perspective:1100px}
+.inner{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.25,.4,1)}
+.flip:hover .inner{transform:rotateY(-12deg) rotateX(3deg)}
+.flip[aria-pressed=true] .inner{transform:rotateY(180deg)}
+.flip[aria-pressed=true]:hover .inner{transform:rotateY(168deg) rotateX(3deg)}
+.side{position:absolute;inset:0;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 14px 34px rgba(30,25,15,.16)}
+.front{background:var(--card)}
+.front img{flex:1;min-height:0;width:100%;object-fit:cover;background:linear-gradient(150deg,#d6c2a4,#7a8f95)}
+.front span{padding:14px 18px 16px} .front b{display:block;font-size:19px;letter-spacing:-.01em} .front small{color:var(--mute);font-size:14px}
+.back{transform:rotateY(180deg);background:var(--back);color:#f2f0ea;padding:24px 22px;justify-content:space-between}
+.back p{font-size:16px;line-height:1.5} .back em{font-style:normal;color:var(--acc);font-weight:650;font-size:14px}
+.flip:focus-visible{outline:3px solid var(--acc);outline-offset:5px;border-radius:22px}
+@media (max-width:640px){.row{grid-template-columns:minmax(0,260px)}}
+@media (prefers-reduced-motion:reduce){.inner{transition:none}.flip:hover .inner{transform:none}.flip[aria-pressed=true]:hover .inner{transform:rotateY(180deg)}}
+</style>
+</head>
+<body>
+<div class="row">
+  <button class="flip" type="button" aria-pressed="false"><span class="inner">
+    <span class="side front"><img src="../../public/img/florist/p0.webp" alt=""><span><b>Noor Haddad</b><small>Head florist</small></span></span>
+    <span class="side back" aria-hidden="true"><p>Trained in Beirut, then spent six years doing hotel lobbies. Will talk you out of baby's breath.</p><em>Ask her about: dried arrangements</em></span>
+  </span></button>
+  <button class="flip" type="button" aria-pressed="false"><span class="inner">
+    <span class="side front"><img src="../../public/img/florist/p1.webp" alt=""><span><b>Calum Reid</b><small>Weddings</small></span></span>
+    <span class="side back" aria-hidden="true"><p>Has carried an arch up four flights of stairs in the rain. Keeps a sewing kit in every van.</p><em>Ask him about: marquees and wind</em></span>
+  </span></button>
+  <button class="flip" type="button" aria-pressed="false"><span class="inner">
+    <span class="side front"><img src="../../public/img/florist/p2.webp" alt=""><span><b>Wen Li</b><small>Growing</small></span></span>
+    <span class="side back" aria-hidden="true"><p>Runs our half-acre cutting garden. Everything from May to October is picked that morning.</p><em>Ask her about: what's in season</em></span>
+  </span></button>
+</div>
+<script>
+document.querySelectorAll('.flip').forEach(card => card.addEventListener('click', () => {
+  const turned = card.getAttribute('aria-pressed') !== 'true';
+  card.setAttribute('aria-pressed', turned);
+  card.querySelector('.front').setAttribute('aria-hidden', turned);
+  card.querySelector('.back').setAttribute('aria-hidden', !turned);
+}));
+</script>
+</body>
+</html>

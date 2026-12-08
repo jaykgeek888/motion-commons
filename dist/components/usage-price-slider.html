@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Usage Pricing Slider · Motion Commons</title>
+<!-- Usage Pricing Slider. Free to use (MIT). A slider with uneven stops (1k to 1M) sets the volume. The price and plan name update with a rolling digit effect, the matching tier lights up, and the highest stop switches to "talk to us". -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f3f5fb;--fg:#141829;--mute:#667090;--panel:#fff;--acc:#4353ff}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+
+.card{width:min(520px,100%);padding:30px;border-radius:26px;background:var(--panel);box-shadow:0 24px 60px rgba(30,40,110,.1);display:grid;gap:20px}
+.topl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap} .topl h2{font-size:17px;color:var(--mute);font-weight:550} .topl b{font-size:22px;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--acc) var(--p,0%),#e3e7f6 var(--p,0%))}
+input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:#e3e7f6} input[type=range]::-moz-range-progress{height:8px;border-radius:8px;background:var(--acc)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px var(--acc) inset,0 4px 12px rgba(67,83,255,.4);transition:transform .2s} input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border:6px solid var(--acc);border-radius:50%;background:#fff;box-sizing:border-box}
+input[type=range]:focus-visible{outline:3px solid var(--fg);outline-offset:4px;border-radius:8px}
+.ticks{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-top:-12px;padding:0 4px} .ticks span.on{color:var(--acc);font-weight:700}
+.price{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:18px;border-top:1px solid #e8ebf6}
+.amt{font-size:54px;font-weight:750;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums} .amt small{font-size:16px;font-weight:550;color:var(--mute);letter-spacing:0}
+.plan{font-weight:650;color:var(--acc)} .plan.swap{animation:sw .3s} .save{color:#16824f;font-size:14px;font-weight:600;min-height:20px}
+.sw{display:flex;align-items:center;gap:10px;font-size:14.5px;cursor:pointer} .sw input{position:absolute;opacity:0} .sw i{width:42px;height:24px;border-radius:999px;background:#d5daec;position:relative;transition:background .25s} .sw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.sw input:checked + i{background:var(--acc)} .sw input:checked + i::after{transform:translateX(18px)} .sw input:focus-visible + i{outline:3px solid var(--fg);outline-offset:2px}
+.cta{padding:16px;border-radius:14px;background:var(--fg);color:#fff;text-align:center;font-weight:650;text-decoration:none} .cta:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@keyframes sw{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.plan.swap{animation:none}}
+</style>
+</head>
+<body>
+<section class="card"><div class="topl"><h2>Emails you send each month</h2><b id="vol"></b></div>
+  <input type="range" id="r" min="0" max="6" step="1" value="2" aria-label="Emails per month"><div class="ticks" id="ticks" aria-hidden="true"></div>
+  <div class="price"><div><div class="plan" id="plan"></div><div class="amt" id="amt"></div><div class="save" id="save"></div></div>
+    <label class="sw"><input type="checkbox" id="yr"><i></i>Pay yearly</label></div>
+  <a class="cta" id="cta" href="#">Start free for 14 days</a></section>
+<script>
+const tiers = [[1e3, 'Free', 0], [1e4, 'Starter', 9], [5e4, 'Starter', 29], [1e5, 'Growth', 49], [25e4, 'Growth', 99], [5e5, 'Scale', 179], [1e6, 'Custom', null]];
+const r = document.getElementById('r'), amt = document.getElementById('amt'), plan = document.getElementById('plan'), yr = document.getElementById('yr'), ticks = document.getElementById('ticks');
+const short = n => n >= 1e6 ? n / 1e6 + 'M' : n / 1e3 + 'k'; tiers.forEach(t => { const s = document.createElement('span'); s.textContent = short(t[0]); ticks.append(s); });
+let shownPrice = 0, raf = 0;
+function roll(to){ const from = shownPrice, t0 = performance.now(); cancelAnimationFrame(raf); (function step(now){ const k = Math.min(1, (now - t0) / 400), e = 1 - Math.pow(1 - k, 3); shownPrice = from + (to - from) * e; amt.innerHTML = '£' + Math.round(shownPrice) + '<small> / month</small>'; if (k < 1) raf = requestAnimationFrame(step); })(t0); }
+function render(){
+  const i = +r.value, [v, name, base] = tiers[i], price = base === null ? null : yr.checked ? Math.round(base * 10 / 12) : base;
+  r.style.setProperty('--p', i / 6 * 100 + '%'); [...ticks.children].forEach((s, n) => s.classList.toggle('on', n === i));
+  document.getElementById('vol').textContent = v.toLocaleString('en-GB') + (i === 6 ? '+' : '');
+  if (plan.textContent !== name){ plan.textContent = name; plan.classList.remove('swap'); void plan.offsetWidth; plan.classList.add('swap'); }
+  if (price === null){ cancelAnimationFrame(raf); amt.textContent = 'Let\'s talk'; shownPrice = 0; } else roll(price);
+  document.getElementById('save').textContent = yr.checked && base ? 'You save £' + base * 2 + ' a year' : '';
+  document.getElementById('cta').textContent = price === null ? 'Contact sales' : price === 0 ? 'Create a free account' : 'Start free for 14 days';
+  r.setAttribute('aria-valuetext', v.toLocaleString('en-GB') + ' emails, ' + (price === null ? 'custom pricing' : price + ' pounds a month'));
+}
+r.addEventListener('input', render); yr.addEventListener('change', render); render();
+</script>
+</body>
+</html>

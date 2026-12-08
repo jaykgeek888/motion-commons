@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magnetic Button · Motion Commons</title>
+<!-- Magnetic Button. Free to use (MIT). Buttons lean towards the pointer when it comes close, and the label leans a
+     little further. Add class="magnet" to any button or link and wrap its text in <span>. PULL and REACH tune it. -->
+<style>
+:root{--bg:#f3efe6;--fg:#1b1a17;--mute:#6f6a5e;--acc:#e4572e}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:34px;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+p{color:var(--mute);font-size:15px;text-align:center}
+.row{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;align-items:center}
+.magnet{display:inline-grid;place-items:center;font:650 17px/1 inherit;padding:22px 34px;border-radius:999px;border:1.5px solid var(--fg);background:var(--fg);color:var(--bg);
+  text-decoration:none;cursor:pointer;transform:translate(var(--mx,0px),var(--my,0px));will-change:transform;transition:background .25s,color .25s,border-color .25s}
+.magnet span{display:block;transform:translate(var(--lx,0px),var(--ly,0px));pointer-events:none}
+.magnet.line{background:transparent;color:var(--fg)}
+.magnet.round{width:112px;height:112px;padding:0;background:var(--acc);border-color:var(--acc);color:#fff;font-size:15px}
+.magnet:hover{background:var(--acc);border-color:var(--acc);color:#fff}
+.magnet.round:hover{background:var(--fg);border-color:var(--fg)}
+.magnet:focus-visible{outline:3px solid var(--acc);outline-offset:4px}
+</style>
+</head>
+<body>
+<div class="row">
+  <a class="magnet" href="#"><span>Book a table</span></a>
+  <button class="magnet line" type="button"><span>See the menu</span></button>
+  <a class="magnet round" href="#"><span>Call us</span></a>
+</div>
+<p>Move the pointer near a button.</p>
+<script>
+const PULL = .38, REACH = 90;                     // how far the button follows, and how many px beyond its edge it starts
+const items = [...document.querySelectorAll('.magnet')].map(el => ({ el, x: 0, y: 0, tx: 0, ty: 0 }));
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(hover:hover)').matches){
+  addEventListener('pointermove', e => {
+    for (const it of items){
+      const b = it.el.getBoundingClientRect();
+      const cx = b.left + b.width / 2 - it.x, cy = b.top + b.height / 2 - it.y;      // centre at rest
+      const dx = e.clientX - cx, dy = e.clientY - cy;
+      const near = Math.abs(dx) < b.width / 2 + REACH && Math.abs(dy) < b.height / 2 + REACH;
+      it.tx = near ? dx * PULL : 0; it.ty = near ? dy * PULL : 0;
+    }
+  });
+  document.addEventListener('pointerleave', () => items.forEach(it => { it.tx = it.ty = 0; }));
+  let last = performance.now();
+  (function tick(now){
+    const k = 1 - Math.exp(-(now - last) / 110); last = now;       // same speed at any frame rate
+    for (const it of items){
+      it.x += (it.tx - it.x) * k; it.y += (it.ty - it.y) * k;
+      const s = it.el.style;
+      s.setProperty('--mx', it.x.toFixed(2) + 'px'); s.setProperty('--my', it.y.toFixed(2) + 'px');
+      s.setProperty('--lx', (it.x * .35).toFixed(2) + 'px'); s.setProperty('--ly', (it.y * .35).toFixed(2) + 'px');
+    }
+    requestAnimationFrame(tick);
+  })(last);
+}
+</script>
+</body>
+</html>

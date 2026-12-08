@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Folding Footer · Motion Commons</title>
+<!-- Folding Footer. Free to use (MIT). Brand, four columns of links and a bottom bar. On a wide screen everything is visible. On a phone each column becomes a row you tap to unfold, so the footer stays short. Links get an underline that slides in. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f2f1ec;--fg:#191a17;--mute:#70726a;--foot:#191a17;--on:#ecece6;--dim:#a2a49b;--acc:#c9e265}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+main{min-height:46vh;display:grid;place-content:center;text-align:center;padding:40px 24px;color:var(--mute)}
+footer{background:var(--foot);color:var(--on);padding:clamp(40px,7vw,80px) clamp(20px,5vw,64px) 28px;border-radius:28px 28px 0 0}
+.grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:36px}
+.brand b{font-size:24px;letter-spacing:-.03em} .brand p{color:var(--dim);font-size:15.5px;margin-top:10px;max-width:26ch}
+.col h3{font-size:15px;font-weight:600;color:var(--dim)}
+.col h3 button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;color:inherit}
+.col h3 button::after{content:"";width:12px;height:12px;background:linear-gradient(currentColor,currentColor) 50% 50%/100% 2px no-repeat,linear-gradient(currentColor,currentColor) 50% 50%/2px 100% no-repeat;transition:transform .3s;display:none}
+.col .fold{display:grid;grid-template-rows:1fr} .col ul{list-style:none;padding:12px 0 0;display:grid;gap:9px;overflow:hidden;min-height:0}
+.col a,.base a{color:var(--on);text-decoration:none;font-size:15.5px;background:linear-gradient(var(--acc),var(--acc)) 0 100%/0 2px no-repeat;transition:background-size .3s cubic-bezier(.3,1,.3,1);padding-bottom:2px} .col a:hover,.col a:focus-visible,.base a:hover{background-size:100% 2px}
+.base{max-width:1100px;margin:44px auto 0;padding-top:22px;border-top:1px solid #33342f;display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;color:var(--dim);font-size:14.5px} .base a{font-size:14.5px;color:var(--dim)}
+.up{margin-left:auto;font:600 14.5px/1 inherit;padding:11px 15px;border-radius:999px;border:0;background:#2a2b27;color:var(--on);cursor:pointer}
+@media (max-width:720px){.grid{grid-template-columns:1fr;gap:0}.brand{margin-bottom:22px}
+  .col{border-top:1px solid #33342f}.col h3{color:var(--on);font-size:16.5px}.col h3 button{padding:16px 0;cursor:pointer}.col h3 button::after{display:block}.col h3 button[aria-expanded=true]::after{transform:rotate(45deg)}
+  .col .fold{grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.3,1,.3,1)}.col .fold.on{grid-template-rows:1fr}.col ul{padding:0;visibility:hidden;transition:visibility 0s .4s}.col .fold.on ul{padding-bottom:16px;visibility:visible;transition-delay:0s}}
+@media (prefers-reduced-motion:reduce){.col .fold,.col a,.col h3 button::after{transition:none}}
+</style>
+</head>
+<body>
+<main id="top"><p>The footer is below. Narrow the window to see the columns fold.</p></main>
+<footer><div class="grid">
+  <div class="brand"><b>Saltmarsh Press</b><p>Small-run books about coasts, tides and the people who work them.</p></div>
+  <div class="col"><h3><button type="button">Books</button></h3><div class="fold"><ul><li><a href="#">New this season</a></li><li><a href="#">Field guides</a></li><li><a href="#">Essays</a></li><li><a href="#">Maps and prints</a></li></ul></div></div>
+  <div class="col"><h3><button type="button">Authors</button></h3><div class="fold"><ul><li><a href="#">Our writers</a></li><li><a href="#">Send us a proposal</a></li><li><a href="#">Events</a></li></ul></div></div>
+  <div class="col"><h3><button type="button">Shops</button></h3><div class="fold"><ul><li><a href="#">Find a stockist</a></li><li><a href="#">Trade orders</a></li><li><a href="#">Catalogue PDF</a></li></ul></div></div>
+  <div class="col"><h3><button type="button">Help</button></h3><div class="fold"><ul><li><a href="#">Delivery</a></li><li><a href="#">Returns</a></li><li><a href="#">Contact</a></li></ul></div></div>
+</div><div class="base"><span>© 2026 Saltmarsh Press</span><a href="#">Privacy</a><a href="#">Terms</a><button class="up" id="up" type="button">Back to top</button></div></footer>
+<script>
+const small = matchMedia('(max-width:720px)'), cols = [...document.querySelectorAll('.col')];
+function mode(){
+  cols.forEach(c => { const b = c.querySelector('button'), f = c.querySelector('.fold');
+    if (small.matches){ b.removeAttribute('tabindex'); b.removeAttribute('role'); b.setAttribute('aria-expanded', f.classList.contains('on')); }
+    else { b.tabIndex = -1; b.setAttribute('role', 'presentation'); b.removeAttribute('aria-expanded'); } });       // on wide screens the heading is just a heading
+}
+cols.forEach(c => c.querySelector('button').addEventListener('click', () => { if (!small.matches) return; const f = c.querySelector('.fold'), on = f.classList.toggle('on'); c.querySelector('button').setAttribute('aria-expanded', on); }));
+small.addEventListener('change', mode); mode();
+document.getElementById('up').addEventListener('click', () => { scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); document.getElementById('top').focus?.(); });
+</script>
+</body>
+</html>

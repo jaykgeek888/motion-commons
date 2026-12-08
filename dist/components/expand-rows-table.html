@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Expanding Row Table · Motion Commons</title>
+<!-- Expanding Row Table. Free to use (MIT). Each row has a chevron button. Pressing it unfolds a detail panel under the row and turns the chevron; pressing again folds it away. Several rows can be open at once, and the buttons report their state to screen readers. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f2ee;--fg:#1c1b18;--mute:#746f67;--panel:#fff;--acc:#a5512b;--tint:#faf6f1}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.card{width:min(620px,100%);border-radius:18px;background:var(--panel);box-shadow:0 10px 30px rgba(40,30,20,.08);overflow:hidden}
+.cap{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 6px} .cap b{font-size:17px;letter-spacing:-.01em} .cap button{font:600 14px/1 inherit;padding:9px 12px;border-radius:9px;border:0;background:#f3efe9;color:var(--fg);cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:15px} th{text-align:left;font-size:13.5px;font-weight:600;color:var(--mute);padding:10px 12px} td{padding:0}
+tr.sum td{padding:12px;border-top:1px solid #eeeae4;transition:background .25s} tr.sum.on td{background:var(--tint)} tr.sum td:first-child{width:48px;padding-right:0} td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums;padding-right:18px}
+.tog{width:32px;height:32px;border-radius:9px;border:0;background:#f3efe9;cursor:pointer;display:grid;place-items:center} .tog::before{content:"";width:7px;height:7px;border-right:2px solid var(--fg);border-bottom:2px solid var(--fg);transform:translateX(-2px) rotate(-45deg);transition:transform .3s cubic-bezier(.3,1.4,.5,1)} .tog[aria-expanded=true]::before{transform:translateY(-2px) rotate(45deg)}
+.fold{display:grid;grid-template-rows:0fr;background:var(--tint);transition:grid-template-rows .4s cubic-bezier(.3,1,.3,1)} .fold.on{grid-template-rows:1fr}
+.fold > div{overflow:hidden;min-height:0;visibility:hidden;transition:visibility 0s .4s} .fold.on > div{visibility:visible;transition-delay:0s}
+.in{padding:4px 18px 18px 60px;display:grid;gap:10px;text-align:left} .in dl{display:grid;grid-template-columns:1fr auto;gap:5px 16px;font-size:14.5px} .in dt{color:var(--mute)} .in dd{margin:0;font-variant-numeric:tabular-nums} .in p{font-size:14.5px;color:var(--mute)}
+@media (max-width:480px){.in{padding-left:18px}.hide{display:none}}
+@media (prefers-reduced-motion:reduce){.fold,.tog::before{transition:none}}
+</style>
+</head>
+<body>
+<div class="card"><div class="cap"><b>June orders</b><button type="button" id="allb" aria-pressed="false">Expand all</button></div>
+<table><thead><tr><th><span style="position:absolute;clip-path:inset(50%)">Details</span></th><th>Order</th><th class="hide">Placed</th><th>Total</th></tr></thead><tbody id="tb"></tbody></table></div>
+<script>
+const tb = document.getElementById('tb'), allb = document.getElementById('allb');
+const data = [['Seed potatoes, 3 kg', '4 Jun', '£14.50', [['Charlotte, 2 kg', '£9.00'], ['Pink Fir Apple, 1 kg', '£5.50']], 'Left with a neighbour at number 12.'], ['Copper tools set', '11 Jun', '£62.00', [['Hand trowel', '£24.00'], ['Hand fork', '£24.00'], ['Postage', '£14.00']], 'Delivered and signed for.'], ['Bean netting, 10 m', '18 Jun', '£8.25', [['Netting', '£5.75'], ['Postage', '£2.50']], 'Arriving Thursday.'], ['Tomato feed, 2 bottles', '25 Jun', '£11.00', [['Feed, 1 litre, two', '£11.00']], 'Free postage applied.']];
+tb.innerHTML = data.map((d, i) => '<tr class="sum"><td><button class="tog" type="button" aria-expanded="false" aria-controls="d' + i + '" aria-label="Details for ' + d[0] + '"></button></td><td>' + d[0] + '</td><td class="hide">' + d[1] + '</td><td>' + d[2] + '</td></tr><tr><td colspan="4"><div class="fold" id="d' + i + '"><div><div class="in"><dl>' + d[3].map(x => '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>').join('') + '</dl><p>' + d[4] + '</p></div></div></div></td></tr>').join('');
+const togs = [...tb.querySelectorAll('.tog')];
+function set(b, on){ b.setAttribute('aria-expanded', on); document.getElementById(b.getAttribute('aria-controls')).classList.toggle('on', on); b.closest('tr').classList.toggle('on', on); }
+function label(){ const every = togs.every(b => b.getAttribute('aria-expanded') === 'true'); allb.textContent = every ? 'Collapse all' : 'Expand all'; allb.setAttribute('aria-pressed', every); return every; }
+tb.addEventListener('click', e => { const b = e.target.closest('.tog'); if (!b) return; set(b, b.getAttribute('aria-expanded') !== 'true'); label(); });
+allb.addEventListener('click', () => { const open = !label(); togs.forEach(b => set(b, open)); label(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layered Landscape Hero · Motion Commons</title>
+<!-- Layered Landscape Hero. Free to use (MIT). Five drawn layers shift by different amounts with the pointer, and separate on scroll, giving a sense of depth. Everything is inline SVG, so there are no images to load. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f6d9b8;--fg:#3b1c12;--mute:#7a4a37;--acc:#3b1c12}
+
+body{min-height:160vh;background:#2b1a2a;color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+.hero{position:relative;height:100vh;min-height:520px;overflow:hidden;background:linear-gradient(#f9c98f,#f6a77c 45%,#e9806d)}
+.layer{position:absolute;left:-6%;right:-6%;bottom:-8%;width:112%;height:auto;will-change:transform;transform:translate3d(var(--x,0px),var(--y,0px),0)}
+.sun{left:auto;right:16%;bottom:auto;top:16%;width:clamp(110px,16vw,220px)}
+.copy{position:absolute;inset:14vh 24px auto;display:grid;gap:14px;justify-items:center;text-align:center}
+h1{font-size:clamp(36px,6.4vw,84px);line-height:1;letter-spacing:-.035em;font-weight:750;max-width:14ch}
+.copy p{color:var(--mute);max-width:40ch} .copy a{padding:15px 26px;border-radius:999px;background:var(--fg);color:#fbe6cf;font-weight:650;text-decoration:none} .copy a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.after{padding:14vh 24px;text-align:center;color:#e9c9b4}
+</style>
+</head>
+<body>
+<section class="hero" id="hero">
+  <svg class="layer sun" data-d=".03" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#fff3d0"/></svg>
+  <svg class="layer" data-d=".06" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true"><path fill="#c96a6b" d="M0 250l120-70 150 60 170-110 190 100 160-80 200 90 210-60v240H0z"/></svg>
+  <svg class="layer" data-d=".12" viewBox="0 0 1200 360" preserveAspectRatio="none" aria-hidden="true"><path fill="#8f4560" d="M0 210c150-80 280-70 420-10s260 40 380-20 260-40 400 30v150H0z"/></svg>
+  <svg class="layer" data-d=".2" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path fill="#5b2e52" d="M0 190c200-60 360-30 520 20s360 20 680-50v140H0z"/><g fill="#5b2e52"><path d="M180 175l22-70 22 70zM230 182l16-52 16 52zM830 168l24-80 24 80zM890 172l16-54 16 54zM950 160l20-66 20 66z"/></g></svg>
+  <svg class="layer" data-d=".32" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true"><path fill="#2b1a2a" d="M0 120c240-70 420 30 640 10s380-70 560-20v110H0z"/></svg>
+  <div class="copy"><h1>Walk the long way round</h1><p>Guided hut-to-hut routes for people who would rather arrive late and happy.</p><a href="#">Pick a valley</a></div>
+</section>
+<p class="after">Move the pointer, then scroll.</p>
+<script>
+const hero = document.getElementById('hero'), layers = [...hero.querySelectorAll('.layer')].map(el => ({ el, d: +el.dataset.d }));
+const calm = matchMedia('(prefers-reduced-motion: reduce)'); let tx = 0, ty = 0, x = 0, y = 0, last = performance.now();
+function frame(now){
+  const k = 1 - Math.exp(-(now - last) / 140); last = now; x += (tx - x) * k; y += (ty - y) * k;
+  const s = Math.min(scrollY, innerHeight);
+  layers.forEach(l => { l.el.style.setProperty('--x', (-x * l.d * 260).toFixed(1) + 'px'); l.el.style.setProperty('--y', (-y * l.d * 60 - s * l.d * .9).toFixed(1) + 'px'); });
+  if (!calm.matches) requestAnimationFrame(frame);
+}
+hero.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; });
+hero.addEventListener('pointerleave', () => { tx = ty = 0; });
+if (!calm.matches) requestAnimationFrame(frame);
+</script>
+</body>
+</html>

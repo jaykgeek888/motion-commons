@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glow Search Bar · Motion Commons</title>
+<!-- Glow Search Bar. Free to use (MIT). The placeholder types out example searches; focusing lights a moving glow
+     around the field and filters a list as you type. Press "/" to jump to it. Edit HINTS and ITEMS below. -->
+<style>
+:root{--bg:#0c1220;--panel:#141c30;--fg:#eef2fb;--mute:#8793b0;--acc:#4f8cff;--acc2:#ff7ac6}
+@property --turn{syntax:"<angle>";inherits:false;initial-value:0deg}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:start center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16vh 20px 40px}
+.wrap{width:min(560px,100%)}
+.field{position:relative;border-radius:16px;padding:1.5px;background:#27324d;isolation:isolate}
+/* the glow is a spinning gradient behind the field; it only shows while the input has focus */
+.field::before,.field::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;opacity:0;transition:opacity .35s;
+  background:conic-gradient(from var(--turn),var(--acc),var(--acc2),transparent 40% 60%,var(--acc));animation:lap 4s linear infinite}
+.field::after{filter:blur(18px)}
+.field:focus-within::before{opacity:1} .field:focus-within::after{opacity:.7}
+.inner{display:flex;align-items:center;gap:12px;padding:0 16px;border-radius:14.5px;background:var(--panel)}
+svg{width:20px;height:20px;flex:none;color:var(--mute)}
+input{flex:1;min-width:0;font:inherit;font-size:17px;padding:17px 0;border:0;background:none;color:var(--fg);outline:0}
+input::placeholder{color:var(--mute)}
+kbd{font:600 12px/1 ui-monospace,Menlo,monospace;padding:5px 8px;border-radius:7px;border:1px solid #2f3b5a;color:var(--mute)}
+.field:focus-within kbd{display:none}
+ul{list-style:none;padding:0;margin-top:14px;display:grid;gap:4px}
+li{display:flex;justify-content:space-between;gap:12px;padding:11px 16px;border-radius:12px;color:var(--mute);animation:in .3s both}
+li b{color:var(--fg);font-weight:600} li mark{background:none;color:var(--acc)}
+li:hover{background:var(--panel)}
+.none{padding:18px 16px;color:var(--mute)}
+@keyframes lap{to{--turn:360deg}}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.field::before,.field::after,li{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <label class="field">
+    <span class="inner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" autocomplete="off" aria-label="Search recipes" placeholder="Search recipes">
+      <kbd>/</kbd>
+    </span>
+  </label>
+  <ul id="list" aria-live="polite"></ul>
+</div>
+<script>
+const HINTS = ['weeknight pasta', 'something with leeks', 'no-bake dessert', 'soup for six'];
+const ITEMS = [['Lemon and leek risotto', '35 min'], ['Brown butter pasta', '20 min'], ['No-bake lime cheesecake', '4 hr'], ['Roast tomato soup', '50 min'], ['Miso leek dumplings', '1 hr'], ['Weeknight chickpea curry', '25 min'], ['Burnt honey ice cream', '6 hr'], ['Charred corn salad', '15 min']];
+const q = document.getElementById('q'), list = document.getElementById('list');
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function render(){
+  const v = q.value.trim().toLowerCase();
+  const hits = ITEMS.filter(([n]) => n.toLowerCase().includes(v)).slice(0, 5);
+  list.innerHTML = hits.length ? hits.map(([n, t], i) => {
+    const at = v ? n.toLowerCase().indexOf(v) : -1;
+    const name = at < 0 ? esc(n) : esc(n.slice(0, at)) + '<mark>' + esc(n.slice(at, at + v.length)) + '</mark>' + esc(n.slice(at + v.length));
+    return `<li style="animation-delay:${i * 35}ms"><b>${name}</b><span>${t}</span></li>`;
+  }).join('') : `<li class="none">Nothing matches "${esc(q.value)}". Try a main ingredient.</li>`;
+}
+q.addEventListener('input', render); render();
+addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== q){ e.preventDefault(); q.focus(); } if (e.key === 'Escape') q.blur(); });
+
+// placeholder types and erases the hints while the field is empty and not focused
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  let h = 0, n = 0, dir = 1;
+  (function type(){
+    let wait = 70;
+    if (document.activeElement !== q && !q.value){
+      n += dir; q.placeholder = 'Try "' + HINTS[h].slice(0, n) + '"';
+      if (n === HINTS[h].length){ dir = -1; wait = 1500; } else if (n === 0){ dir = 1; h = (h + 1) % HINTS.length; wait = 350; } else if (dir < 0) wait = 32;
+    } else { q.placeholder = 'Search recipes'; n = 0; dir = 1; wait = 400; }
+    setTimeout(type, wait);
+  })();
+}
+</script>
+</body>
+</html>

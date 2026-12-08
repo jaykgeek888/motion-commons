@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign-up with Password Meter · Motion Commons</title>
+<!-- Sign-up with Password Meter. Free to use (MIT). A split sign-up screen: a moving colour panel with a rotating quote on one side, the form on the other. The password field has a show or hide button and a strength meter whose segments fill as each rule is met, with the rules ticking off beneath. The button stays quiet until the form is valid. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#fff;--fg:#17181f;--mute:#70748a;--line:#dcdfea;--acc:#4338e0;--ok:#16895b}
+body{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+aside{position:relative;overflow:hidden;background:#1a1647;color:#fff;display:grid;align-content:end;padding:8vh 6vw;isolation:isolate}
+aside::before,aside::after{content:"";position:absolute;z-index:-1;width:70vmax;height:70vmax;border-radius:50%;filter:blur(70px);opacity:.75;animation:roam 16s ease-in-out infinite alternate}
+aside::before{left:-30%;top:-30%;background:#6d4bff} aside::after{right:-40%;bottom:-40%;background:#ff5fa0;animation-delay:-8s}
+blockquote{font-size:clamp(22px,2.6vw,32px);line-height:1.25;letter-spacing:-.02em;max-width:18ch} aside p{opacity:.75;margin-top:14px;font-size:15px}
+.q{animation:q .7s cubic-bezier(.2,.9,.3,1)}
+main{display:grid;place-content:center;padding:6vh 24px} form{width:min(380px,86vw);display:grid;gap:14px}
+h1{font-size:30px;letter-spacing:-.03em} form > p{color:var(--mute);margin-top:-8px}
+label{font-weight:650;font-size:14px;display:grid;gap:6px}
+input{width:100%;font:inherit;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);outline:0;transition:border-color .2s,box-shadow .2s} input:focus{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 15%,transparent)}
+.pw{position:relative} .pw input{padding-right:64px} .pw button{position:absolute;right:6px;top:50%;translate:0 -50%;font:650 13px/1 inherit;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--acc);cursor:pointer}
+.meter{display:grid;grid-template-columns:repeat(4,1fr);gap:5px} .meter i{height:5px;border-radius:5px;background:var(--line);overflow:hidden} .meter i::after{content:"";display:block;height:100%;background:var(--c,var(--line));transform:scaleX(0);transform-origin:0 50%;transition:transform .35s cubic-bezier(.3,1,.3,1),background .3s} .meter i.on::after{transform:none}
+.rules{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:13.5px;color:var(--mute)} .rules li{transition:color .2s} .rules li::before{content:"○";margin-right:6px} .rules li.ok{color:var(--ok)} .rules li.ok::before{content:"✓"}
+.go{font:650 16px/1 inherit;padding:15px;border-radius:12px;border:0;background:var(--fg);color:#fff;cursor:pointer;opacity:.4;transition:opacity .3s,background .3s} form.ready .go{opacity:1;background:var(--acc)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 50%,transparent);outline-offset:2px}
+[role=status]{min-height:1.4em;color:var(--ok);font-weight:600;font-size:15px}
+@keyframes roam{to{transform:translate(18%,14%) scale(1.2)}} @keyframes q{from{opacity:0;transform:translateY(14px)}}
+@media (max-width:760px){body{grid-template-columns:1fr}aside{display:none}}
+@media (prefers-reduced-motion:reduce){aside::before,aside::after,.q{animation:none}.meter i::after{transition:none}}
+</style>
+</head>
+<body>
+<aside aria-hidden="true"><div class="q" id="q"><blockquote></blockquote><p></p></div></aside>
+<main><form id="f" novalidate><h1>Create your account</h1><p>Two fields and you're in.</p>
+  <label>Email<input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+  <label for="pw">Password</label><div class="pw" style="margin-top:-8px"><input id="pw" type="password" autocomplete="new-password" required aria-describedby="rules"><button type="button" id="eye" aria-pressed="false">Show</button></div>
+  <div class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <ul class="rules" id="rules"><li data-r="len">10 or more characters</li><li data-r="case">Upper and lower case</li><li data-r="num">A number</li><li data-r="sym">A symbol</li></ul>
+  <button class="go" type="submit">Create account</button><div role="status" id="status"></div></form></main>
+<script>
+const QUOTES = [['"I stopped keeping passwords in a notes file the same afternoon."', 'Jo, wedding photographer'], ['"Set up for the whole studio before the kettle boiled."', 'Arif, architect'], ['"The first tool my dad has not rung me about."', 'Bea, daughter and tech support']];
+const q = document.getElementById('q'); let qi = 0;
+const quote = () => { q.querySelector('blockquote').textContent = QUOTES[qi][0]; q.querySelector('p').textContent = QUOTES[qi][1]; q.classList.remove('q'); void q.offsetWidth; q.classList.add('q'); qi = (qi + 1) % QUOTES.length; };
+quote(); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(quote, 5000);
+const f = document.getElementById('f'), pw = document.getElementById('pw'), email = document.getElementById('email'), eye = document.getElementById('eye'), segs = [...document.querySelectorAll('#meter i')], status = document.getElementById('status');
+const RULES = { len: v => v.length >= 10, case: v => /[a-z]/.test(v) && /[A-Z]/.test(v), num: v => /\d/.test(v), sym: v => /[^A-Za-z0-9]/.test(v) }, COLORS = ['#d9483b', '#e08a1e', '#c2a40f', '#16895b'];
+function check(){
+  let score = 0; document.querySelectorAll('#rules li').forEach(li => { const ok = RULES[li.dataset.r](pw.value); li.classList.toggle('ok', ok); score += ok; });
+  segs.forEach((s, i) => { s.classList.toggle('on', i < score); s.style.setProperty('--c', COLORS[score - 1]); });
+  const ready = score === 4 && email.checkValidity(); f.classList.toggle('ready', ready); return ready;
+}
+pw.addEventListener('input', check); email.addEventListener('input', check);
+eye.onclick = () => { const show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; eye.textContent = show ? 'Hide' : 'Show'; eye.setAttribute('aria-pressed', show); pw.focus(); };
+f.addEventListener('submit', e => { e.preventDefault(); if (!check()){ (email.checkValidity() ? pw : email).focus(); status.style.color = '#c93b2b'; status.textContent = email.checkValidity() ? 'The password needs all four ticks.' : 'Enter a valid email address.'; return; }
+  status.style.color = ''; status.textContent = 'Account created. Check your inbox to confirm.'; });   // demo: nothing is sent
+</script>
+</body>
+</html>

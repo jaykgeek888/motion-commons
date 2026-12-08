@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Typing Status · Motion Commons</title>
+<!-- Typing Status. Free to use (MIT). A chat avatar shows three typing dots in a bubble. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef3f0;--fg:#14231c;--mute:#62756b;--acc:#1f9d6b;--acc2:#6a4cff;--soft:#d9e6de}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn{position:relative;width:56px;height:56px;border-radius:16px;border:0;background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--fg);display:grid;place-items:center;cursor:pointer}
+.d{position:absolute;top:8px;right:8px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--acc2);color:#fff;font:700 11px/20px system-ui;text-align:center;transform:translate(40%,-40%);border:2px solid var(--bg);box-sizing:content-box;display:grid;place-items:center}
+.add{font:600 14px/1 inherit;padding:10px 16px;border-radius:999px;border:1.5px solid var(--soft);background:none;color:var(--fg);cursor:pointer}
+.av{width:84px;height:84px;border-radius:50%;position:relative;display:inline-block;isolation:isolate}.av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;border:3px solid var(--bg)}
+.av::after{content:"";position:absolute;right:2px;bottom:2px;width:16px;height:16px;border-radius:50%;background:#2f9e5b;border:3px solid var(--bg)}
+.item{font-size:24px;display:flex;align-items:center;gap:12px}.tag{display:inline-flex;align-items:center;font:800 11px/1 system-ui;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:var(--acc);color:#fff}
+.ty{position:absolute;right:-26px;bottom:-4px;display:flex;gap:3px;padding:6px 8px;border-radius:12px;background:var(--fg)}.ty i{width:5px;height:5px;border-radius:50%;background:var(--bg);animation:a 1.2s infinite}.ty i:nth-child(2){animation-delay:.15s}.ty i:nth-child(3){animation-delay:.3s}@keyframes a{30%{transform:translateY(-3px);opacity:.5}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="av" role="img" aria-label="Ana Ruiz is typing"><img src="../../public/img/fitness/p0.webp" alt=""><span class="ty" aria-hidden="true"><i></i><i></i><i></i></span></div><p class="hint">A chat avatar shows three typing dots in a bubble.</p>
+</body>
+</html>

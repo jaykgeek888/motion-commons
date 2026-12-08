@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offset Shadow Link · Motion Commons</title>
+<!-- Offset Shadow Link. Free to use (MIT). A coloured shadow copy steps out behind the word. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f6efe7;--fg:#2a1d16;--mute:#8b766a;--acc:#d9572b;--acc2:#2f7d6b;--soft:#ead9c9}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:34px;justify-content:center;font-size:clamp(22px,4vw,34px);font-weight:700}
+a{color:var(--fg);text-decoration:none;cursor:pointer}
+a{transition:text-shadow .25s}a:hover,a:focus-visible{text-shadow:3px 3px 0 var(--acc2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Main"><a href="#">Studio</a><a href="#">Journal</a><a href="#">Shop</a><a href="#">Contact</a></nav><p class="hint">Point at a link, or tab through them.</p>
+</body>
+</html>

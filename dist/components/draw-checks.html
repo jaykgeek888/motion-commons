@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drawn Checkboxes and Radios · Motion Commons</title>
+<!-- Drawn Checkboxes and Radios. Free to use (MIT). Ticks draw themselves, the box fills with a small bounce, a finished task gets a line struck through it, and the radio dot slides between options. Real inputs underneath, so keyboard and forms work unchanged. CSS only. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f5f9;--card:#fff;--fg:#191c26;--mute:#7a8094;--line:#d4d8e4;--acc:#5b5bf0}
+body{min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+.card{width:min(400px,100%);padding:26px;border-radius:22px;background:var(--card);box-shadow:0 18px 44px rgba(25,28,60,.08);display:grid;gap:22px}
+fieldset{border:0;padding:0;display:grid;gap:4px} legend{font-weight:700;font-size:14px;color:var(--mute);margin-bottom:8px;padding:0}
+label{display:flex;align-items:center;gap:12px;padding:9px 8px;border-radius:10px;cursor:pointer} label:hover{background:#f5f6fb}
+input{position:absolute;opacity:0;width:22px;height:22px;margin:0}
+.box{flex:none;position:relative;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);transition:background .2s,border-color .2s,transform .35s cubic-bezier(.3,1.8,.5,1)}
+.box svg{position:absolute;inset:0;width:100%;height:100%} .box path{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .25s .08s}
+input:checked + .box{background:var(--acc);border-color:var(--acc);transform:scale(1.08)} input:checked + .box path{stroke-dashoffset:0}
+input:focus-visible + .box,input:focus-visible + .dot{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:2px}
+.txt{position:relative;transition:color .25s} .txt::after{content:"";position:absolute;left:0;top:52%;height:1.5px;width:100%;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .3s .1s}
+input:checked ~ .txt{color:var(--mute)} input:checked ~ .txt::after{transform:scaleX(1)}
+.dot{flex:none;position:relative;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);transition:border-color .2s}
+.dot::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--acc);transform:scale(0);transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+input:checked + .dot{border-color:var(--acc)} input:checked + .dot::after{transform:scale(1)}
+@media (prefers-reduced-motion:reduce){.box,.box path,.txt::after,.dot::after{transition:none}}
+</style>
+</head>
+<body>
+<form class="card">
+  <fieldset><legend>Before the movers arrive</legend>
+    <label><input type="checkbox" checked><span class="box"><svg viewBox="0 0 22 22" aria-hidden="true"><path pathLength="1" d="M5 11.5l4 4 8-9"/></svg></span><span class="txt">Label every box by room</span></label>
+    <label><input type="checkbox"><span class="box"><svg viewBox="0 0 22 22" aria-hidden="true"><path pathLength="1" d="M5 11.5l4 4 8-9"/></svg></span><span class="txt">Defrost the freezer</span></label>
+    <label><input type="checkbox"><span class="box"><svg viewBox="0 0 22 22" aria-hidden="true"><path pathLength="1" d="M5 11.5l4 4 8-9"/></svg></span><span class="txt">Photograph the meter readings</span></label>
+  </fieldset>
+  <fieldset><legend>Arrival window</legend>
+    <label><input type="radio" name="slot" checked><span class="dot"></span>Morning, 8 to 11</label>
+    <label><input type="radio" name="slot"><span class="dot"></span>Midday, 11 to 2</label>
+    <label><input type="radio" name="slot"><span class="dot"></span>Afternoon, 2 to 5</label>
+  </fieldset>
+</form>
+</body>
+</html>

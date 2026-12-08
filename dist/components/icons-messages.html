@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animated Message Icons · Motion Commons</title>
+<!-- Animated Message Icons. 7 icons, each with its own short animation that plays on hover, on keyboard focus, or when a
+     parent has class="mc-play". Click an icon to copy its SVG together with only the CSS it needs. The icons use
+     currentColor, so they take the text colour of wherever you put them. The motion rules live in the style block with id "motion".
+
+     Icons drawn for Motion Commons on a 24 by 24 grid with a 2 pixel stroke. Icons, motion and page: Motion Commons (MIT). -->
+<style>
+:root{--bg:#eef4f1;--fg:#16211c;--mute:#66756d;--tile:#fff;--line:#dbe5df;--acc:#1f7a5a;--on:#fff}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-content:center;gap:22px;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+header{text-align:center} h1{font-size:clamp(24px,3.6vw,34px);letter-spacing:-.03em} header p{color:var(--mute);margin-top:4px}
+.grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(640px,100%)}
+.tile{position:relative;width:100%;display:grid;justify-items:center;gap:4px;padding:22px 8px 14px;border-radius:18px;border:1px solid var(--line);background:var(--tile);color:var(--fg);font:inherit;cursor:pointer;transition:border-color .2s,color .2s,transform .2s}
+.tile:hover,.tile:focus-visible,.tile.mc-play{color:var(--acc);border-color:var(--acc)} .tile:active{transform:scale(.97)}
+.tile:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 40%,transparent);outline-offset:2px}
+.tile svg{width:34px;height:34px;margin-bottom:8px;overflow:visible}
+.tile b{font-weight:600;color:var(--fg)} .tile span{font:12px ui-monospace,Menlo,monospace;color:var(--mute)}
+.tile::after{content:"Copied";position:absolute;top:8px;right:8px;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--acc);color:var(--on);opacity:0;transform:scale(.7);transition:opacity .2s,transform .3s cubic-bezier(.3,1.8,.5,1)}
+.tile.copied::after{opacity:1;transform:none}
+footer{text-align:center;color:var(--mute);font-size:13.5px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style id="motion">
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-chat .e2,:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-chat .e3,:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-chat .e4{animation:chat-a .6s ease-in-out}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-chat .e3{animation-delay:.1s}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-chat .e4{animation-delay:.2s}
+@keyframes chat-a{40%{transform:translateY(-2.5px)}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-phone .e1{animation:phone-a .7s ease-in-out;transform-origin:12px 12px}
+@keyframes phone-a{20%{transform:rotate(-8deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-phone .e2,:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-phone .e3{animation:phone-b .7s ease-out backwards}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-phone .e3{animation-delay:.15s}
+@keyframes phone-b{from{opacity:0;transform:translate(-2px,2px)}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-megaphone .e3,:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-megaphone .e4{animation:megaphone-a .7s ease-out backwards}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-megaphone .e4{animation-delay:.14s}
+@keyframes megaphone-a{from{opacity:0;transform:translateX(-3px)}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-paperclip .e1{stroke-dasharray:1;animation:paperclip-a .9s ease-in-out}
+@keyframes paperclip-a{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-at-sign >*{animation:at-sign-a .8s cubic-bezier(.4,0,.2,1.2);transform-origin:12px 12px}
+@keyframes at-sign-a{to{transform:rotate(360deg)}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-inbox .e3{animation:inbox-a .7s cubic-bezier(.3,1.4,.5,1)}
+@keyframes inbox-a{from{opacity:0;transform:translateY(-5px)}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-reply >*{animation:reply-a .7s ease-in-out}
+@keyframes reply-a{40%{transform:translateX(-3px)}70%{transform:translateX(1px)}}
+@media (prefers-reduced-motion:reduce){.mc-icon *{animation:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Messages and contact icons</h1><p>Hover or focus to play. Click to copy the icon with its animation.</p></header>
+<ul class="grid">
+  <li><button class="tile" type="button" data-icon="chat" aria-label="Copy the chat icon"><svg class="mc-icon i-chat" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e1" d="M4 5.5h16A1.5 1.5 0 0 1 21.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-8l-5 3.5v-3.5H4A1.5 1.5 0 0 1 2.500 16V7A1.5 1.5 0 0 1 4 5.5z"/><path class="e2" d="M8 11.5h.01"/><path class="e3" d="M12 11.5h.01"/><path class="e4" d="M16 11.5h.01"/></svg><b>Chat</b><span>chat</span></button></li>
+  <li><button class="tile" type="button" data-icon="phone" aria-label="Copy the call icon"><svg class="mc-icon i-phone" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e1" d="M5 4.5h3.5l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5V19a1.5 1.5 0 0 1-1.5 1.5A15.5 15.5 0 0 1 3.5 6 1.5 1.5 0 0 1 5 4.5z"/><path class="e2" d="M15 5a4.5 4.5 0 0 1 4 4"/><path class="e3" d="M15.500 2a7.5 7.5 0 0 1 6.5 6.5"/></svg><b>Call</b><span>phone</span></button></li>
+  <li><button class="tile" type="button" data-icon="megaphone" aria-label="Copy the announce icon"><svg class="mc-icon i-megaphone" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e1" d="M4 9.5v5h3l8 4.500V5L7 9.5z"/><path class="e2" d="M7.500 14.5V19h3v-2.800"/><path class="e3" d="M18 9.5a4 4 0 0 1 0 5"/><path class="e4" d="M20.500 7a8 8 0 0 1 0 10"/></svg><b>Announce</b><span>megaphone</span></button></li>
+  <li><button class="tile" type="button" data-icon="paperclip" aria-label="Copy the attach icon"><svg class="mc-icon i-paperclip" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e1" pathLength="1" d="M19.5 11.500l-8 8a5 5 0 0 1-7-7L13 4a3.300 3.300 0 0 1 4.700 4.700l-8.500 8.500a1.700 1.700 0 0 1-2.400-2.400l7.700-7.700"/></svg><b>Attach</b><span>paperclip</span></button></li>
+  <li><button class="tile" type="button" data-icon="at-sign" aria-label="Copy the mention icon"><svg class="mc-icon i-at-sign" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="e1" cx="12" cy="12" r="3.5"/><path class="e2" d="M15.500 8.500V13a2.500 2.500 0 0 0 5 0v-1a8.500 8.500 0 1 0-3.500 6.900"/></svg><b>Mention</b><span>at-sign</span></button></li>
+  <li><button class="tile" type="button" data-icon="inbox" aria-label="Copy the inbox icon"><svg class="mc-icon i-inbox" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e1" d="M3.500 13.500 6 5.500h12l2.500 8v5A1.500 1.500 0 0 1 19 20H5a1.500 1.500 0 0 1-1.500-1.500z"/><path class="e2" d="M3.500 13.500H8l1.500 2.500h5l1.500-2.500h4.500"/><path class="e3" d="M12 7.500V12M10 10l2 2 2-2"/></svg><b>Inbox</b><span>inbox</span></button></li>
+  <li><button class="tile" type="button" data-icon="reply" aria-label="Copy the reply icon"><svg class="mc-icon i-reply" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e1" d="M9.500 6 4 11.500l5.500 5.500"/><path class="e2" d="M4 11.500h9.500A6.500 6.500 0 0 1 20 18v1"/></svg><b>Reply</b><span>reply</span></button></li>
+</ul>
+<footer>Drawn for Motion Commons. Free to use (MIT).</footer>
+<div class="sr" role="status" id="say"></div>
+<script>
+const tiles = [...document.querySelectorAll('.tile')], say = document.getElementById('say'), rules = [...document.getElementById('motion').sheet.cssRules];
+// One icon's own rules: everything that mentions its class, plus its keyframes.
+const cssFor = name => rules.filter(r => r.selectorText ? r.selectorText.includes('.i-' + name + ' ') : r.name && r.name.startsWith(name + '-')).map(r => r.cssText).join('\n');
+function snippet(tile){ const name = tile.dataset.icon;
+  return `<!-- Icon and motion: Motion Commons (MIT).\n     Plays when a link or button around it is hovered or focused, or when a parent has class="mc-play". -->\n${tile.querySelector('svg').outerHTML}\n<style>\n${cssFor(name)}\n@media (prefers-reduced-motion: reduce){ .mc-icon * { animation: none !important } }\n</style>`; }
+async function copy(text){ try { await navigator.clipboard.writeText(text); } catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); } }
+let auto = 0, at = -1, toast = 0;
+tiles.forEach(tile => tile.addEventListener('click', async () => { await copy(snippet(tile));
+  tile.classList.remove('mc-play'); void tile.offsetWidth; tile.classList.add('mc-play', 'copied'); say.textContent = tile.querySelector('b').textContent + ' copied with its animation';
+  clearTimeout(toast); toast = setTimeout(() => { tiles.forEach(t => t.classList.remove('copied', 'mc-play')); say.textContent = ''; }, 1600); }));
+// Until someone touches the page, play the icons one after another so the set shows itself off.
+const halt = () => { clearInterval(auto); auto = 0; if (at >= 0) tiles[at].classList.remove('mc-play'); };
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  auto = setInterval(() => { if (at >= 0) tiles[at].classList.remove('mc-play'); at = (at + 1) % tiles.length; tiles[at].classList.add('mc-play'); }, 1100);
+  ['pointerenter', 'focusin', 'pointerdown'].forEach(n => document.querySelector('.grid').addEventListener(n, halt, { once: true }));
+}
+</script>
+</body>
+</html>

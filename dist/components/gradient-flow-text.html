@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flowing Gradient Headline · Motion Commons</title>
+<!-- Flowing Gradient Headline. Free to use (MIT). The colour inside the letters moves sideways like slow water. Three swatches change the palette. It is one background clipped to the text and one animation, so it costs almost nothing and falls back to plain coloured text. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0e0f14;--fg:#f1f2f6;--mute:#8d92a3;--acc:#fff;--a:#ff8a5c;--b:#ff4fa3;--c:#8b6cff}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn{font:650 15px/1 inherit;padding:13px 20px;border-radius:999px;border:0;background:var(--fg);color:var(--bg);cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+h1{font-size:clamp(44px,10vw,128px);line-height:.95;letter-spacing:-.05em;text-align:center;max-width:11ch;color:var(--a);font-weight:800}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  h1{background:linear-gradient(100deg,var(--a),var(--b),var(--c),var(--a)) 0 50%/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 9s linear infinite}
+}
+body.hold h1{animation-play-state:paused}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.sw{width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;background:linear-gradient(135deg,var(--a),var(--b),var(--c));box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px transparent;transition:box-shadow .2s,transform .2s} .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--fg)} .sw:hover{transform:scale(1.08)}
+.btn{background:#1e2029;color:var(--fg)}
+@keyframes flow{to{background-position:-300% 50%}}
+@media (prefers-reduced-motion:reduce){h1{animation:none!important}}
+</style>
+</head>
+<body>
+<h1>Slow colour, loud words</h1>
+<div class="row" id="row"><button class="sw" type="button" aria-pressed="true" aria-label="Sunset palette" style="--a:#ff8a5c;--b:#ff4fa3;--c:#8b6cff"></button><button class="sw" type="button" aria-pressed="false" aria-label="Lagoon palette" style="--a:#3ee6c1;--b:#3aa0ff;--c:#b47bff"></button><button class="sw" type="button" aria-pressed="false" aria-label="Citrus palette" style="--a:#f9e04c;--b:#ff9a3c;--c:#6fe07a"></button><button class="btn" id="pz" type="button" aria-pressed="false">Pause</button></div>
+<script>
+const row = document.getElementById('row'), pz = document.getElementById('pz');
+row.addEventListener('click', e => {
+  const b = e.target.closest('.sw'); if (!b) return;
+  ['--a', '--b', '--c'].forEach(v => document.documentElement.style.setProperty(v, b.style.getPropertyValue(v)));
+  row.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+pz.addEventListener('click', () => { const on = document.body.classList.toggle('hold'); pz.textContent = on ? 'Play' : 'Pause'; pz.setAttribute('aria-pressed', on); });
+</script>
+</body>
+</html>

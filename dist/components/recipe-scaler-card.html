@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recipe Scaler Card · Motion Commons</title>
+<!-- Recipe Scaler Card. Free to use (MIT). Press plus or minus on the servings and every quantity changes with it, written the way a cook would write it: half a teaspoon, one and a quarter cups. Ingredients can be ticked off as you add them. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f7f1e6;--fg:#231d14;--mute:#7d7364;--panel:#fffdf8;--acc:#b5451f}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.card{width:min(400px,100%);padding:24px;border-radius:24px;background:var(--panel);box-shadow:0 16px 40px rgba(60,40,10,.12);display:grid;gap:16px}
+h2{font:700 28px/1.05 Georgia,serif;letter-spacing:-.02em} .sub{color:var(--mute);font-size:15px;margin-top:4px}
+.serv{display:flex;justify-content:space-between;align-items:center;padding:10px 10px 10px 16px;border-radius:14px;background:#f5eee0}
+.step{display:flex;align-items:center;gap:6px} .step button{width:38px;height:38px;border-radius:11px;border:0;background:var(--panel);font:600 20px/1 system-ui;cursor:pointer;color:var(--fg);box-shadow:0 1px 3px rgba(60,40,10,.15)} .step button:disabled{opacity:.35;cursor:default} .step output{min-width:34px;text-align:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.ing{list-style:none;padding:0;display:grid}
+.ing label{display:grid;grid-template-columns:auto 96px 1fr;gap:12px;align-items:center;padding:9px 4px;border-bottom:1px solid #efe7d8;cursor:pointer;font-size:16px}
+.ing input{width:18px;height:18px;accent-color:var(--acc)} .ing b{font-weight:650;font-variant-numeric:tabular-nums;border-radius:6px;padding:1px 4px;margin-left:-4px} .ing b.flash{animation:flash .6s}
+.ing span{transition:color .2s} .ing input:checked ~ *{color:var(--mute);text-decoration:line-through}
+.done{color:var(--mute);font-size:14.5px}
+@keyframes flash{from{background:#f8d9a0}}
+@media (prefers-reduced-motion:reduce){.ing b.flash{animation:none}}
+</style>
+</head>
+<body>
+<article class="card"><div><h2>Brown butter pancakes</h2><p class="sub">Twenty minutes, one bowl, one pan</p></div>
+  <div class="serv"><span id="sv-l">Servings</span><div class="step"><button type="button" id="less" aria-label="Fewer servings">−</button><output id="sv" aria-live="polite" aria-labelledby="sv-l">4</output><button type="button" id="more" aria-label="More servings">+</button></div></div>
+  <ul class="ing" id="ing"></ul><p class="done" id="done" role="status"></p></article>
+<script>
+const items = [[1.5, 'cup', 'plain flour'], [1, 'tbsp', 'sugar'], [2, 'tsp', 'baking powder'], [0.5, 'tsp', 'salt'], [1.25, 'cup', 'milk'], [2, '', 'eggs'], [60, 'g', 'butter, browned']];
+const ing = document.getElementById('ing'), sv = document.getElementById('sv'), less = document.getElementById('less'), more = document.getElementById('more'), done = document.getElementById('done'); let n = 4;
+const glyph = { 0.25: '¼', 0.33: '⅓', 0.5: '½', 0.67: '⅔', 0.75: '¾' };
+function nice(v, unit){
+  if (unit === 'g') return Math.max(5, Math.round(v / 5) * 5) + ' g';
+  const whole = Math.floor(v + .04), frac = v - whole, steps = [0, .25, .33, .5, .67, .75, 1]; let best = steps.reduce((a, b) => Math.abs(b - frac) < Math.abs(a - frac) ? b : a);
+  let w = whole; if (best === 1){ w++; best = 0; } if (!w && !best) best = .25;                         // never show nothing
+  const num = (w || '') + (best ? glyph[best] : ''), plural = unit === 'cup' && (w > 1 || (w === 1 && best)) ? 'cups' : unit;
+  return num + (plural ? ' ' + plural : '');
+}
+ing.innerHTML = items.map((it, i) => '<li><label><input type="checkbox"><b data-i="' + i + '"></b><span>' + it[2] + '</span></label></li>').join('');
+function draw(first){
+  sv.textContent = n; less.disabled = n <= 1; more.disabled = n >= 12;
+  ing.querySelectorAll('b').forEach(b => { const it = items[+b.dataset.i], t = nice(it[0] * n / 4, it[1]); if (b.textContent !== t){ b.textContent = t; if (!first){ b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); } } });
+}
+function tally(){ const c = ing.querySelectorAll('input:checked').length; done.textContent = c === items.length ? 'Everything is in the bowl. Heat the pan.' : c + ' of ' + items.length + ' in the bowl'; }
+less.addEventListener('click', () => { n = Math.max(1, n - 1); draw(); }); more.addEventListener('click', () => { n = Math.min(12, n + 1); draw(); });
+ing.addEventListener('change', tally); draw(true); tally();
+</script>
+</body>
+</html>

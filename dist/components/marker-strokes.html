@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hand-drawn Marker Strokes · Motion Commons</title>
+<!-- Hand-drawn Marker Strokes. Free to use (MIT). An underline, a ring and a highlighter band draw themselves under words in a headline, one after another, when it scrolls into view. Wrap a word in class="u", "o" or "hl". The strokes are inline SVG so they stretch to any word. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#fffdf8;--fg:#1b1b1f;--mute:#6c6c75;--pen:#ff4f3a;--hl:#ffe45c}
+body{min-height:100vh;display:grid;place-content:center;justify-items:start;gap:20px;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:8vh 7vw}
+h1{font-size:clamp(32px,5.6vw,72px);line-height:1.2;letter-spacing:-.03em;font-weight:750;max-width:17ch}
+.u,.o,.hl{position:relative;white-space:nowrap;isolation:isolate}
+.u svg,.o svg{position:absolute;overflow:visible;pointer-events:none}
+.u svg{left:-2%;width:104%;bottom:-.16em;height:.28em}
+.o svg{left:-8%;width:116%;top:-12%;height:124%}
+svg path{fill:none;stroke:var(--pen);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s cubic-bezier(.5,0,.2,1)}
+.hl::before{content:"";position:absolute;z-index:-1;inset:.12em -.12em .04em;border-radius:.12em .3em .16em .26em;background:var(--hl);transform:scaleX(0) rotate(-1deg);transform-origin:0 50%;transition:transform .6s cubic-bezier(.5,0,.2,1)}
+.on svg path{stroke-dashoffset:0} .on .hl::before{transform:scaleX(1) rotate(-1deg)}
+.on .u svg path{transition-delay:.3s} .on .hl::before{transition-delay:.9s} .on .o svg path{transition-delay:1.4s}
+p{color:var(--mute);max-width:44ch}
+button{font:650 15px/1 inherit;padding:13px 20px;border-radius:12px;border:2px solid var(--fg);background:none;color:var(--fg);cursor:pointer}
+button:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){svg path,.hl::before{transition:none!important}}
+</style>
+</head>
+<body>
+<h1 id="h">Homework help that <span class="u">explains<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 12 C40 2 70 18 110 9 S190 3 230 11 S280 14 296 6"/></svg></span> the answer, in <span class="hl">ten minutes</span>, from a <span class="o">real tutor<svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M150 8 C60 4 8 26 8 52 C8 82 80 96 160 94 C240 92 294 76 292 46 C290 18 220 6 120 12"/></svg></span>.</h1>
+<p>Send a photo of the question. Someone who teaches the subject talks you through it.</p>
+<button id="again" type="button">Draw again</button>
+<script>
+const h = document.getElementById('h');
+new IntersectionObserver(([e]) => { if (e.isIntersecting) h.classList.add('on'); }, { threshold: .5 }).observe(h);
+document.getElementById('again').onclick = () => { h.classList.remove('on'); h.querySelectorAll('path').forEach(p => p.getBoundingClientRect()); setTimeout(() => h.classList.add('on'), 450); };
+</script>
+</body>
+</html>

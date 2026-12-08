@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connecting Beams · Motion Commons</title>
+<!-- Connecting Beams. Free to use (MIT). Curved lines join a row of source tiles to a hub and on to a result, and pulses of light travel along them. The lines are measured from the real tiles, so they stay attached at any size. Give tiles data-to="id of the target". -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f5f6f8;--tile:#fff;--fg:#171a21;--mute:#6a7180;--line:#d5d9e2;--a:#4d6bff;--b:#ff7a59}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:26px;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+.flow{position:relative;display:grid;grid-template-columns:auto auto auto;align-items:center;gap:clamp(40px,12vw,150px)}
+.col{display:grid;gap:16px;position:relative;z-index:1}
+.t{display:flex;align-items:center;gap:9px;padding:11px 15px;border-radius:14px;background:var(--tile);border:1px solid var(--line);font-weight:600;box-shadow:0 4px 14px rgba(20,25,40,.05);white-space:nowrap}
+.t i{width:10px;height:10px;border-radius:3px;background:var(--c,var(--a))}
+.hub{width:76px;height:76px;border-radius:22px;justify-content:center;background:var(--fg);color:#fff;border:0;font-size:22px;box-shadow:0 0 0 8px rgba(23,26,33,.06)}
+svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+svg path{fill:none;stroke-width:2;stroke-linecap:round}
+.base{stroke:var(--line)} .glow{stroke:url(#g);stroke-dasharray:.16 1;animation:run 2.6s linear infinite;animation-delay:calc(var(--n) * -.55s)}
+p{color:var(--mute);max-width:44ch;text-align:center;font-size:16px}
+@keyframes run{from{stroke-dashoffset:1.16}to{stroke-dashoffset:0}}
+@media (max-width:520px){.t span{display:none}.t{padding:12px}}
+@media (prefers-reduced-motion:reduce){.glow{animation:none;stroke-dasharray:none;opacity:.5}}
+</style>
+</head>
+<body>
+<div class="flow" id="flow">
+  <svg aria-hidden="true"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="1"><stop stop-color="#4d6bff"/><stop offset="1" stop-color="#ff7a59"/></linearGradient></defs></svg>
+  <div class="col"><div class="t" data-to="hub"><i></i><span>Shop orders</span></div><div class="t" data-to="hub"><i style="--c:#ff7a59"></i><span>Card payments</span></div><div class="t" data-to="hub"><i style="--c:#17b890"></i><span>Bank feed</span></div><div class="t" data-to="hub"><i style="--c:#b46bff"></i><span>Receipts inbox</span></div></div>
+  <div class="col"><div class="t hub" id="hub" data-to="out" aria-label="Tally">∑</div></div>
+  <div class="col"><div class="t" id="out"><i style="--c:#171a21"></i><span>Books, done daily</span></div></div>
+</div>
+<p>Tally pulls every sale and receipt into one ledger and reconciles it overnight.</p>
+<script>
+const flow = document.getElementById('flow'), svg = flow.querySelector('svg'), NS = 'http://www.w3.org/2000/svg';
+function draw(){
+  svg.querySelectorAll('path').forEach(p => p.remove());
+  const o = flow.getBoundingClientRect(); svg.querySelector('#g').setAttribute('x2', o.width);
+  flow.querySelectorAll('[data-to]').forEach((el, n) => {
+    const a = el.getBoundingClientRect(), b = document.getElementById(el.dataset.to).getBoundingClientRect();
+    const x1 = a.right - o.left, y1 = a.top + a.height / 2 - o.top, x2 = b.left - o.left, y2 = b.top + b.height / 2 - o.top, mx = (x1 + x2) / 2;
+    const d = `M${x1} ${y1} C${mx} ${y1} ${mx} ${y2 + (y2 === y1 ? .01 : 0)} ${x2} ${y2}`;     // S-curve from the right edge to the left edge
+    for (const cls of ['base', 'glow']){ const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('class', cls); if (cls === 'glow'){ p.setAttribute('pathLength', 1); p.style.setProperty('--n', n); } svg.append(p); }
+  });
+}
+draw(); new ResizeObserver(draw).observe(flow); document.fonts?.ready.then(draw);
+</script>
+</body>
+</html>

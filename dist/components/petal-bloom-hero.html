@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Petal Bloom Hero · Motion Commons</title>
+<!-- Petal Bloom Hero. Free to use (MIT). A flower made of three rings of petals unfurls ring by ring, holds, turns slowly, then folds shut and opens again. The petals are generated SVG paths, so PETALS, RINGS and the colours are easy to change. CSS animation with a per-petal delay; reduced motion shows it open and still. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#fbf1ea;--fg:#2a1a1d;--mute:#86696b;--p1:#f3a6b4;--p2:#e86f88;--p3:#b8365a;--core:#f6c453;--cycle:9s}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:20px;padding:40px clamp(20px,6vw,80px);background:radial-gradient(circle at 75% 50%,#fff8f2,var(--bg) 60%);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (max-width:720px){body{grid-template-columns:1fr;text-align:center}.copy{justify-items:center}}
+.copy{display:grid;gap:16px}
+h1{font:600 clamp(36px,5.6vw,72px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.02em}
+p{color:var(--mute);max-width:38ch}
+a{justify-self:start;background:var(--fg);color:var(--bg);text-decoration:none;font-weight:650;padding:14px 22px;border-radius:999px}
+a:focus-visible{outline:3px solid var(--p2);outline-offset:3px}
+svg{width:min(100%,520px);justify-self:center;overflow:visible}
+.spin{transform-origin:0 0;animation:turn calc(var(--cycle) * 4) linear infinite}
+.petal{transform-origin:0 0;transform:rotate(var(--a)) scale(.05,.2);animation:bloom var(--cycle) cubic-bezier(.3,1.25,.4,1) infinite;animation-delay:calc(var(--r) * 260ms + var(--i) * 30ms)}
+.core{animation:pulse var(--cycle) ease-in-out infinite}
+@keyframes bloom{0%,4%{transform:rotate(var(--a)) scale(.05,.2)}26%,72%{transform:rotate(calc(var(--a) + var(--tw))) scale(1)}92%,100%{transform:rotate(var(--a)) scale(.05,.2)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,8%,94%,100%{transform:scale(.6)}30%,70%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.petal,.spin,.core{animation:none}.petal{transform:rotate(var(--a)) scale(1)}}
+</style>
+</head>
+<body>
+<div class="copy">
+  <h1>Flowers that open the day they arrive</h1>
+  <p>Cut at dawn, wrapped by hand and on your table before lunch. Every stem chosen for how it opens, not how it ships.</p>
+  <a href="#">Choose a bouquet</a>
+</div>
+<svg viewBox="-200 -200 400 400" role="img" aria-label="A flower slowly opening and closing">
+  <g class="spin" id="f"></g>
+</svg>
+<script>
+const PETALS = [12, 10, 7], RINGS = [[150, 46, 'var(--p1)'], [112, 40, 'var(--p2)'], [72, 32, 'var(--p3)']];
+const g = document.getElementById('f'), NS = 'http://www.w3.org/2000/svg';
+RINGS.forEach(([len, wid, fill], r) => {
+  for (let i = 0; i < PETALS[r]; i++){
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', `M0 0 C ${wid} ${-len * .3} ${wid * .7} ${-len * .9} 0 ${-len} C ${-wid * .7} ${-len * .9} ${-wid} ${-len * .3} 0 0Z`);
+    p.setAttribute('fill', fill); p.setAttribute('class', 'petal'); p.setAttribute('opacity', .92);
+    p.style.setProperty('--a', (360 / PETALS[r] * i + r * 13) + 'deg'); p.style.setProperty('--tw', (r % 2 ? -8 : 8) + 'deg');
+    p.style.setProperty('--r', r); p.style.setProperty('--i', i);
+    g.append(p);
+  }
+});
+const core = document.createElementNS(NS, 'circle'); core.setAttribute('r', 26); core.setAttribute('fill', 'var(--core)'); core.setAttribute('class', 'core'); g.append(core);
+</script>
+</body>
+</html>

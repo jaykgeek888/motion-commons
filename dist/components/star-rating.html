@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Star Rating · Motion Commons</title>
+<!-- Star Rating. Free to use (MIT). A rating control made from real radio buttons, so the arrow keys and screen readers work without extra code. Stars fill up to the one under the pointer, the chosen star pops, and a word under the row tells you what the score means. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f6f2ea;--fg:#1e1b16;--mute:#7a7468;--panel:#fff;--acc:#e9a617}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.card{width:min(400px,100%);padding:28px;border-radius:24px;background:var(--panel);box-shadow:0 14px 36px rgba(50,35,10,.1);display:grid;gap:14px;justify-items:center;text-align:center}
+.card h2{font-size:20px;letter-spacing:-.015em}
+.stars{display:flex;border:0;padding:0} .stars label{position:relative;padding:4px;cursor:pointer}
+.stars input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}
+.stars svg{display:block;width:44px;height:44px;fill:#e9e3d7;stroke:none;transition:fill .15s,transform .2s cubic-bezier(.3,1.6,.5,1)}
+.stars label:has(~ label input:checked) svg,.stars label:has(input:checked) svg{fill:var(--acc)}
+.stars:hover label svg{fill:#e9e3d7} .stars:hover label:has(~ label:hover) svg,.stars label:hover svg{fill:color-mix(in srgb,var(--acc) 80%,#fff)}
+.stars label:hover svg{transform:scale(1.14)} .stars label:has(:focus-visible){outline:3px solid var(--fg);outline-offset:-2px;border-radius:10px}
+.stars label.pop svg{animation:pop .45s cubic-bezier(.3,1.6,.5,1)} .stars label.wave svg{animation:wave .4s ease both;animation-delay:calc(var(--n) * 45ms)}
+.word{min-height:1.5em;font-weight:600} .word.none{color:var(--mute);font-weight:400}
+.clear{font:600 14px/1 inherit;padding:10px 14px;border-radius:999px;border:0;background:#f2ede3;color:var(--fg);cursor:pointer} .clear[hidden]{visibility:hidden;display:block}
+@keyframes pop{35%{transform:scale(1.45) rotate(-10deg)}} @keyframes wave{45%{transform:translateY(-7px)}}
+@media (prefers-reduced-motion:reduce){.stars svg{transition:none}.stars label.pop svg,.stars label.wave svg{animation:none}}
+</style>
+</head>
+<body>
+<div class="card"><h2 id="r-t">How was the walking tour?</h2>
+  <fieldset class="stars" id="stars" aria-labelledby="r-t"></fieldset>
+  <p class="word none" id="word" role="status">Choose a star</p><button class="clear" id="clear" type="button" hidden>Clear rating</button></div>
+<script>
+const words = ['Poor', 'Could be better', 'Fine', 'Good', 'Loved it'], stars = document.getElementById('stars'), word = document.getElementById('word'), clear = document.getElementById('clear'); let val = 0;
+stars.innerHTML = words.map((w, i) => '<label style="--n:' + i + '"><input type="radio" name="rate" value="' + (i + 1) + '" aria-label="' + (i + 1) + (i ? ' stars' : ' star') + ', ' + w.toLowerCase() + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.600l2.900 6 6.600.900-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.900z"/></svg></label>').join('');
+const labels = [...stars.children];
+function say(n){ word.textContent = n ? n + ' of 5. ' + words[n - 1] : 'Choose a star'; word.classList.toggle('none', !n); }
+stars.addEventListener('change', e => {
+  val = +e.target.value; labels.forEach((l, i) => { l.classList.remove('pop', 'wave'); void l.offsetWidth; if (i === val - 1) l.classList.add('pop'); else if (i < val - 1) l.classList.add('wave'); });
+  say(val); clear.hidden = false;
+});
+stars.addEventListener('pointerover', e => { const l = e.target.closest('label'); if (l) say(labels.indexOf(l) + 1); });
+stars.addEventListener('pointerleave', () => say(val));
+clear.addEventListener('click', () => { val = 0; stars.querySelectorAll('input').forEach(i => i.checked = false); labels.forEach(l => l.classList.remove('pop', 'wave')); say(0); clear.hidden = true; stars.querySelector('input').focus(); });
+</script>
+</body>
+</html>

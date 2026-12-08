@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reading Progress Bar and Ring · Motion Commons</title>
+<!-- Reading Progress Bar and Ring. Free to use (MIT). A thin bar grows across the top with your progress through the article. After the first screen a round button appears with a ring that fills the same way; pressing it glides back to the top. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#fbfaf7;--fg:#1a1a17;--mute:#6f6d65;--acc:#d2452f}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+
+.bar{position:fixed;z-index:10;left:0;right:0;top:0;height:3px;background:var(--acc);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+main{max-width:640px;margin:0 auto;padding:10vh 24px 20vh} h1{font-size:clamp(34px,6vw,58px);line-height:1.05;letter-spacing:-.03em;margin-bottom:20px} h1:focus{outline:0} main p{margin-bottom:20px;font-size:18px}
+.up{position:fixed;right:22px;bottom:22px;width:54px;height:54px;border-radius:50%;border:0;background:#fff;color:var(--fg);cursor:pointer;box-shadow:0 8px 24px rgba(30,25,10,.16);display:grid;place-items:center;opacity:0;transform:translateY(16px) scale(.9);visibility:hidden;transition:opacity .25s,transform .35s cubic-bezier(.3,1.4,.5,1),visibility 0s .3s}
+.up.show{opacity:1;transform:none;visibility:visible;transition-delay:0s}
+.up svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)} .up circle{fill:none;stroke-width:3} .up .tr{stroke:#ece9e1} .up .fl{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:150.800;stroke-dashoffset:calc(150.800 * (1 - var(--p,0)))}
+.up i{width:10px;height:10px;border-left:2.4px solid;border-top:2.4px solid;transform:translateY(3px) rotate(45deg);transition:transform .25s} .up:hover i{transform:translateY(0) rotate(45deg)}
+.up:focus-visible{outline:3px solid #3b6cf0;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.up,.up i{transition:none}}
+</style>
+</head>
+<body>
+<div class="bar" aria-hidden="true"></div><main id="art"><h1 id="h" tabindex="-1">How a fishing town learned to stay open in winter</h1><p>The harbour wall was built in three stages, and you can still see the joins if you know where to look. The oldest stones are the smallest.</p><p>Fishing kept the town alive until the canning works closed. After that the boats grew fewer each winter, and the sheds along the quay stood empty.</p><p>What changed things was the ferry. Once it ran all year, people who had left began to come back, first for the summers and then for good.</p><p>Today the sheds hold a boat builder, two potters and a bakery that sells out by ten. The slipway is busier than it has been in fifty years.</p><p>None of this was planned. It happened because a few stubborn people refused to let the lights go out, and the rest of us followed.</p><p>If you visit, come in October. The light is low, the crowds are gone, and the smokehouse is working at full tilt.</p><p>The harbour wall was built in three stages, and you can still see the joins if you know where to look. The oldest stones are the smallest.</p><p>Fishing kept the town alive until the canning works closed. After that the boats grew fewer each winter, and the sheds along the quay stood empty.</p><p>What changed things was the ferry. Once it ran all year, people who had left began to come back, first for the summers and then for good.</p><p>Today the sheds hold a boat builder, two potters and a bakery that sells out by ten. The slipway is busier than it has been in fifty years.</p><p>None of this was planned. It happened because a few stubborn people refused to let the lights go out, and the rest of us followed.</p><p>If you visit, come in October. The light is low, the crowds are gone, and the smokehouse is working at full tilt.</p></main><button class="up" id="up" type="button" aria-label="Back to top"><svg viewBox="0 0 54 54" aria-hidden="true"><circle class="tr" cx="27" cy="27" r="24"/><circle class="fl" cx="27" cy="27" r="24"/></svg><i aria-hidden="true"></i></button><div id="pb" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+<script>
+const art = document.getElementById('art'), up = document.getElementById('up'), pb = document.getElementById('pb'); let queued = false;
+function update(){
+  queued = false; const r = art.getBoundingClientRect(), p = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight)));
+  document.documentElement.style.setProperty('--p', p.toFixed(4)); pb.setAttribute('aria-valuenow', Math.round(p * 100)); up.classList.toggle('show', scrollY > innerHeight * .8);
+}
+addEventListener('scroll', () => { if (!queued){ queued = true; requestAnimationFrame(update); } }, { passive: true });
+addEventListener('resize', update); update();
+up.addEventListener('click', () => { scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); document.getElementById('h').focus({ preventScroll: true }); });
+</script>
+</body>
+</html>

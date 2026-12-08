@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scroll-speed Marquee · Motion Commons</title>
+<!-- Scroll-speed Marquee. Free to use (MIT). Two rows of large text drift in opposite directions. Scroll faster and they speed up and lean into the motion; stop and they settle back. BASE sets the idle speed, BOOST how much scrolling adds. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#101014;--fg:#f4f2ec;--mute:#8c8a94;--acc:#c7f23e}
+body{background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+.tall{height:260vh}
+.pin{position:sticky;top:0;height:100vh;display:grid;align-content:center;gap:1.5vh;overflow:hidden}
+.row{display:flex;width:max-content;will-change:transform;font-size:clamp(48px,11vw,150px);font-weight:800;letter-spacing:-.04em;line-height:1;text-transform:uppercase;white-space:nowrap}
+.row span{padding-right:.35em} .row span:nth-child(even){color:transparent;-webkit-text-stroke:1.5px var(--fg)}
+.row.b span:nth-child(odd){color:var(--acc)}
+.note{position:absolute;left:0;right:0;bottom:5vh;text-align:center;color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+<div class="tall"><div class="pin">
+  <div class="row" data-dir="-1"><span>Press day</span><span>Riso prints</span><span>Zines</span><span>Posters</span></div>
+  <div class="row b" data-dir="1"><span>Open studio</span><span>Every Saturday</span><span>Bring paper</span><span>Leave inky</span></div>
+  <p class="note">Scroll to push the rows along.</p>
+</div></div>
+<script>
+const BASE = 60, BOOST = .9;                                                     // px per second at rest; extra per px/s of scrolling
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rows = [...document.querySelectorAll('.row')].map(el => {
+  el.innerHTML += el.innerHTML;                                                   // two copies, so the loop never shows a gap
+  el.querySelectorAll('span').forEach((s, i, all) => { if (i >= all.length / 2) s.setAttribute('aria-hidden', 'true'); });
+  return { el, dir: +el.dataset.dir, x: 0 };
+});
+let lastY = scrollY, lastT = performance.now(), vel = 0;
+function frame(now){
+  const dt = Math.min(.05, (now - lastT) / 1000) || .016; lastT = now;
+  const raw = (scrollY - lastY) / dt; lastY = scrollY; vel += (raw - vel) * Math.min(1, dt * 8);        // smoothed scroll speed
+  for (const r of rows){
+    const half = r.el.scrollWidth / 2;
+    r.x += r.dir * (BASE + Math.abs(vel) * BOOST) * dt * (vel < -5 ? -1 : 1);     // scrolling up reverses them
+    r.x = ((r.x % half) - half) % half;
+    r.el.style.transform = `translate3d(${r.x}px,0,0) skewX(${Math.max(-14, Math.min(14, -vel * r.dir * .012))}deg)`;
+  }
+  requestAnimationFrame(frame);
+}
+if (!still) requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neon Sign · Motion Commons</title>
+<!-- Neon Sign. Free to use (MIT). A neon sign for a headline. It stutters on like a real tube, glows on the wall behind it, and one letter flickers from time to time. A switch turns it off, leaving the cold grey tubes. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0b0712;--fg:#fff;--mute:#8c84a3;--acc:#ff4fd8;--n1:#ff4fd8;--n2:#47e7ff}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn{font:650 15px/1 inherit;padding:13px 20px;border-radius:999px;border:0;background:var(--fg);color:var(--bg);cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+body{background:radial-gradient(90% 60% at 50% 42%,#1b1030,var(--bg))}
+.sign{position:relative;text-align:center;font:700 clamp(46px,11vw,132px)/1 "Brush Script MT","Segoe Script","Snell Roundhand",cursive;padding:.2em .3em}
+.sign span{display:block;color:#fff8ff;text-shadow:0 0 4px #fff,0 0 12px var(--n),0 0 28px var(--n),0 0 60px var(--n),0 0 110px var(--n);transition:color .2s,text-shadow .2s} .sign span:first-child{--n:var(--n1)} .sign span:last-child{--n:var(--n2);font-size:.62em;font-family:system-ui,sans-serif;font-weight:800;letter-spacing:.12em;margin-top:.25em}
+.sign b{font-weight:inherit} .sign b.fl{animation:flick .5s steps(1)}
+.sign.on span{animation:start 1.3s steps(1)}
+.sign.off span{color:transparent;-webkit-text-stroke:1.5px #3a3350;text-shadow:none;animation:none}
+.pw{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:15px}
+.sw{width:52px;height:30px;border-radius:999px;border:0;background:#2a2340;cursor:pointer;position:relative;transition:background .25s} .sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .3s cubic-bezier(.3,1.5,.5,1)} .sw[aria-checked=true]{background:var(--n1)} .sw[aria-checked=true]::after{transform:translateX(22px)}
+@keyframes start{0%,8%,14%,30%,36%{opacity:.15}4%,11%,22%,33%,40%,100%{opacity:1}}
+@keyframes flick{0%,40%{opacity:.25}20%,60%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sign.on span,.sign b.fl{animation:none}.sw,.sw::after{transition:none}}
+</style>
+</head>
+<body>
+<div class="sign on" id="sign" role="img" aria-label="Neon sign reading Night Owl, open late"><span aria-hidden="true">Night Owl</span><span aria-hidden="true">OPEN LATE</span></div>
+<label class="pw">Sign power <button class="sw" id="sw" type="button" role="switch" aria-checked="true" aria-label="Sign power"></button></label>
+<script>
+const sign = document.getElementById('sign'), sw = document.getElementById('sw'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+sign.querySelectorAll('span').forEach(s => { s.innerHTML = [...s.textContent].map(c => c === ' ' ? ' ' : '<b>' + c + '</b>').join(''); });
+const letters = [...sign.querySelectorAll('b')]; let on = true;
+setInterval(() => { if (!on || calm.matches) return; const b = letters[Math.floor(Math.random() * letters.length)]; b.classList.remove('fl'); void b.offsetWidth; b.classList.add('fl'); }, 2600);   // one tube misbehaves now and then
+sw.addEventListener('click', () => { on = !on; sw.setAttribute('aria-checked', on); sign.classList.toggle('off', !on); sign.classList.remove('on'); if (on){ void sign.offsetWidth; sign.classList.add('on'); } });
+</script>
+</body>
+</html>

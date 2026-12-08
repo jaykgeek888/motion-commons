@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infinity Trace · Motion Commons</title>
+<!-- Infinity Trace. Free to use (MIT). A dash runs round a figure-of-eight. Pure CSS (or a tiny inline SVG), no script. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f6efe7;--fg:#2a1d16;--mute:#8b766a;--acc:#d9572b;--acc2:#2f7d6b;--soft:#ead9c9}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+svg{width:110px;height:56px}path{fill:none;stroke-width:5;stroke-linecap:round}.t{stroke:var(--soft)}.m{stroke:var(--acc);stroke-dasharray:40 180;animation:d 1.6s linear infinite}@keyframes d{to{stroke-dashoffset:-220}}
+.card{display:grid;gap:18px;justify-items:center;padding:36px 44px;border-radius:20px;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:4s!important}}
+</style>
+</head>
+<body>
+<div class="card"><div role="status" aria-label="Loading"><svg viewBox="0 0 100 50"><path class="t" d="M50 25C40 10 15 10 15 25s25 15 35 0 25-15 35 0-25 15-35 0z" pathLength="220"/><path class="m" d="M50 25C40 10 15 10 15 25s25 15 35 0 25-15 35 0-25 15-35 0z" pathLength="220"/></svg></div><p class="hint">Just a moment…</p></div>
+</body>
+</html>

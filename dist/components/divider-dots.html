@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dot Row Divider · Motion Commons</title>
+<!-- Dot Row Divider. Free to use (MIT). A row of dots that ripple up and down. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0f1115;--fg:#f2f3f5;--mute:#8d93a0;--acc:#7cc4ff;--acc2:#ffcf5a;--soft:#1d2129}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+section{min-height:44vh;display:grid;place-content:center;text-align:center;padding:30px 20px}
+.a{background:var(--bg)}.b{background:var(--fg);color:var(--bg)}
+.dv{line-height:0;overflow:hidden;background:var(--bg);color:var(--fg)}
+.dv svg{display:block;width:100%;height:80px;fill:currentColor;overflow:visible}
+.dv svg path,.dv svg rect{transform-box:view-box}
+.dv{line-height:normal;background:var(--bg)}
+h2{font-size:clamp(26px,5vw,44px);letter-spacing:-.02em}
+.dots{display:flex;justify-content:space-between;padding:22px 6vw}.dots i{width:8px;height:8px;border-radius:50%;background:var(--acc);animation:a 1.6s ease-in-out infinite;animation-delay:calc(var(--i) * 70ms)}@keyframes a{50%{transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<section class="a"><h2>The first section</h2><p class="hint">A row of dots that ripple up and down.</p></section><div class="dv" aria-hidden="true"><div class="dots"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i><i style="--i:16"></i><i style="--i:17"></i><i style="--i:18"></i><i style="--i:19"></i><i style="--i:20"></i><i style="--i:21"></i><i style="--i:22"></i><i style="--i:23"></i></div></div><section class="a"><h2>The next section</h2></section>
+</body>
+</html>

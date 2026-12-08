@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inverting Blob Cursor · Motion Commons</title>
+<!-- Inverting Blob Cursor. Free to use (MIT). A large circle inverts the colours underneath it. Only replaces the cursor on devices with a mouse or trackpad. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0f1115;--fg:#f2f3f5;--mute:#8d93a0;--acc:#7cc4ff;--acc2:#ffcf5a;--soft:#1d2129}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (hover:hover) and (pointer:fine){html.cur, html.cur *{cursor:none!important}}
+h1{font-size:clamp(30px,6vw,56px);letter-spacing:-.02em;line-height:1.05}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center}
+button{font:600 15px/1 inherit;padding:14px 22px;border-radius:999px;border:0;background:var(--fg);color:var(--bg)}button.gh{background:none;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--fg)}
+a{color:var(--fg)}
+.ph{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}.ph img{width:min(220px,40vw);aspect-ratio:3/4;object-fit:cover;border-radius:14px;display:block}
+.pv{list-style:none;padding:0;width:min(560px,90vw)}.pv li{border-top:1px solid var(--soft)}.pv a{display:block;padding:22px 4px;font-size:clamp(22px,4vw,36px);font-weight:700;text-decoration:none}
+.c1,.c2{position:fixed;left:0;top:0;border-radius:50%;pointer-events:none;z-index:100;opacity:0;transition-property:opacity;display:grid;place-items:center}
+html.cur .c1,html.cur .c2{opacity:1}
+.c2{width:80px;height:80px;margin:-40px;background:#fff;mix-blend-mode:difference}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<i class="c1" aria-hidden="true"></i><i class="c2" aria-hidden="true"></i><h1>Move the pointer around</h1><p class="hint">A large circle inverts the colours underneath it.</p><div class="row"><button>Primary</button><button class="gh">Secondary</button><a href="#">A text link</a></div>
+<script>
+const fine = matchMedia('(hover: hover) and (pointer: fine)').matches, rm = matchMedia('(prefers-reduced-motion: reduce)').matches, kind = "blend";
+if (fine){ document.documentElement.classList.add('cur');
+  const c1 = document.querySelector('.c1'), c2 = document.querySelector('.c2'), lag = rm ? 1 : 0.2;
+  let mx = innerWidth / 2, my = innerHeight / 2, x = mx, y = my, px = mx, py = my, tw = 0, th = 0, target = null;
+  const trail = kind === 'trail' ? Array.from({ length: 12 }, (_, k) => { const t = document.createElement('i'); t.className = 't'; const s = 14 - k; t.style.cssText = 'width:' + s + 'px;height:' + s + 'px;margin:' + (-s / 2) + 'px;opacity:' + (1 - k / 12); document.body.append(t); return { el: t, x: mx, y: my }; }) : [];
+  const h = document.querySelector('.h'), v = document.querySelector('.v'), img = c2.querySelector('img');
+  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY;
+    if (kind === 'sparkle' && !rm && Math.random() < .5){ const s = document.createElement('i'); s.className = 'sp'; s.textContent = '✦'; s.style.left = mx + 'px'; s.style.top = my + 'px'; s.style.setProperty('--dx', (Math.random() * 40 - 20) + 'px'); document.body.append(s); s.addEventListener('animationend', () => s.remove()); } });
+  addEventListener('pointerdown', e => { if (kind !== 'ripple') return; const r = document.createElement('i'); r.className = 'rp'; r.style.setProperty('--at', 'translate(' + e.clientX + 'px,' + e.clientY + 'px)'); r.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)'; document.body.append(r); r.addEventListener('animationend', () => r.remove()); });
+  document.querySelectorAll('a,button,[data-hover],li[data-img]').forEach(el => { el.addEventListener('pointerenter', () => { document.body.classList.add('hov'); target = el; if (img && el.dataset.img) img.src = el.dataset.img; }); el.addEventListener('pointerleave', () => { document.body.classList.remove('hov'); target = null; }); });
+  (function loop(){
+    x += (mx - x) * lag; y += (my - y) * lag; const vx = mx - px, vy = my - py; px = mx; py = my;
+    c1.style.transform = 'translate(' + mx + 'px,' + my + 'px)';
+    let tx = x, ty = y, extra = '';
+    if (kind === 'magnet' && target){ const r = target.getBoundingClientRect(); tx = r.left + r.width / 2; ty = r.top + r.height / 2; x += (tx - x) * .2; y += (ty - y) * .2; c2.style.width = r.width + 12 + 'px'; c2.style.height = r.height + 12 + 'px'; c2.style.margin = -(r.height + 12) / 2 + 'px ' + -(r.width + 12) / 2 + 'px'; c2.style.borderRadius = '999px'; tx = x; ty = y; }
+    else if (kind === 'magnet'){ c2.style.cssText = ''; }
+    if (kind === 'frame'){ if (target){ const r = target.getBoundingClientRect(); tw += (r.width + 16 - tw) * .25; th += (r.height + 16 - th) * .25; x += (r.left - 8 - x) * .3; y += (r.top - 8 - y) * .3; } else { tw += (30 - tw) * .25; th += (30 - th) * .25; x += (mx - 15 - x) * .3; y += (my - 15 - y) * .3; } c2.style.width = tw + 'px'; c2.style.height = th + 'px'; tx = x; ty = y; }
+    if (kind === 'squish'){ const sp = Math.min(Math.hypot(vx, vy) / 30, .6); extra = ' rotate(' + Math.atan2(vy, vx) + 'rad) scale(' + (1 + sp) + ',' + (1 - sp * .6) + ')'; }
+    if (kind === 'arrow' && Math.hypot(vx, vy) > 1) c2.firstChild.style.rotate = Math.atan2(vy, vx) + 'rad';
+    c2.style.transform = 'translate(' + tx + 'px,' + ty + 'px)' + extra;
+    if (kind === 'spot'){ document.documentElement.style.setProperty('--x', mx + 'px'); document.documentElement.style.setProperty('--y', my + 'px'); }
+    if (h){ h.style.top = my + 'px'; v.style.left = mx + 'px'; }
+    let lx = mx, ly = my; trail.forEach(t => { t.x += (lx - t.x) * .45; t.y += (ly - t.y) * .45; t.el.style.transform = 'translate(' + t.x + 'px,' + t.y + 'px)'; lx = t.x; ly = t.y; });
+    requestAnimationFrame(loop); })();
+}
+</script>
+</body>
+</html>

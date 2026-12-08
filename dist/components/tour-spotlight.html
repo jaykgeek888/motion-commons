@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product Tour Spotlight · Motion Commons</title>
+<!-- Product Tour Spotlight. Free to use (MIT). A spotlight cut-out glides between parts of the interface while a small card explains each one. Next and Back move through the steps, the arrow keys work too, and Esc ends the tour. Steps are plain data: a selector, a title and a line of text. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f1f3f8;--fg:#161925;--mute:#687086;--panel:#fff;--acc:#4a4de8}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.app{width:min(620px,100%);border-radius:20px;background:var(--panel);box-shadow:0 12px 34px rgba(30,35,70,.09);overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #e8eaf2} .bar b{font-size:17px;letter-spacing:-.02em;margin-right:auto}
+.bar input{width:150px;max-width:36vw;padding:9px 12px;border-radius:9px;border:1px solid #dde0ea;font:inherit;font-size:14.5px;background:#f8f9fc}
+.bar button,.new{font:650 14.5px/1 inherit;padding:11px 14px;border-radius:9px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+.body{padding:18px;display:grid;gap:12px} .tile{padding:16px;border-radius:14px;background:#f5f6fa;display:flex;justify-content:space-between;align-items:center;gap:10px} .tile small{color:var(--mute);display:block}
+.pill{font-size:13.5px;font-weight:600;padding:6px 10px;border-radius:999px;background:#e3f4ea;color:#17764a}
+.start{font:650 15px/1 inherit;padding:14px 22px;border-radius:999px;border:0;background:var(--fg);color:#fff;cursor:pointer}
+.hole{position:fixed;z-index:20;left:0;top:0;border-radius:12px;box-shadow:0 0 0 9999px rgba(14,16,30,.62),0 0 0 3px #fff;pointer-events:none;opacity:0;transition:transform .5s cubic-bezier(.3,1,.3,1),width .5s cubic-bezier(.3,1,.3,1),height .5s cubic-bezier(.3,1,.3,1),opacity .3s}
+.tip{position:fixed;z-index:21;left:0;top:0;width:min(300px,calc(100vw - 24px));padding:18px;border-radius:16px;background:var(--panel);box-shadow:0 20px 50px rgba(10,12,30,.35);opacity:0;visibility:hidden;transition:transform .5s cubic-bezier(.3,1,.3,1),opacity .25s,visibility 0s .25s}
+body.tour .hole{opacity:1} body.tour .tip{opacity:1;visibility:visible;transition-delay:0s}
+.tip small{color:var(--mute);font-size:13.5px} .tip h3{font-size:17px;letter-spacing:-.01em;margin:2px 0 4px} .tip p{color:var(--mute);font-size:15px;margin-bottom:14px}
+.tip footer{display:flex;align-items:center;gap:8px} .dots{display:flex;gap:5px;margin-right:auto} .dots i{width:7px;height:7px;border-radius:50%;background:#d5d8e4;transition:background .3s,width .3s} .dots i.on{background:var(--acc);width:18px;border-radius:7px}
+.tip footer button{font:650 14px/1 inherit;padding:10px 13px;border-radius:9px;border:0;cursor:pointer;background:#eef0f7;color:var(--fg)} .tip footer .nx{background:var(--acc);color:#fff} .tip footer button:disabled{opacity:.4;cursor:default}
+.x{position:absolute;right:8px;top:8px;width:30px;height:30px;border:0;border-radius:8px;background:none;cursor:pointer;color:var(--mute);font:500 20px/1 system-ui}
+@media (prefers-reduced-motion:reduce){.hole,.tip,.dots i{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app"><div class="bar"><b>Loomstead</b><input id="t-search" placeholder="Search orders" aria-label="Search orders"><button type="button" id="t-new">New order</button></div>
+  <div class="body"><div class="tile" id="t-status"><span>Order 2041, linen throw<small>Weaving started Monday</small></span><span class="pill">On the loom</span></div><div class="tile"><span>Order 2040, wool scarf<small>Posted last Friday</small></span><span class="pill">Sent</span></div></div></div>
+<button class="start" id="start" type="button">Take the tour</button>
+<div class="hole" id="hole" aria-hidden="true"></div>
+<div class="tip" id="tip" role="dialog" aria-labelledby="tp-h" aria-describedby="tp-p"><button class="x" id="tp-x" type="button" aria-label="End tour">×</button><small id="tp-n"></small><h3 id="tp-h"></h3><p id="tp-p"></p>
+  <footer><span class="dots" id="tp-d" aria-hidden="true"></span><button type="button" id="tp-b">Back</button><button class="nx" type="button" id="tp-f">Next</button></footer></div>
+<script>
+const steps = [['#t-search', 'Find any order', 'Type a name, a number or a colour. Results narrow as you type.'], ['#t-new', 'Start a new order', 'Opens a blank order with the customer picker ready.'], ['#t-status', 'See where it is', 'Every order shows its stage on the right, from yarn to post.']];
+const hole = document.getElementById('hole'), tip = document.getElementById('tip'), app = document.getElementById('app'), start = document.getElementById('start'), dots = document.getElementById('tp-d'), fwd = document.getElementById('tp-f'), bk = document.getElementById('tp-b');
+dots.innerHTML = steps.map(() => '<i></i>').join(''); let at = -1;
+function place(){
+  if (at < 0) return; const r = document.querySelector(steps[at][0]).getBoundingClientRect(), pad = 6;
+  hole.style.width = r.width + pad * 2 + 'px'; hole.style.height = r.height + pad * 2 + 'px'; hole.style.transform = 'translate(' + (r.left - pad) + 'px,' + (r.top - pad) + 'px)';
+  const w = tip.offsetWidth, h = tip.offsetHeight, below = r.bottom + pad + 12 + h < innerHeight - 8;
+  tip.style.transform = 'translate(' + Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + 'px,' + Math.max(8, below ? r.bottom + pad + 12 : r.top - pad - 12 - h) + 'px)';
+}
+function go(i){
+  if (i >= steps.length){ end(); return; } at = Math.max(0, i); const s = steps[at];
+  document.getElementById('tp-n').textContent = 'Step ' + (at + 1) + ' of ' + steps.length; document.getElementById('tp-h').textContent = s[1]; document.getElementById('tp-p').textContent = s[2];
+  [...dots.children].forEach((d, n) => d.classList.toggle('on', n === at)); bk.disabled = at === 0; fwd.textContent = at === steps.length - 1 ? 'Done' : 'Next';
+  document.body.classList.add('tour'); app.inert = true; start.inert = true; place(); fwd.focus({ preventScroll: true });
+}
+function end(){ at = -1; document.body.classList.remove('tour'); app.inert = false; start.inert = false; start.focus(); }
+start.addEventListener('click', () => go(0)); fwd.addEventListener('click', () => go(at + 1)); bk.addEventListener('click', () => go(at - 1)); document.getElementById('tp-x').addEventListener('click', end);
+addEventListener('keydown', e => { if (at < 0) return; if (e.key === 'Escape') end(); else if (e.key === 'ArrowRight') go(at + 1); else if (e.key === 'ArrowLeft') go(at - 1); });
+addEventListener('resize', place); addEventListener('scroll', place, { passive: true });
+</script>
+</body>
+</html>

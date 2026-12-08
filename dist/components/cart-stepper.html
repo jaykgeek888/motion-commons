@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add to Cart Stepper · Motion Commons</title>
+<!-- Add to Cart Stepper. Free to use (MIT). After the first click the button splits into a quantity stepper. The number rolls up or down as it changes, and going back to zero closes it into the button again. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f5f1ea;--fg:#1f1a14;--mute:#7b7165;--acc:#1f1a14;--pop:#e2572b}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+
+.hint{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.cart{position:relative;width:210px;height:58px;border-radius:999px;background:var(--acc);color:#fff;overflow:hidden;transition:background .3s}
+.cart.open{background:var(--pop)}
+.cart button{font:600 16px/1 inherit;border:0;background:none;color:inherit;cursor:pointer}
+.add{position:absolute;inset:0;border-radius:inherit;transition:opacity .2s,transform .3s}
+.cart.open .add{opacity:0;transform:scale(.9);visibility:hidden}
+.step{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:6px;visibility:hidden}
+.cart.open .step{visibility:visible}
+.step button{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.2);font-size:24px;font-weight:400;transform:translateX(var(--from)) scale(.4);opacity:0;transition:transform .4s cubic-bezier(.3,1.4,.5,1),opacity .2s,background .2s}
+.step button:first-child{--from:60px} .step button:last-child{--from:-60px}
+.cart.open .step button{transform:none;opacity:1} .step button:hover{background:rgba(255,255,255,.34)} .step button:disabled{opacity:.4;cursor:default}
+.num{height:28px;overflow:hidden;font:700 20px/28px inherit;font-variant-numeric:tabular-nums;text-align:center;min-width:2ch}
+.num span{display:block} .num span.up{animation:up .28s cubic-bezier(.3,1.2,.5,1)} .num span.down{animation:down .28s cubic-bezier(.3,1.2,.5,1)}
+.cart button:focus-visible{outline:3px solid #fff;outline-offset:-5px} .add:focus-visible{outline-offset:-5px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes up{from{transform:translateY(100%);opacity:0}} @keyframes down{from{transform:translateY(-100%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.cart *,.cart{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="cart" id="cart">
+  <button class="add" type="button">Add to cart</button>
+  <div class="step" role="group" aria-label="Quantity"><button type="button" aria-label="Remove one">−</button><div class="num" aria-hidden="true"><span>1</span></div><button type="button" aria-label="Add one">+</button></div>
+</div>
+<p class="hint" id="total">Seeded rye loaf, £4.50 each</p>
+<p class="sr" role="status" id="say"></p>
+<script>
+const cart = document.getElementById('cart'), add = cart.querySelector('.add'), [minus, plus] = cart.querySelectorAll('.step button'), num = cart.querySelector('.num span'), total = document.getElementById('total'), say = document.getElementById('say');
+const MAX = 9, PRICE = 4.5; let qty = 0;
+function set(n){
+  const dir = n > qty ? 'up' : 'down'; qty = n;
+  cart.classList.toggle('open', qty > 0); plus.disabled = qty >= MAX;
+  minus.inert = plus.inert = qty === 0; add.inert = qty > 0;
+  if (qty > 0){ num.textContent = qty; num.className = ''; void num.offsetWidth; num.className = dir; }
+  total.textContent = qty ? qty + ' in cart, £' + (qty * PRICE).toFixed(2) : 'Seeded rye loaf, £4.50 each';
+  say.textContent = qty ? qty + ' in cart' : 'Removed from cart';
+}
+add.addEventListener('click', () => { set(1); plus.focus(); });
+plus.addEventListener('click', () => { if (qty < MAX) set(qty + 1); if (plus.disabled) minus.focus(); });
+minus.addEventListener('click', () => { set(qty - 1); if (qty === 0) add.focus(); });
+minus.inert = plus.inert = true;
+</script>
+</body>
+</html>

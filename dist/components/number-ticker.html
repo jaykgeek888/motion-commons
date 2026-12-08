@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rolling Number Ticker · Motion Commons</title>
+<!-- Rolling Number Ticker. Free to use (MIT). Figures roll into place digit by digit like an odometer when they scroll into view, and roll again whenever the value changes. Put the value in data-value; data-prefix and data-suffix are optional. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f3f5f2;--card:#fff;--fg:#14201a;--mute:#66736b;--acc:#0f8a5f;--line:#e0e5e0}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:26px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:28px 20px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:min(760px,100%)}
+.stat{padding:24px 22px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.num{display:flex;font-size:clamp(30px,5vw,52px);font-weight:750;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.d{display:inline-block;height:1em;overflow:hidden}
+.d b{display:block;font-weight:inherit;transform:translateY(calc(var(--n,0) * -10%));transition:transform 1.5s cubic-bezier(.2,.9,.2,1);transition-delay:calc(var(--i) * 70ms)}
+.d b span{display:block;height:1em}
+.stat p{color:var(--mute);margin-top:10px;font-size:15px}
+button{font:650 15px/1 inherit;padding:13px 20px;border-radius:12px;border:0;background:var(--fg);color:#fff;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (max-width:560px){.row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.d b{transition:none}}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="stat"><div class="num" data-value="48210"></div><p>Trees planted this year</p></div>
+  <div class="stat"><div class="num" data-value="96" data-suffix="%"></div><p>Still alive after two summers</p></div>
+  <div class="stat"><div class="num" data-value="312" data-prefix="£" data-suffix="k"></div><p>Raised by 4,100 neighbours</p></div>
+</div>
+<button id="again" type="button">Pretend a month has passed</button>
+<script>
+const fmt = n => Number(n).toLocaleString('en-GB'), COL = '<b>' + [...'0123456789'].map(c => `<span>${c}</span>`).join('') + '</b>';
+function build(el){                                                            // one rolling column per digit; commas and symbols stay still
+  const text = (el.dataset.prefix || '') + fmt(el.dataset.value) + (el.dataset.suffix || ''); let i = 0;
+  el.setAttribute('aria-label', text);
+  el.innerHTML = [...text].map(c => /\d/.test(c) ? `<span class="d" aria-hidden="true" style="--i:${i++}">${COL}</span>` : `<span aria-hidden="true">${c}</span>`).join('');
+  el._len = text.length;
+}
+function roll(el){
+  const text = (el.dataset.prefix || '') + fmt(el.dataset.value) + (el.dataset.suffix || '');
+  if (text.length !== el._len){ build(el); void el.offsetWidth; }
+  el.setAttribute('aria-label', text);
+  const digits = text.replace(/\D/g, ''); el.querySelectorAll('.d b').forEach((b, n) => b.style.setProperty('--n', digits[n]));
+}
+const nums = [...document.querySelectorAll('.num')]; nums.forEach(build);
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ roll(e.target); io.unobserve(e.target); } }), { threshold: .6 });
+nums.forEach(n => io.observe(n));
+document.getElementById('again').onclick = () => nums.forEach(n => { const v = +n.dataset.value; n.dataset.value = n.dataset.suffix === '%' ? 90 + Math.floor(Math.random() * 10) : Math.round(v * (1.04 + Math.random() * .1)); roll(n); });
+</script>
+</body>
+</html>

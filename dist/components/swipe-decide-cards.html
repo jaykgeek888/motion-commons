@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swipe-to-decide Cards · Motion Commons</title>
+<!-- Swipe-to-decide Cards. Free to use (MIT). Drag the top card sideways: it tilts, a label fades in to say what will happen, and past a certain point it flies off and the next card steps up. Two buttons and the arrow keys do the same thing for anyone not dragging. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef0ea;--fg:#1a1d17;--mute:#6c7265;--panel:#fff;--acc:#1a1d17;--yes:#1f8a55;--no:#c9432f}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.deck{position:relative;width:min(320px,86vw);aspect-ratio:3/4}
+.cd{position:absolute;inset:0;border-radius:26px;background:var(--c);color:#fff;padding:24px;display:grid;align-content:end;gap:4px;box-shadow:0 18px 40px rgba(20,30,10,.2);touch-action:pan-y;user-select:none;cursor:grab;transform:translateY(calc(var(--d) * 14px)) scale(calc(1 - var(--d) * .06));transition:transform .45s cubic-bezier(.3,1.3,.4,1),opacity .3s;overflow:hidden}
+.cd.drag{transition:none;cursor:grabbing} .cd.gone{pointer-events:none}
+.cd::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 30% 0%,rgba(255,255,255,.28),transparent 60%),linear-gradient(transparent 40%,rgba(0,0,0,.45))}
+.cd b,.cd span{position:relative} .cd b{font-size:28px;letter-spacing:-.02em;line-height:1.1} .cd span{opacity:.9}
+.st{position:absolute;top:22px;padding:6px 12px;border-radius:10px;font:800 20px/1 system-ui;border:3px solid;opacity:var(--o,0);background:rgba(255,255,255,.92)} .st.y{left:20px;color:var(--yes);transform:rotate(-12deg)} .st.n{right:20px;color:var(--no);transform:rotate(12deg)}
+.acts{display:flex;gap:14px} .acts button{width:64px;height:64px;border-radius:50%;border:0;background:var(--panel);cursor:pointer;box-shadow:0 6px 18px rgba(20,30,10,.14);display:grid;place-items:center;transition:transform .2s cubic-bezier(.3,1.6,.5,1)} .acts button:hover{transform:scale(1.1)} .acts button:disabled{opacity:.4;cursor:default;transform:none}
+.acts svg{width:26px;height:26px;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round} .acts .n svg{stroke:var(--no)} .acts .y svg{stroke:var(--yes)}
+.end{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;border-radius:26px;box-shadow:inset 0 0 0 2px #d9ddd2} .end[hidden]{display:none} .end button{font:650 15px/1 inherit;padding:13px 18px;border-radius:999px;border:0;background:var(--fg);color:#fff;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.cd{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<div class="deck" id="deck"><div class="end" id="end" hidden><b id="tot"></b><button type="button" id="redo">Start again</button></div></div>
+<div class="acts"><button class="n" id="no" type="button" aria-label="Skip this walk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button class="y" id="yes" type="button" aria-label="Keep this walk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500 9.500 18 20 6.500"/></svg></button></div>
+<p class="hint" id="out" role="status">Drag a card, use the buttons, or press the left and right arrow keys.</p>
+<script>
+const walks = [['Stanage Edge', '9 km, rocky, big views', '#3f6b52'], ['Mam Tor ridge', '11 km, paved in places', '#b5622a'], ['Padley Gorge', '5 km, shady, good for dogs', '#2f5f8a'], ['Kinder Downfall', '14 km, hard going', '#6a4a8f'], ['Monsal Trail', '13 km, flat, tunnels', '#8a3b3b']];
+const deck = document.getElementById('deck'), end = document.getElementById('end'), out = document.getElementById('out'), yes = document.getElementById('yes'), no = document.getElementById('no'); let cards = [], kept = [];
+function layout(){ cards.forEach((c, i) => { c.style.setProperty('--d', Math.min(i, 2)); c.style.zIndex = cards.length - i; c.style.opacity = i > 2 ? 0 : 1; c.inert = i > 0; }); const none = !cards.length; end.hidden = !none; yes.disabled = no.disabled = none; if (none) document.getElementById('tot').textContent = kept.length ? 'Kept: ' + kept.join(', ') : 'You skipped them all.'; }
+function build(){ deck.querySelectorAll('.cd').forEach(c => c.remove()); kept = []; cards = walks.map(w => { const c = document.createElement('article'); c.className = 'cd'; c.style.setProperty('--c', w[2]); c.dataset.n = w[0]; c.innerHTML = '<i class="st y" aria-hidden="true">Keep</i><i class="st n" aria-hidden="true">Skip</i><b>' + w[0] + '</b><span>' + w[1] + '</span>'; deck.append(c); grab(c); return c; }); layout(); }
+function decide(dir){
+  const c = cards.shift(); if (!c) return; c.classList.remove('drag'); c.classList.add('gone'); c.style.transition = 'transform .5s ease-in, opacity .5s';
+  c.style.transform = 'translate(' + dir * (innerWidth * .7 + 200) + 'px,40px) rotate(' + dir * 28 + 'deg)'; c.style.opacity = 0; setTimeout(() => c.remove(), 500);
+  if (dir > 0) kept.push(c.dataset.n); out.textContent = (dir > 0 ? 'Kept ' : 'Skipped ') + c.dataset.n + '.'; layout();
+}
+function grab(c){
+  let x0 = 0, y0 = 0, t0 = 0, dx = 0, on = false;
+  c.addEventListener('pointerdown', e => { if (c !== cards[0]) return; x0 = e.clientX; y0 = e.clientY; t0 = e.timeStamp; dx = 0; on = false; });
+  c.addEventListener('pointermove', e => {
+    if (c !== cards[0] || !(e.buttons || e.pointerType === 'touch') || !t0) return; dx = e.clientX - x0;
+    if (!on){ if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - y0)) return; on = true; c.setPointerCapture(e.pointerId); c.classList.add('drag'); }   // only sideways movement starts a drag
+    c.style.transform = 'translate(' + dx + 'px,' + Math.abs(dx) * .06 + 'px) rotate(' + dx * .06 + 'deg)';
+    c.querySelector('.y').style.setProperty('--o', Math.max(0, Math.min(1, dx / 90))); c.querySelector('.n').style.setProperty('--o', Math.max(0, Math.min(1, -dx / 90)));
+  });
+  const up = e => { if (!on){ t0 = 0; return; } on = false; const v = dx / Math.max(1, e.timeStamp - t0); t0 = 0;
+    if (Math.abs(dx) > 110 || Math.abs(v) > .7) decide(dx > 0 ? 1 : -1); else { c.classList.remove('drag'); c.style.transform = ''; c.querySelectorAll('.st').forEach(s => s.style.setProperty('--o', 0)); } };
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+}
+yes.addEventListener('click', () => decide(1)); no.addEventListener('click', () => decide(-1)); document.getElementById('redo').addEventListener('click', () => { build(); yes.focus(); });
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') decide(1); if (e.key === 'ArrowLeft') decide(-1); });
+build();
+</script>
+</body>
+</html>

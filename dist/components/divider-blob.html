@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blob Edge Divider · Motion Commons</title>
+<!-- Blob Edge Divider. Free to use (MIT). A soft blobby edge that slowly changes shape. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#fbf6e9;--fg:#22201a;--mute:#7a735f;--acc:#e0a100;--acc2:#d6336c;--soft:#f0e6c8}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+section{min-height:44vh;display:grid;place-content:center;text-align:center;padding:30px 20px}
+.a{background:var(--bg)}.b{background:var(--fg);color:var(--bg)}
+.dv{line-height:0;overflow:hidden;background:var(--bg);color:var(--fg)}
+.dv svg{display:block;width:100%;height:80px;fill:currentColor;overflow:visible}
+.dv svg path,.dv svg rect{transform-box:view-box}
+
+h2{font-size:clamp(26px,5vw,44px);letter-spacing:-.02em}
+.bl{animation:a 7s ease-in-out infinite alternate}@keyframes a{to{d:path("M0 100 L0 40 C200 80 350 20 550 60 S850 80 1000 30 S1150 70 1200 40 L1200 100Z")}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<section class="a"><h2>The first section</h2><p class="hint">A soft blobby edge that slowly changes shape.</p></section><div class="dv" aria-hidden="true"><svg viewBox="0 0 1200 100" preserveAspectRatio="none"><path class="bl" d="M0 100 L0 60 C200 20 300 80 500 50 S800 10 1000 60 S1150 40 1200 50 L1200 100Z"/></svg></div><section class="b"><h2>The next section</h2></section>
+</body>
+</html>

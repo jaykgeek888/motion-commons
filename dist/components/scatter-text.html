@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scattering Letters · Motion Commons</title>
+<!-- Scattering Letters. Free to use (MIT). Run the pointer through the headline and the letters nearest to it are pushed aside, tilting as they go, then settle back with a soft spring. The word is still one piece of text to a screen reader. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f0ff;--fg:#221a45;--mute:#6f6890;--acc:#6a3fe0}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn{font:650 15px/1 inherit;padding:13px 20px;border-radius:999px;border:0;background:var(--fg);color:var(--bg);cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+h1{font-size:clamp(44px,9.5vw,120px);line-height:1;letter-spacing:-.04em;text-align:center;max-width:9ch;font-weight:800;cursor:default;touch-action:pan-y;user-select:none}
+h1 .w{display:inline-block;white-space:nowrap} h1 .l{display:inline-block;will-change:transform} h1 .w:nth-child(even) .l{color:var(--acc)}
+</style>
+</head>
+<body>
+<h1 id="h" aria-label="Poke these letters about">Poke these letters about</h1>
+<p class="hint">Move the pointer, or drag a finger, through the words.</p>
+<script>
+const h = document.getElementById('h'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+h.innerHTML = h.textContent.split(' ').map(w => '<span class="w" aria-hidden="true">' + [...w].map(c => '<span class="l">' + c + '</span>').join('') + '</span>').join(' ');
+const ls = [...h.querySelectorAll('.l')].map(el => ({ el, x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0, tx: 0, ty: 0, tr: 0, cx: 0, cy: 0 })); let raf = 0;
+function measure(){ ls.forEach(l => { const b = l.el.getBoundingClientRect(); l.cx = b.left + b.width / 2 - l.x + scrollX; l.cy = b.top + b.height / 2 - l.y + scrollY; }); }
+function tick(){
+  let moving = false;
+  ls.forEach(l => {                                                        // a damped spring toward each letter's target
+    l.vx = (l.vx + (l.tx - l.x) * .12) * .78; l.vy = (l.vy + (l.ty - l.y) * .12) * .78; l.vr = (l.vr + (l.tr - l.r) * .12) * .78;
+    l.x += l.vx; l.y += l.vy; l.r += l.vr;
+    if (Math.abs(l.vx) + Math.abs(l.vy) + Math.abs(l.vr) + Math.abs(l.tx - l.x) + Math.abs(l.ty - l.y) > .05) moving = true;
+    l.el.style.transform = 'translate(' + l.x.toFixed(1) + 'px,' + l.y.toFixed(1) + 'px) rotate(' + l.r.toFixed(1) + 'deg)';
+  });
+  raf = moving ? requestAnimationFrame(tick) : 0;
+}
+function push(px, py){
+  if (calm.matches) return; const R = Math.max(110, h.offsetWidth * .16);
+  ls.forEach(l => { const dx = l.cx - px, dy = l.cy - py, d = Math.hypot(dx, dy) || 1, f = Math.max(0, 1 - d / R); l.tx = dx / d * f * R * .55; l.ty = dy / d * f * R * .55; l.tr = dx / d * f * 26; });
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+function rest(){ ls.forEach(l => { l.tx = l.ty = l.tr = 0; }); if (!raf) raf = requestAnimationFrame(tick); }
+addEventListener('pointermove', e => push(e.pageX, e.pageY)); addEventListener('pointerleave', rest); document.addEventListener('pointerleave', rest); addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') rest(); });
+addEventListener('resize', measure); document.fonts?.ready.then(measure); measure();
+</script>
+</body>
+</html>

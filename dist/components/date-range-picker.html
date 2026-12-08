@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Date Range Picker · Motion Commons</title>
+<!-- Date Range Picker. Free to use (MIT). Choose a start day, move the pointer and the stretch to your end day is previewed, then choose the end. The summary counts the nights. The arrow keys move a day or a week at a time, across both months, and past days cannot be chosen. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef1f6;--fg:#161a25;--mute:#6a7186;--panel:#fff;--acc:#2d55e0;--band:#e3eaff}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.card{width:min(660px,100%);padding:20px;border-radius:24px;background:var(--panel);box-shadow:0 14px 36px rgba(20,30,70,.1)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px} .top button{width:40px;height:40px;border-radius:12px;border:0;background:#f0f2f8;cursor:pointer;display:grid;place-items:center} .top button::before{content:"";width:8px;height:8px;border-left:2px solid var(--fg);border-bottom:2px solid var(--fg);transform:translateX(2px) rotate(45deg)} .top .nx::before{transform:translateX(-2px) rotate(225deg)} .top button:disabled{opacity:.35;cursor:default}
+.months{display:grid;grid-template-columns:1fr 1fr;gap:28px} .mo h3{text-align:center;font-size:16px;font-weight:650;margin:-34px 0 14px;pointer-events:none}
+.dow,.days{display:grid;grid-template-columns:repeat(7,1fr)} .dow span{text-align:center;font-size:12.5px;color:var(--mute);padding-bottom:6px}
+.days button{position:relative;aspect-ratio:1;border:0;background:none;font:500 15px/1 inherit;color:var(--fg);cursor:pointer;padding:0;z-index:0}
+.days button::before{content:"";position:absolute;inset:3px 0;background:var(--band);opacity:0;z-index:-2} .days button::after{content:"";position:absolute;inset:3px;border-radius:50%;z-index:-1;transition:background .15s,transform .2s cubic-bezier(.3,1.5,.5,1)}
+.days button:hover::after{background:#eef1f8} .days button.mid::before{opacity:1} .days button.a::before{opacity:1;left:50%} .days button.b::before{opacity:1;right:50%} .days button.a.b::before{opacity:0}
+.days button.a,.days button.b{color:#fff;font-weight:650} .days button.a::after,.days button.b::after{background:var(--acc)} .days button.today{font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.days button:disabled{color:#b9bfce;cursor:default} .days button:disabled:hover::after{background:none} .days button:focus-visible{outline:0} .days button:focus-visible::after{box-shadow:0 0 0 3px var(--fg)}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid #e8ebf2;font-size:15.5px} .sum b{font-weight:650} .sum button{font:600 14px/1 inherit;padding:10px 13px;border-radius:10px;border:0;background:#f0f2f8;color:var(--fg);cursor:pointer}
+@media (max-width:600px){.months{grid-template-columns:1fr;gap:34px}.mo + .mo h3{margin-top:0}}
+@media (prefers-reduced-motion:reduce){.days button::after{transition:none}}
+</style>
+</head>
+<body>
+<div class="card"><div class="top"><button type="button" id="pv" aria-label="Earlier months"></button><button class="nx" type="button" id="nx" aria-label="Later months"></button></div>
+  <div class="months" id="months"></div>
+  <div class="sum"><span id="sum" role="status">Choose your first night.</span><button type="button" id="clr">Clear</button></div></div>
+<script>
+const months = document.getElementById('months'), sum = document.getElementById('sum'), pv = document.getElementById('pv');
+const DAY = 864e5, t = new Date(), today = new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime(), first = new Date(t.getFullYear(), t.getMonth(), 1);
+let view = new Date(first), a = null, b = null, hover = null, focusAt = today;
+const fmtM = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }), fmtD = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }), fmtL = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+function month(y, m){
+  const start = new Date(y, m, 1), lead = (start.getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate(); let h = '<div class="mo"><h3>' + fmtM.format(start) + '</h3><div class="dow" aria-hidden="true">' + ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => '<span>' + d + '</span>').join('') + '</div><div class="days">';
+  for (let i = 0; i < lead; i++) h += '<span></span>';
+  for (let d = 1; d <= n; d++){ const ms = new Date(y, m, d).getTime(); h += '<button type="button" data-d="' + ms + '" tabindex="-1"' + (ms < today ? ' disabled' : '') + ' aria-label="' + fmtL.format(ms) + '">' + d + '</button>'; }
+  return h + '</div></div>';
+}
+function render(keep){
+  const y = view.getFullYear(), m = view.getMonth(); months.innerHTML = month(y, m) + month(y, m + 1); pv.disabled = view <= first; paint();
+  const lo = view.getTime(), hi = new Date(y, m + 2, 0).getTime(); if (focusAt < Math.max(lo, today)) focusAt = Math.max(lo, today); if (focusAt > hi) focusAt = hi;
+  const el = months.querySelector('[data-d="' + focusAt + '"]'); if (el){ el.tabIndex = 0; if (keep) el.focus(); }
+}
+function paint(){
+  const end = b ?? (a !== null && hover !== null && hover > a ? hover : null);
+  months.querySelectorAll('button').forEach(x => { const d = +x.dataset.d; x.classList.toggle('a', d === a); x.classList.toggle('b', end !== null && d === end); x.classList.toggle('mid', end !== null && d > a && d < end); x.classList.toggle('today', d === today); if (d === a || d === b) x.setAttribute('aria-pressed', 'true'); else x.removeAttribute('aria-pressed'); });
+  sum.innerHTML = a === null ? 'Choose your first night.' : b === null ? '<b>' + fmtD.format(a) + '</b>, now choose your last day.' : '<b>' + fmtD.format(a) + '</b> to <b>' + fmtD.format(b) + '</b>, ' + Math.round((b - a) / DAY) + (b - a === DAY ? ' night' : ' nights');
+}
+function choose(d){ if (a === null || b !== null || d <= a){ a = d; b = null; } else b = d; hover = null; paint(); }
+function shift(n, keep){ view = new Date(view.getFullYear(), view.getMonth() + n, 1); if (view < first) view = new Date(first); render(keep); }
+months.addEventListener('click', e => { const x = e.target.closest('button'); if (x){ focusAt = +x.dataset.d; choose(focusAt); } });
+months.addEventListener('pointerover', e => { const x = e.target.closest('button'); hover = x && !x.disabled ? +x.dataset.d : null; if (a !== null && b === null) paint(); });
+months.addEventListener('focusin', e => { if (e.target.dataset.d && a !== null && b === null){ hover = +e.target.dataset.d; paint(); } });
+months.addEventListener('keydown', e => {
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+  if (e.key === 'PageDown' || e.key === 'PageUp'){ e.preventDefault(); const d = new Date(focusAt); d.setMonth(d.getMonth() + (e.key === 'PageDown' ? 1 : -1)); focusAt = Math.max(today, d.getTime()); shift(e.key === 'PageDown' ? 1 : -1, true); return; }
+  if (!step || !e.target.dataset.d) return; e.preventDefault();
+  const d = new Date(+e.target.dataset.d); d.setDate(d.getDate() + step); const ms = d.getTime(); if (ms < today) return; focusAt = ms;
+  const el = months.querySelector('[data-d="' + ms + '"]'); if (el){ months.querySelectorAll('[tabindex="0"]').forEach(x => x.tabIndex = -1); el.tabIndex = 0; el.focus(); } else shift(step > 0 ? 1 : -1, true);
+});
+pv.addEventListener('click', () => shift(-1)); document.getElementById('nx').addEventListener('click', () => shift(1));
+document.getElementById('clr').addEventListener('click', () => { a = b = hover = null; paint(); });
+render();
+</script>
+</body>
+</html>

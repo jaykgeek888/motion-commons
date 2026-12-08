@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indeterminate Slanted Progress · Motion Commons</title>
+<!-- Indeterminate Slanted Progress. Free to use (MIT). A slanted, skewed bar with a sliver that races back and forth while the amount is unknown. Use it when you cannot know how far along the task is. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f2ee;--fg:#1b1a17;--mute:#76716a;--acc:#3b5bfd;--acc2:#ff7a59;--soft:#e7e3dc}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.track{width:min(360px,80vw);height:20px;border-radius:3px;transform:skewX(-20deg)}
+.track{position:relative;background:var(--soft);overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:inherit;transition:width .5s cubic-bezier(.3,.9,.3,1)}
+.fill{width:35%!important;background:var(--acc);animation:in 1.4s cubic-bezier(.6,0,.4,1) infinite}@keyframes in{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
+#lab{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.fill,.fill::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="track" id="bar" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-busy="true"><div class="fill" id="fill"></div></div><p id="lab">Working on it…</p>
+</body>
+</html>

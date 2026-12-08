@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shine Text · Motion Commons</title>
+<!-- Shine Text. Free to use (MIT). A band of light sweeps across text. CSS only: add class="shine" to any text. Includes a badge and a button that shines on hover. Change --lo, --hi and the duration. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0c0d10;--fg:#f3f4f7;--lo:#6d7280;--hi:#ffffff;--acc:#8ab4ff;--line:#262932}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;text-align:center;gap:20px;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:8vh 6vw}
+.shine{background:linear-gradient(100deg,var(--lo) 42%,var(--hi) 50%,var(--lo) 58%) 100% 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sweep 3.4s linear infinite}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#14161b}
+.badge i{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+h1{font-size:clamp(36px,6.4vw,84px);line-height:1.04;letter-spacing:-.035em;font-weight:750;max-width:14ch;--lo:#8d93a3}
+p{color:var(--lo);max-width:44ch}
+a{font-weight:650;font-size:15px;padding:14px 24px;border-radius:12px;border:1px solid var(--line);background:#14161b;text-decoration:none}
+a span{--lo:#d5d8e0;animation-play-state:paused}
+a:hover span,a:focus-visible span{animation-play-state:running;animation-duration:1.1s}
+a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@keyframes sweep{to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.shine{animation:none;background-position:50% 0}}
+</style>
+</head>
+<body>
+<span class="badge"><i></i><span class="shine">Now reading your handwriting</span></span>
+<h1 class="shine">Scan the page. Search the notebook.</h1>
+<p>Margin turns paper notes into text you can find again, without tidying them first.</p>
+<a href="#"><span class="shine">Get the app</span></a>
+</body>
+</html>

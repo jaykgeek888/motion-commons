@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blur-up Image Reveal · Motion Commons</title>
+<!-- Blur-up Image Reveal. Free to use (MIT). Each frame first shows a tiny blurred preview that fills the space, so nothing jumps. When the full picture is ready it fades in over the preview while the blur and a slight zoom ease away. The pictures here are drawn, so the demo works offline. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#ebe8e2;--fg:#1c1a16;--mute:#746f65;--acc:#1c1a16}
+.btn{font:650 15px/1 inherit;padding:13px 20px;border-radius:999px;border:0;background:var(--fg);color:var(--bg);cursor:pointer} .btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+
+body{min-height:100vh;display:grid;place-content:center;gap:18px;justify-items:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,240px));gap:14px}
+figure{position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#d8d3c9}
+.ph{position:absolute;inset:-12%;background:var(--ph);filter:blur(22px);transform:scale(1.06);transition:filter .9s,transform .9s cubic-bezier(.2,.8,.3,1)}
+figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s}
+figure.in img{opacity:1} figure.in .ph{filter:blur(0);transform:none}
+figcaption{position:absolute;left:12px;bottom:12px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.9);font-size:13px;font-weight:600;opacity:0;transform:translateY(6px);transition:opacity .4s .4s,transform .4s .4s} figure.in figcaption{opacity:1;transform:none}
+@media (max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,200px))}}
+@media (prefers-reduced-motion:reduce){.ph,figure img,figcaption{transition:none}}
+</style>
+</head>
+<body>
+<div class="grid" id="grid"></div><button class="btn" id="again" type="button">Reload the pictures</button>
+<script>
+const shots = [['Terracotta roofs', '#e9a56b', '#b4532e', '#5c2318'], ['Pine ridge', '#a9d3b6', '#3f7d63', '#16382e'], ['Blue hour', '#9fb4e8', '#4a57a8', '#1a1c45'], ['Salt flats', '#f1dcc0', '#d49a6a', '#7a4a33'], ['Lavender rows', '#d6c1f0', '#8a62c4', '#3a2565'], ['Harbour dusk', '#f5c0a8', '#d0637a', '#3d2147']];
+const grid = document.getElementById('grid');
+const art = (a, b, c) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="500" fill="url(#g)"/><circle cx="290" cy="130" r="46" fill="#fff" opacity=".55"/><path d="M0 330l90-80 80 60 110-110 120 100v200H0z" fill="${b}"/><path d="M0 400l120-70 100 50 180-90v210H0z" fill="${c}"/></svg>`);
+function build(){
+  grid.innerHTML = '';
+  shots.forEach((s, i) => { const f = document.createElement('figure'); f.innerHTML = '<div class="ph" style="--ph:linear-gradient(' + s[1] + ',' + s[2] + ' 60%,' + s[3] + ')"></div><img alt="' + s[0] + ', illustrated landscape" width="400" height="500"><figcaption>' + s[0] + '</figcaption>';
+    grid.append(f); const img = f.querySelector('img'); img.addEventListener('load', () => f.classList.add('in'));
+    new IntersectionObserver((es, ob) => { if (!es[0].isIntersecting) return; ob.disconnect(); setTimeout(() => { img.src = art(s[1], s[2], s[3]); }, 500 + i * 350); }, { rootMargin: '200px' }).observe(f); });   // the delay stands in for the network
+}
+document.getElementById('again').addEventListener('click', build); build();
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hide and Peek Header · Motion Commons</title>
+<!-- Hide and Peek Header. Free to use (MIT). Scrolling down hides the header to give the page room. Any upward scroll brings it straight back, with a shadow once you have left the top. It never hides while something inside it has keyboard focus. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f5f3ee;--fg:#1b1a16;--mute:#716d63;--acc:#1b1a16}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:22px;padding:16px clamp(18px,5vw,48px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);transition:transform .35s cubic-bezier(.3,1,.3,1),box-shadow .3s}
+header.away{transform:translateY(-105%)} header.lifted{box-shadow:0 1px 0 rgba(30,25,10,.1),0 10px 30px rgba(30,25,10,.06)}
+header b{font-size:19px;letter-spacing:-.02em;margin-right:auto} header a{color:var(--mute);text-decoration:none;font-weight:550} header a:hover{color:var(--fg)}
+header a.go{padding:10px 16px;border-radius:999px;background:var(--fg);color:var(--bg)}
+main{max-width:640px;margin:0 auto;padding:8vh 24px 30vh} h1{font-size:clamp(34px,6vw,58px);line-height:1.05;letter-spacing:-.03em;margin-bottom:20px} main p{margin-bottom:20px;font-size:18px}
+:focus-visible{outline:3px solid #3b6cf0;outline-offset:3px}
+@media (max-width:560px){header a:not(.go){display:none}}
+@media (prefers-reduced-motion:reduce){header{transition:none;transform:none!important}}
+</style>
+</head>
+<body>
+<header id="hd"><b>Quay Notes</b><a href="#">Stories</a><a href="#">Walks</a><a href="#">Archive</a><a class="go" href="#">Subscribe</a></header><main><h1>How a fishing town learned to stay open in winter</h1><p>The harbour wall was built in three stages, and you can still see the joins if you know where to look. The oldest stones are the smallest.</p><p>Fishing kept the town alive until the canning works closed. After that the boats grew fewer each winter, and the sheds along the quay stood empty.</p><p>What changed things was the ferry. Once it ran all year, people who had left began to come back, first for the summers and then for good.</p><p>Today the sheds hold a boat builder, two potters and a bakery that sells out by ten. The slipway is busier than it has been in fifty years.</p><p>None of this was planned. It happened because a few stubborn people refused to let the lights go out, and the rest of us followed.</p><p>If you visit, come in October. The light is low, the crowds are gone, and the smokehouse is working at full tilt.</p><p>The harbour wall was built in three stages, and you can still see the joins if you know where to look. The oldest stones are the smallest.</p><p>Fishing kept the town alive until the canning works closed. After that the boats grew fewer each winter, and the sheds along the quay stood empty.</p><p>What changed things was the ferry. Once it ran all year, people who had left began to come back, first for the summers and then for good.</p><p>Today the sheds hold a boat builder, two potters and a bakery that sells out by ten. The slipway is busier than it has been in fifty years.</p><p>None of this was planned. It happened because a few stubborn people refused to let the lights go out, and the rest of us followed.</p><p>If you visit, come in October. The light is low, the crowds are gone, and the smokehouse is working at full tilt.</p></main>
+<script>
+const hd = document.getElementById('hd'); let lastY = scrollY, queued = false;
+function update(){
+  queued = false; const y = scrollY, d = y - lastY;
+  hd.classList.toggle('lifted', y > 8);
+  if (Math.abs(d) < 6) return;                                           // ignore tiny movements
+  hd.classList.toggle('away', d > 0 && y > hd.offsetHeight * 2 && !hd.contains(document.activeElement));
+  lastY = y;
+}
+addEventListener('scroll', () => { if (!queued){ queued = true; requestAnimationFrame(update); } }, { passive: true });
+hd.addEventListener('focusin', () => hd.classList.remove('away'));
+</script>
+</body>
+</html>

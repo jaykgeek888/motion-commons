@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Type-to-confirm Dialog · Motion Commons</title>
+<!-- Type-to-confirm Dialog. Free to use (MIT). For actions that cannot be undone. The delete button stays locked until the typed name matches, a thin bar shows how close you are, and the row collapses out of the list once it is gone. Uses the native dialog element. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f5f2ef;--fg:#1d1b19;--mute:#756f68;--panel:#fff;--acc:#c73a2c}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+dialog{margin:auto;border:0;padding:0;color:inherit;opacity:0;transform:translateY(14px) scale(.97);transition:opacity .2s,transform .28s cubic-bezier(.3,1.3,.5,1),overlay .28s allow-discrete,display .28s allow-discrete}
+dialog[open]{opacity:1;transform:none}
+@starting-style{dialog[open]{opacity:0;transform:translateY(14px) scale(.97)}}
+dialog::backdrop{background:rgba(12,14,24,.5);opacity:0;transition:opacity .25s,overlay .25s allow-discrete,display .25s allow-discrete}
+dialog[open]::backdrop{opacity:1}
+@starting-style{dialog[open]::backdrop{opacity:0}}
+
+.rows{list-style:none;padding:0;width:min(460px,100%);display:grid}
+.rows li{display:grid;grid-template-rows:1fr;transition:grid-template-rows .4s cubic-bezier(.3,1,.3,1),opacity .3s} .rows li.gone{grid-template-rows:0fr;opacity:0}
+.rows li > div{overflow:hidden;min-height:0} .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;margin-bottom:8px;border-radius:14px;background:var(--panel);box-shadow:0 2px 8px rgba(40,30,20,.06)}
+.row b{display:block;font-weight:650} .row small{color:var(--mute)}
+.row button{font:600 14px/1 inherit;padding:10px 14px;border-radius:9px;border:0;background:#f6e9e6;color:var(--acc);cursor:pointer}
+dialog{width:min(420px,calc(100vw - 32px));border-radius:22px;background:var(--panel);box-shadow:0 30px 80px rgba(20,15,10,.3)}
+.in{padding:26px;display:grid;gap:14px} .in h2{font-size:21px;letter-spacing:-.015em} .in p{color:var(--mute);font-size:15.5px} .in p b{color:var(--fg);user-select:all}
+.in label{font-size:14px;color:var(--mute);display:grid;gap:6px}
+.in input{font:500 16px/1 ui-monospace,Menlo,monospace;padding:13px 14px;border-radius:11px;border:1.5px solid #ddd6ce;background:#fbfaf8;color:var(--fg);width:100%} .in input:focus{outline:0;border-color:var(--fg)}
+.bar{height:4px;border-radius:4px;background:#ebe6df;overflow:hidden} .bar i{display:block;height:100%;width:100%;background:var(--fg);transform-origin:0 50%;transform:scaleX(var(--k,0));transition:transform .2s,background .2s} .bar.bad i{background:var(--acc)}
+.acts{display:flex;gap:8px;justify-content:flex-end} .acts button{font:650 15px/1 inherit;padding:13px 18px;border-radius:11px;border:0;cursor:pointer;background:#efeae4;color:var(--fg)}
+.acts .del{background:var(--acc);color:#fff;transition:opacity .2s} .acts .del:disabled{opacity:.35;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){dialog,.rows li,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<ul class="rows" id="rows"></ul>
+<p class="hint" id="out" role="status">Three workspaces.</p>
+<dialog id="dlg" aria-labelledby="d-t"><form class="in" method="dialog" id="f">
+  <h2 id="d-t">Delete this workspace?</h2>
+  <p>This removes every file and cannot be undone. To confirm, type <b id="nm"></b> below.</p>
+  <label>Workspace name<input id="inp" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+  <div class="bar" id="bar"><i></i></div>
+  <div class="acts"><button type="button" id="no">Cancel</button><button class="del" id="yes" disabled>Delete forever</button></div>
+</form></dialog>
+<script>
+const rows = document.getElementById('rows'), dlg = document.getElementById('dlg'), inp = document.getElementById('inp'), yes = document.getElementById('yes'), nm = document.getElementById('nm'), bar = document.getElementById('bar'), out = document.getElementById('out');
+const data = [['harbour-press', '48 files, 3 members'], ['kite-club-site', '12 files, 1 member'], ['old-invoices', '210 files, 2 members']]; let target = null, left = data.length;
+rows.innerHTML = data.map(d => '<li data-n="' + d[0] + '"><div><div class="row"><span><b>' + d[0] + '</b><small>' + d[1] + '</small></span><button type="button">Delete</button></div></div></li>').join('');
+rows.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; target = b.closest('li'); nm.textContent = target.dataset.n; inp.value = ''; check(); dlg.showModal(); });
+function check(){
+  const want = nm.textContent, got = inp.value; let n = 0; while (n < got.length && got[n] === want[n]) n++;
+  bar.style.setProperty('--k', want ? n / want.length : 0); bar.classList.toggle('bad', n < got.length); yes.disabled = got !== want;
+}
+inp.addEventListener('input', check);
+document.getElementById('no').addEventListener('click', () => dlg.close('no'));
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close('no'); });                    // a click on the backdrop lands on the dialog itself
+document.getElementById('f').addEventListener('submit', () => { if (inp.value !== nm.textContent) return; target.classList.add('gone'); target.inert = true; left--; out.textContent = nm.textContent + ' was deleted. ' + left + (left === 1 ? ' workspace' : ' workspaces') + ' left.'; });
+</script>
+</body>
+</html>

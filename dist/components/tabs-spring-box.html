@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Springy Box Tabs · Motion Commons</title>
+<!-- Springy Box Tabs. Free to use (MIT). The raised box springs across. Real tabs with roles, arrow keys and panels. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#fbf6e9;--fg:#22201a;--mute:#7a735f;--acc:#e0a100;--acc2:#d6336c;--soft:#f0e6c8}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.tl{position:relative;display:flex;gap:4px;padding:4px}
+[role=tab]{position:relative;z-index:1;border:0;background:none;color:var(--mute);font:600 15px/1 inherit;padding:12px 18px;cursor:pointer;transition:color .3s}
+[role=tab][aria-selected=true]{color:var(--fg)}
+.ind{position:absolute;left:0;width:var(--w);transform:translateX(var(--x));transition:transform .45s cubic-bezier(.3,1.5,.5,1),width .45s cubic-bezier(.3,1.5,.5,1);top:4px;bottom:4px;border-radius:10px;background:var(--bg);box-shadow:0 4px 14px color-mix(in srgb,var(--fg) 18%,transparent)}
+
+[role=tabpanel]{max-width:min(44ch,90vw);color:var(--mute);min-height:3em}
+@media (max-width:440px){[role=tab]{padding:10px 10px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="tl" role="tablist" aria-label="Plans"><span class="ind" aria-hidden="true"></span><button role="tab" id="t0" aria-controls="p0" aria-selected="true" tabindex="0">Overview</button><button role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1">Pricing</button><button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Reviews</button><button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">FAQ</button></div><div role="tabpanel" id="p0" aria-labelledby="t0">A quick look at what the plan covers and who it suits.</div><div role="tabpanel" id="p1" aria-labelledby="t1" hidden>Pay monthly or save a little with a yearly plan.</div><div role="tabpanel" id="p2" aria-labelledby="t2" hidden>Notes from people who have used it for a year or more.</div><div role="tabpanel" id="p3" aria-labelledby="t3" hidden>Short answers to the questions we hear most.</div>
+<script>
+const tl = document.querySelector('.tl'), ind = tl.querySelector('.ind'), tabs = [...tl.querySelectorAll('[role=tab]')];
+const kind = "";
+const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function place(t, first){ const x = t.offsetLeft, w = t.offsetWidth, ox = parseFloat(ind.style.getPropertyValue('--x')) || 0, ow = parseFloat(ind.style.getPropertyValue('--w')) || w;
+  if (first || rm || !kind){ ind.style.setProperty('--x', x + 'px'); ind.style.setProperty('--w', w + 'px'); return; }
+  const kf = kind === 'stretch' ? [{ transform: 'translateX(' + ox + 'px)', width: ow + 'px' }, { transform: 'translateX(' + Math.min(ox, x) + 'px)', width: (Math.max(ox + ow, x + w) - Math.min(ox, x)) + 'px', offset: .45 }, { transform: 'translateX(' + x + 'px)', width: w + 'px' }]
+    : kind === 'hop' ? [{ transform: 'translateX(' + ox + 'px)' }, { transform: 'translate(' + (ox + x) / 2 + 'px,-14px)' }, { transform: 'translateX(' + x + 'px)' }]
+    : [{ transform: 'translateX(' + ox + 'px)', width: ow + 'px' }, { transform: 'translateX(' + (ox + ow / 2) + 'px)', width: '0px', offset: .45 }, { transform: 'translateX(' + (x + w / 2) + 'px)', width: '0px', offset: .55 }, { transform: 'translateX(' + x + 'px)', width: w + 'px' }];
+  ind.animate(kf, { duration: 450, easing: 'cubic-bezier(.3,.9,.3,1)' });
+  ind.style.setProperty('--x', x + 'px'); ind.style.setProperty('--w', w + 'px'); }
+function pick(t, focus){ tabs.forEach(b => { const on = b === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; document.getElementById(b.getAttribute('aria-controls')).hidden = !on; }); place(t); if (focus) t.focus(); }
+tabs.forEach((t, k) => { t.addEventListener('click', () => pick(t)); t.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d){ e.preventDefault(); pick(tabs[(k + d + tabs.length) % tabs.length], true); } }); });
+place(tabs[0], true); addEventListener('resize', () => place(tabs.find(t => t.getAttribute('aria-selected') === 'true'), true));
+</script>
+</body>
+</html>

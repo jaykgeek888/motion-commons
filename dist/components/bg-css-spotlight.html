@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roaming Spotlight · Motion Commons</title>
+<!-- Roaming Spotlight. Free to use (MIT). A soft spotlight follows the pointer across a dark field. CSS only (a few lines of script place the pieces or track the pointer). Put your content on top. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef3f0;--fg:#14231c;--mute:#62756b;--acc:#1f9d6b;--acc2:#6a4cff;--soft:#d9e6de}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+html,body{min-height:100%}body{background:radial-gradient(circle 32vmax at var(--x,50%) var(--y,50%),color-mix(in srgb,var(--acc) 45%,var(--bg)),var(--bg) 70%)}
+main{position:relative;z-index:1;min-height:100vh;display:grid;place-content:center;text-align:center;gap:14px;padding:24px}
+.panel{background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(8px);padding:28px 32px;border-radius:20px;max-width:520px}
+h1{font-size:clamp(30px,5vw,56px);line-height:1.02;letter-spacing:-.035em;font-weight:780}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,body{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="fx" aria-hidden="true"></div><main><div class="panel"><h1>Roaming Spotlight</h1><p class="hint" style="margin:10px auto 0">A soft spotlight follows the pointer across a dark field.</p></div></main>
+<script>
+addEventListener('pointermove', e => { document.documentElement.style.setProperty('--x', e.clientX + 'px'); document.documentElement.style.setProperty('--y', e.clientY + 'px'); document.querySelectorAll('.fx').forEach(f => { f.style.setProperty('--x', e.clientX + 'px'); f.style.setProperty('--y', e.clientY + 'px'); }); });
+</script>
+</body>
+</html>

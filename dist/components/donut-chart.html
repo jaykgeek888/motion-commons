@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Donut Chart · Motion Commons</title>
+<!-- Donut Chart. Free to use (MIT). Slices sweep in one after another. Hovering or focusing a legend entry lifts that slice, fades the rest and shows its share in the middle of the ring. The numbers also sit in a real table for screen readers. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f5f3f8;--fg:#1b1826;--mute:#706b80;--panel:#fff;--acc:#5b3fd6}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.card{width:min(560px,100%);padding:26px;border-radius:22px;background:var(--panel);box-shadow:0 12px 34px rgba(40,30,80,.09);display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+.ring{position:relative;width:200px;aspect-ratio:1} .ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ring circle{fill:none;stroke-width:16;stroke:var(--c);stroke-dasharray:0 100;transform-origin:50% 50%;transition:stroke-dasharray .9s cubic-bezier(.3,1,.3,1),stroke-width .25s,opacity .25s;transition-delay:calc(var(--i) * 90ms),0s,0s}
+.ring.go circle{stroke-dasharray:var(--v) 100} .ring.pick circle{opacity:.22} .ring.pick circle.on{opacity:1;stroke-width:21}
+.mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none} .mid strong{font-size:32px;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums} .mid span{color:var(--mute);font-size:14px}
+.legend{list-style:none;padding:0;display:grid;gap:2px}
+.legend button{width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:10px;background:none;font:inherit;font-size:15px;color:var(--fg);cursor:pointer;text-align:left} .legend button:hover,.legend button:focus-visible,.legend button[aria-pressed=true]{background:#f3f1f8}
+.legend i{width:12px;height:12px;border-radius:4px;background:var(--c);flex:none} .legend span{flex:1} .legend b{font-variant-numeric:tabular-nums;font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:520px){.card{grid-template-columns:1fr;justify-items:center}.legend{width:100%}}
+@media (prefers-reduced-motion:reduce){.ring circle{transition:none}}
+</style>
+</head>
+<body>
+<div class="card"><div class="ring" id="ring"><svg viewBox="0 0 100 100" aria-hidden="true" id="svg"></svg><div class="mid" aria-hidden="true"><strong id="big"></strong><span id="small"></span></div></div>
+  <ul class="legend" id="legend"></ul>
+  <table class="sr"><caption>Where the studio hours went in May</caption><tbody id="tbl"></tbody></table></div>
+<script>
+const data = [['Client work', 96, '#4a2fc4'], ['Own projects', 41, '#8f6ff2'], ['Admin', 23, '#e0872f'], ['Learning', 18, '#2fa37a'], ['Pitches', 12, '#d9577f']];
+const ring = document.getElementById('ring'), svg = document.getElementById('svg'), legend = document.getElementById('legend'), big = document.getElementById('big'), small = document.getElementById('small');
+const total = data.reduce((s, d) => s + d[1], 0); let run = 0, locked = -1;
+svg.innerHTML = data.map((d, i) => { const v = d[1] / total * 100, c = '<circle cx="50" cy="50" r="40" pathLength="100" style="--c:' + d[2] + ';--v:' + Math.max(0, v - .8).toFixed(2) + ';--i:' + i + ';transform:rotate(' + (run * 3.6).toFixed(2) + 'deg)"/>'; run += v; return c; }).join('');   // the small gap separates slices
+legend.innerHTML = data.map((d, i) => '<li><button type="button" data-i="' + i + '" aria-pressed="false"><i style="--c:' + d[2] + '"></i><span>' + d[0] + '</span><b>' + d[1] + ' h</b></button></li>').join('');
+document.getElementById('tbl').innerHTML = data.map(d => '<tr><th>' + d[0] + '</th><td>' + d[1] + ' hours</td></tr>').join('');
+const arcs = [...svg.children];
+function show(i){
+  ring.classList.toggle('pick', i >= 0); arcs.forEach((a, n) => a.classList.toggle('on', n === i));
+  if (i < 0){ big.textContent = total + ' h'; small.textContent = 'in May'; } else { big.textContent = Math.round(data[i][1] / total * 100) + '%'; small.textContent = data[i][0]; }
+}
+legend.addEventListener('pointerover', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
+legend.addEventListener('pointerleave', () => show(locked));
+legend.addEventListener('focusin', e => show(+e.target.dataset.i)); legend.addEventListener('focusout', () => show(locked));
+legend.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i; locked = locked === i ? -1 : i; legend.querySelectorAll('button').forEach((x, n) => x.setAttribute('aria-pressed', n === locked)); show(locked); });
+show(-1); requestAnimationFrame(() => requestAnimationFrame(() => ring.classList.add('go')));
+</script>
+</body>
+</html>

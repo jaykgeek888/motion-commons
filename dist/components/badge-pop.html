@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pop Count · Motion Commons</title>
+<!-- Pop Count. Free to use (MIT). The badge pops bigger and back when the number changes. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#15121f;--fg:#f4f0ff;--mute:#9e95b8;--acc:#b38cff;--acc2:#5ef2c9;--soft:#251f36}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn{position:relative;width:56px;height:56px;border-radius:16px;border:0;background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--fg);display:grid;place-items:center;cursor:pointer}
+.d{position:absolute;top:8px;right:8px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--acc2);color:#fff;font:700 11px/20px system-ui;text-align:center;transform:translate(40%,-40%);border:2px solid var(--bg);box-sizing:content-box;display:grid;place-items:center}
+.add{font:600 14px/1 inherit;padding:10px 16px;border-radius:999px;border:1.5px solid var(--soft);background:none;color:var(--fg);cursor:pointer}
+.av{width:84px;height:84px;border-radius:50%;position:relative;display:inline-block;isolation:isolate}.av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;border:3px solid var(--bg)}
+.av::after{content:"";position:absolute;right:2px;bottom:2px;width:16px;height:16px;border-radius:50%;background:#2f9e5b;border:3px solid var(--bg)}
+.item{font-size:24px;display:flex;align-items:center;gap:12px}.tag{display:inline-flex;align-items:center;font:800 11px/1 system-ui;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:var(--acc);color:#fff}
+.d.bump{animation:a .4s cubic-bezier(.3,1.6,.5,1)}@keyframes a{40%{transform:scale(1.5)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<button class="btn" aria-label="Notifications, 3 unread"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/></svg><span class="d" aria-hidden="true"><span>3</span></span></button><button class="add">Simulate a new message</button><p class="hint">The badge pops bigger and back when the number changes.</p>
+<script>
+let n = 3; const b = document.querySelector('.btn'), d = b.querySelector('.d'), s = d.querySelector('span,b'), c = d.querySelector('circle');
+if (c) c.style.strokeDashoffset = 63 * (1 - n / 10);
+document.querySelector('.add').addEventListener('click', () => { n++; if (s) s.textContent = n > 9 ? '9+' : n; if (c) c.style.strokeDashoffset = 63 * (1 - Math.min(n, 10) / 10); b.setAttribute('aria-label', 'Notifications, ' + n + ' unread');
+  [d, b].forEach(x => { x.classList.remove('bump'); void x.offsetWidth; x.classList.add('bump'); }); });
+</script>
+</body>
+</html>

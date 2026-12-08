@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Depth Parallax Card · Motion Commons</title>
+<!-- Depth Parallax Card. Free to use (MIT). The photo shifts against the pointer while the caption moves with it. A few lines of script track the pointer. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f2ee;--fg:#1b1a17;--mute:#76716a;--acc:#3b5bfd;--acc2:#ff7a59;--soft:#e7e3dc}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,280px));gap:18px}@media (max-width:620px){.cards{grid-template-columns:minmax(0,320px)}}
+.card{position:relative;display:block;border-radius:18px;overflow:hidden;color:#fff;text-decoration:none;aspect-ratio:4/5;background:#222;isolation:isolate;text-align:left}
+.media{position:absolute;inset:0;overflow:hidden}.media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.8,.2,1),filter .6s,clip-path .7s cubic-bezier(.6,0,.2,1)}
+.cap{position:absolute;left:16px;right:16px;bottom:14px;z-index:2;display:grid;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}.cap b{font-size:20px;letter-spacing:-.01em}.cap span{font-size:13px;opacity:.85}
+.card::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 50%,rgba(0,0,0,.6));pointer-events:none;transition:opacity .5s}
+@media (prefers-reduced-motion:reduce){.card *,.card::after,.card::before{transition:none!important;animation:none!important}}
+.media img{transform:scale(1.15) translate(calc(var(--px,0) * -14px),calc(var(--py,0) * -14px));transition:transform .3s}.cap{transform:translate(calc(var(--px,0) * 10px),calc(var(--py,0) * 10px))}
+</style>
+</head>
+<body>
+<div class="cards"><a class="card" href="#"><span class="media"><img src="../../public/img/realestate/p4.webp" alt="A modern glass building"></span><span class="cap"><b>Glass house</b><span>New build</span></span></a><a class="card" href="#"><span class="media"><img src="../../public/img/skincare/p3.webp" alt="A perfume bottle"></span><span class="cap"><b>Eau de parfum</b><span>50 ml</span></span></a></div><p class="hint">Hover or tab to a card.</p>
+<script>
+document.querySelectorAll('.card').forEach(c => { c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); c.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5) * 2); c.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5) * 2); }); c.addEventListener('pointerleave', () => { c.style.setProperty('--px', 0); c.style.setProperty('--py', 0); }); });
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meteor Shower Card · Motion Commons</title>
+<!-- Meteor Shower Card. Free to use (MIT). Thin streaks fall diagonally behind a card and never repeat in step. The script only scatters them; CSS does the motion. COUNT sets how many. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0a0d16;--card:#121726;--fg:#eef1fa;--mute:#8e98b4;--edge:#252c42;--acc:#9db4ff}
+body{min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+.card{position:relative;width:min(420px,100%);padding:34px 30px;border-radius:24px;background:var(--card);border:1px solid var(--edge);overflow:hidden;isolation:isolate}
+.card::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(80% 60% at 50% 110%,rgba(157,180,255,.18),transparent)}
+.sky{position:absolute;inset:0;z-index:-1}
+.sky i{position:absolute;top:-10%;left:var(--x);width:var(--l);height:1.5px;border-radius:2px;background:linear-gradient(90deg,var(--acc),transparent);rotate:-215deg;transform-origin:0 50%;opacity:0;animation:fall var(--t) linear var(--d) infinite}
+.sky i::before{content:"";position:absolute;left:-2px;top:-2px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 10px 2px var(--acc)}
+h2{font-size:26px;letter-spacing:-.02em;line-height:1.15} p{color:var(--mute);margin:10px 0 22px}
+a{display:inline-block;font-weight:650;font-size:15px;padding:13px 20px;border-radius:12px;background:var(--fg);color:var(--bg);text-decoration:none}
+a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@keyframes fall{0%{transform:translateX(0);opacity:0}8%{opacity:1}70%{opacity:1}100%{transform:translateX(-620px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sky i{animation:none;opacity:.5;transform:translateX(calc(var(--i) * -40px))}}
+</style>
+</head>
+<body>
+<article class="card"><div class="sky" id="sky" aria-hidden="true"></div>
+  <h2>Night-sky alerts, an hour ahead.</h2><p>Perseid tells you when the cloud will break over your postcode, and which way to face.</p><a href="#">Set my location</a></article>
+<script>
+const COUNT = 16, sky = document.getElementById('sky');
+sky.innerHTML = Array.from({ length: COUNT }, (_, i) => `<i style="--i:${i};--x:${10 + Math.random() * 130}%;--l:${50 + Math.random() * 90}px;--t:${2.5 + Math.random() * 5}s;--d:${-Math.random() * 8}s"></i>`).join('');
+</script>
+</body>
+</html>

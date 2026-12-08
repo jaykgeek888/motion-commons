@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spotlit Headline · Motion Commons</title>
+<!-- Spotlit Headline. Free to use (MIT). A spot of colour follows the pointer through the dark word. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#fbf6e9;--fg:#22201a;--mute:#7a735f;--acc:#e0a100;--acc2:#d6336c;--soft:#f0e6c8}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+h1{font-size:clamp(48px,11vw,130px);line-height:1.05;letter-spacing:-.035em;font-weight:900;background:radial-gradient(circle 120px at var(--mx,50%) var(--my,50%),var(--acc),color-mix(in srgb,var(--fg) 25%,transparent) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+
+@media (prefers-reduced-motion:reduce){h1,h1 *{animation:none!important}}
+</style>
+</head>
+<body>
+<h1>Hot summer</h1><p class="hint">A spot of colour follows the pointer through the dark word.</p>
+<script>
+const h = document.querySelector('h1'); addEventListener('pointermove', e => { const r = h.getBoundingClientRect(); h.style.setProperty('--mx', e.clientX - r.left + 'px'); h.style.setProperty('--my', e.clientY - r.top + 'px'); });
+</script>
+</body>
+</html>

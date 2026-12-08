@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skeleton Loading · Motion Commons</title>
+<!-- Skeleton Loading. Free to use (MIT). Grey placeholder shapes with a light sweep stand in for a card list while it loads, then the real content fades in over them without the layout moving. The placeholders are hidden from screen readers, which hear "Loading" and then "Loaded". Reload replays it. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f2f3f5;--card:#fff;--fg:#17191f;--mute:#747985;--bone:#e6e8ed;--shine:#f5f6f9;--acc:#2d62e6}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:16px;background:var(--bg);color:var(--fg);font:15.5px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+.list{width:min(440px,92vw);display:grid;gap:12px;list-style:none;padding:0}
+.item{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;padding:16px;border-radius:18px;background:var(--card);box-shadow:0 6px 20px rgba(20,25,40,.05)}
+.pic{width:56px;height:56px;border-radius:14px;background:var(--c,var(--bone));display:grid;place-items:center;font-size:24px}
+.item b{display:block} .item span{color:var(--mute);font-size:14px}
+.bone{display:block;border-radius:7px;background:linear-gradient(100deg,var(--bone) 35%,var(--shine) 50%,var(--bone) 65%) 100% 0/300% 100%;animation:sweep 1.4s linear infinite;animation-delay:calc(var(--i) * 120ms)}
+.bone.t{height:14px;width:62%;margin-bottom:9px} .bone.s{height:11px;width:86%} .pic.bone{border-radius:14px}
+.item.real{animation:show .5s both;animation-delay:calc(var(--i) * 80ms)}
+button{font:650 15px/1 inherit;padding:12px 18px;border-radius:11px;border:0;background:var(--fg);color:#fff;cursor:pointer} button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes sweep{to{background-position:0 0}} @keyframes show{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.bone{animation:none}.item.real{animation:none}}
+</style>
+</head>
+<body>
+<ul class="list" id="list" aria-busy="true"></ul>
+<button id="again" type="button">Reload</button><div class="sr" role="status" id="say"></div>
+<script>
+const ROWS = [['🥐', '#fdebd3', 'Almond croissant', 'Baked at 6am · 4 left'], ['🥖', '#f3e6cf', 'Seeded baguette', 'Out of the oven at 11'], ['🍰', '#fbe0e6', 'Rhubarb slice', 'Today only'], ['☕', '#e8ddd2', 'Filter coffee', 'Free refill before 9']];
+const list = document.getElementById('list'), say = document.getElementById('say');
+// Replace with a real request. The placeholders and the real rows share one layout, so nothing shifts.
+const load = () => new Promise(done => setTimeout(() => done(ROWS), 1900));
+async function run(){
+  list.setAttribute('aria-busy', 'true'); say.textContent = 'Loading today\'s bakes';
+  list.innerHTML = ROWS.map((_, i) => `<li class="item" aria-hidden="true" style="--i:${i}"><i class="pic bone"></i><div><i class="bone t"></i><i class="bone s"></i></div></li>`).join('');
+  const rows = await load();
+  list.innerHTML = rows.map(([icon, c, name, note], i) => `<li class="item real" style="--i:${i}"><span class="pic" style="--c:${c}" aria-hidden="true">${icon}</span><div><b>${name}</b><span>${note}</span></div></li>`).join('');
+  list.setAttribute('aria-busy', 'false'); say.textContent = 'Loaded ' + rows.length + ' items';
+}
+document.getElementById('again').onclick = run; run();
+</script>
+</body>
+</html>

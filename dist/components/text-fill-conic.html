@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turning Colour Headline · Motion Commons</title>
+<!-- Turning Colour Headline. Free to use (MIT). A colour wheel turns slowly inside the letters. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef3f0;--fg:#14231c;--mute:#62756b;--acc:#1f9d6b;--acc2:#6a4cff;--soft:#d9e6de}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+h1{font-size:clamp(48px,11vw,130px);line-height:1.05;letter-spacing:-.035em;font-weight:900;background:conic-gradient(from var(--a),var(--acc),var(--acc2),var(--acc));animation:a 5s linear infinite;-webkit-background-clip:text;background-clip:text;color:transparent}
+
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}@keyframes a{to{--a:360deg}}
+@media (prefers-reduced-motion:reduce){h1,h1 *{animation:none!important}}
+</style>
+</head>
+<body>
+<h1>Wildflower</h1><p class="hint">A colour wheel turns slowly inside the letters.</p>
+</body>
+</html>

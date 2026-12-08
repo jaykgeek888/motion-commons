@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scrub Number Fields · Motion Commons</title>
+<!-- Scrub Number Fields. Free to use (MIT). Drag a label left or right and its number follows, with a live preview of the box being shaped. Hold Shift to go ten times faster, or type a number as usual. The arrow keys nudge by one. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#1a1b20;--fg:#eff0f4;--mute:#8a8fa1;--panel:#24262e;--line:#353845;--acc:#ff8a5c}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.wrap{width:min(520px,100%);display:grid;gap:16px}
+.stage{height:260px;border-radius:22px;background:#121318;background-image:radial-gradient(#2a2d38 1px,transparent 1px);background-size:18px 18px;display:grid;place-items:center;overflow:hidden;position:relative}
+.shape{width:calc(var(--w) * 1px);height:calc(var(--h) * 1px);max-width:90%;max-height:90%;border-radius:calc(var(--r) * 1px);transform:rotate(calc(var(--a) * 1deg));background:linear-gradient(135deg,#ff8a5c,#ffcf6b)}
+.stage output{position:absolute;left:14px;bottom:12px;color:var(--mute);font-size:13.5px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fd{display:flex;align-items:center;border-radius:11px;background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--line);overflow:hidden} .fd:focus-within{box-shadow:inset 0 0 0 1.5px var(--acc)} .fd.drag{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.fd label{padding:0 4px 0 11px;color:var(--mute);font-weight:650;font-size:14px;cursor:ew-resize;user-select:none;-webkit-user-select:none;touch-action:none;line-height:42px;flex:none} .fd label:hover,.fd.drag label{color:var(--acc)}
+.fd input{flex:1;min-width:0;width:100%;border:0;background:none;color:var(--fg);font:500 15.5px/1 inherit;padding:0 8px 0 4px;height:42px;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield} .fd input:focus{outline:0} .fd input::-webkit-inner-spin-button{display:none}
+body.scrubbing,body.scrubbing *{cursor:ew-resize!important}
+@media (max-width:440px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="stage" id="stage" style="--w:180;--h:120;--r:24;--a:0"><div class="shape" aria-hidden="true"></div><output id="read"></output></div>
+  <div class="grid" id="grid">
+    <div class="fd"><label for="w" title="Drag to change width">W</label><input id="w" type="number" min="40" max="320" step="1" value="180" aria-label="Width in pixels"></div>
+    <div class="fd"><label for="h" title="Drag to change height">H</label><input id="h" type="number" min="40" max="220" step="1" value="120" aria-label="Height in pixels"></div>
+    <div class="fd"><label for="r" title="Drag to change corner radius">R</label><input id="r" type="number" min="0" max="110" step="1" value="24" aria-label="Corner radius in pixels"></div>
+    <div class="fd"><label for="a" title="Drag to change rotation">A</label><input id="a" type="number" min="-180" max="180" step="1" value="0" aria-label="Rotation in degrees"></div>
+  </div><p class="hint">Drag a letter sideways. Hold Shift for big steps, Alt for fine ones.</p></div>
+<script>
+const stage = document.getElementById('stage'), read = document.getElementById('read');
+function clamp(inp, v){ const lo = +inp.min, hi = +inp.max; return Math.max(lo, Math.min(hi, Math.round(v * 10) / 10)); }
+function apply(){ document.querySelectorAll('#grid input').forEach(i => stage.style.setProperty('--' + i.id, i.value || 0)); const g = id => document.getElementById(id).value; read.textContent = g('w') + ' × ' + g('h') + ', radius ' + g('r') + ', ' + g('a') + '°'; }
+document.querySelectorAll('.fd').forEach(fd => {
+  const lab = fd.querySelector('label'), inp = fd.querySelector('input'); let lastX = null, acc = 0;
+  lab.addEventListener('pointerdown', e => { e.preventDefault(); try { lab.setPointerCapture(e.pointerId); } catch (err) {} lastX = e.clientX; acc = +inp.value || 0; fd.classList.add('drag'); document.body.classList.add('scrubbing'); });
+  lab.addEventListener('pointermove', e => { if (lastX === null) return; const k = e.shiftKey ? 10 : e.altKey ? .1 : 1; acc += (e.clientX - lastX) * k * (+inp.step || 1) * .5; lastX = e.clientX; acc = Math.max(+inp.min, Math.min(+inp.max, acc)); inp.value = clamp(inp, e.altKey ? acc : Math.round(acc)); apply(); });
+  ['pointerup', 'pointercancel'].forEach(t => lab.addEventListener(t, () => { if (lastX === null) return; lastX = null; fd.classList.remove('drag'); document.body.classList.remove('scrubbing'); inp.focus(); }));
+  inp.addEventListener('input', apply);
+  inp.addEventListener('keydown', e => { const d = { PageUp: 10, PageDown: -10 }[e.key]; if (!d) return; e.preventDefault(); inp.value = clamp(inp, (+inp.value || 0) + d); apply(); });
+  inp.addEventListener('blur', () => { inp.value = clamp(inp, +inp.value || 0); apply(); });
+});
+apply();
+</script>
+</body>
+</html>

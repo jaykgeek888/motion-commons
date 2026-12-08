@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silk Fold Gradient · Motion Commons</title>
+<!-- Silk Fold Gradient. Free to use (MIT). A soft WebGL gradient that folds like cloth, in your three colours.
+     Change --silk1..3 in :root (6-digit hex). Put the canvas behind any section. -->
+<style>
+:root{--bg:#f6efe8;--fg:#2a1b2e;--mute:#6b5a6e;--silk1:#f7d9c8;--silk2:#e86f8c;--silk3:#3b3fd6}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.5 Georgia,"Iowan Old Style",serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;background:linear-gradient(160deg,var(--silk1),var(--silk2) 60%,var(--silk3))}
+main{position:relative;min-height:100vh;display:grid;place-items:center;padding:6vh 6vw}
+.sheet{background:rgba(255,250,246,.86);backdrop-filter:blur(14px);border-radius:28px;padding:clamp(28px,5vw,64px);max-width:640px;box-shadow:0 30px 80px rgba(60,20,60,.22)}
+h1{font-size:clamp(34px,5.4vw,68px);line-height:1.02;font-weight:400;letter-spacing:-.02em;text-wrap:balance}
+p{color:var(--mute);margin-top:18px;max-width:42ch;font-family:system-ui,sans-serif;font-size:16px}
+a{display:inline-block;margin-top:26px;font:600 15px/1 system-ui,sans-serif;padding:15px 24px;border-radius:14px;background:var(--fg);color:#fff;text-decoration:none;transition:background .2s}
+a:hover{background:var(--silk3)} a:focus-visible{outline:3px solid var(--silk3);outline-offset:3px}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<main><div class="sheet">
+  <h1>Bedding that gets softer every wash.</h1>
+  <p>Long-staple cotton, woven in small batches and dyed with plants. Sleep on it for 100 nights before you decide.</p>
+  <a href="#">Choose your colour</a>
+</div></main>
+<script>
+const FRAG = `precision highp float;
+uniform vec2 r; uniform float t; uniform vec3 a, b, c;
+float rnd(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){
+  vec2 p = gl_FragCoord.xy / r; p.x *= r.x / r.y;
+  p.y += sin(p.x * 1.5 + t * .25) * .3;                                      // the cloth hangs in a slow wave
+  float f = sin(p.y * 3. + sin(p.x * 2. + t * .3) * 1.2 + t * .2);           // folds
+  vec3 col = mix(a, b, f * .5 + .5);
+  col = mix(col, c, smoothstep(.55, 1., sin(p.y * 6. + p.x * 1.5 + t * .35) * .5 + .5) * .55);
+  col *= .82 + .18 * cos(f * 3.14159);                                       // shade inside each fold
+  col += (rnd(gl_FragCoord.xy) - .5) * .035;                                 // a little grain
+  gl_FragColor = vec4(col, 1.);
+}`;
+const cv = document.getElementById('gl'), gl = cv.getContext('webgl');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+if (gl){
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG));
+  gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const u = n => gl.getUniformLocation(pr, n);
+  gl.uniform3fv(u('a'), rgb(css('--silk1'))); gl.uniform3fv(u('b'), rgb(css('--silk2'))); gl.uniform3fv(u('c'), rgb(css('--silk3')));
+  const size = () => { const k = Math.min(devicePixelRatio, 2) * .75; cv.width = innerWidth * k; cv.height = innerHeight * k; gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(u('r'), cv.width, cv.height); };
+  const draw = now => { gl.uniform1f(u('t'), now / 1000); gl.drawArrays(gl.TRIANGLES, 0, 3); if (!still) requestAnimationFrame(draw); };
+  size(); addEventListener('resize', () => { size(); if (still) draw(3000); });
+  still ? draw(3000) : requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

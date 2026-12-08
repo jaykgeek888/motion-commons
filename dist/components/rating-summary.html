@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rating Summary and Star Input · Motion Commons</title>
+<!-- Rating Summary and Star Input. Free to use (MIT). The average counts up and each star row fills to its share when the block appears. Below, a five-star input fills on hover, keeps your choice, and adds your vote to the totals. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f5f6f8;--fg:#171a21;--mute:#6a7180;--panel:#fff;--acc:#f5a623}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.card{width:min(480px,100%);padding:28px;border-radius:24px;background:var(--panel);box-shadow:0 20px 50px rgba(30,35,60,.09);display:grid;gap:22px}
+.sumr{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
+.avg strong{display:block;font-size:56px;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums} .avg small{color:var(--mute);font-size:14px}
+.stars{position:relative;display:inline-block;font-size:20px;letter-spacing:2px;color:#dfe2e8;line-height:1;margin:6px 0} .stars i{position:absolute;inset:0;width:var(--w,0%);overflow:hidden;color:var(--acc);font-style:normal;white-space:nowrap;transition:width .8s cubic-bezier(.2,.9,.3,1)}
+.rows{display:grid;gap:7px;font-size:14px;color:var(--mute)} .rows div{display:grid;grid-template-columns:14px 1fr 34px;gap:10px;align-items:center}
+.rows span{height:8px;border-radius:8px;background:#eceef2;overflow:hidden} .rows i{display:block;height:100%;border-radius:8px;background:var(--acc);transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform .8s cubic-bezier(.2,.9,.3,1);transition-delay:calc(var(--n) * 70ms)}
+.rows b{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+.rate{border:0;padding:18px 0 0;border-top:1px solid #eceef2;display:grid;gap:10px} .rate legend{float:left;width:100%;font-weight:650;padding:0;margin-bottom:10px}
+.pick{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:4px;clear:both} .pick input{position:absolute;opacity:0}
+.pick label{font-size:36px;line-height:1;color:#dfe2e8;cursor:pointer;transition:color .15s,transform .2s cubic-bezier(.3,1.6,.5,1)}
+.pick label:hover,.pick label:hover ~ label,.pick input:checked ~ label{color:var(--acc)} .pick label:hover{transform:scale(1.15)} .pick input:checked + label{animation:pop .35s cubic-bezier(.3,1.8,.5,1)}
+.pick input:focus-visible + label{outline:3px solid #3b6cf0;outline-offset:2px;border-radius:6px}
+.rate p{color:var(--mute);font-size:14.5px;min-height:22px}
+@keyframes pop{0%{transform:scale(.7)}}
+@media (prefers-reduced-motion:reduce){.stars i,.rows i,.pick label{transition:none;animation:none!important}}
+</style>
+</head>
+<body>
+<section class="card" id="card"><div class="sumr"><div class="avg"><strong id="avg">0.0</strong><div class="stars" aria-hidden="true">★★★★★<i>★★★★★</i></div><small id="cnt"></small></div><div class="rows" id="rows"></div></div>
+  <fieldset class="rate"><legend>How was your stay?</legend><div class="pick" id="pick"></div><p id="msg" role="status">Tap a star to rate.</p></fieldset></section>
+<script>
+const counts = [6, 9, 31, 118, 264], rows = document.getElementById('rows'), pick = document.getElementById('pick'), card = document.getElementById('card'), avgEl = document.getElementById('avg'); let mine = 0, live = false, shown = 0, raf = 0;
+for (let s = 5; s >= 1; s--){ rows.insertAdjacentHTML('beforeend', '<div style="--n:' + (5 - s) + '"><em style="font-style:normal">' + s + '</em><span><i></i></span><b></b></div>'); pick.insertAdjacentHTML('beforeend', '<input type="radio" name="r" id="s' + s + '" value="' + s + '"><label for="s' + s + '"><span class="sr">' + s + (s === 1 ? ' star' : ' stars') + '</span><span aria-hidden="true">★</span></label>'); }
+function render(){
+  const total = counts.reduce((a, b) => a + b, 0), avg = counts.reduce((a, c, i) => a + c * (i + 1), 0) / total;
+  [...rows.children].forEach((r, k) => { const c = counts[4 - k]; r.style.setProperty('--p', live ? c / total : 0); r.lastChild.textContent = Math.round(c / total * 100) + '%'; });
+  card.querySelector('.stars i').style.setProperty('--w', live ? avg / 5 * 100 + '%' : '0%'); document.getElementById('cnt').textContent = total + ' reviews';
+  if (!live) return; const from = shown, t0 = performance.now(); cancelAnimationFrame(raf);
+  (function st(now){ const k = Math.min(1, (now - t0) / 800); shown = from + (avg - from) * (1 - Math.pow(1 - k, 3)); avgEl.textContent = shown.toFixed(1); if (k < 1) raf = requestAnimationFrame(st); })(t0);
+}
+pick.addEventListener('change', e => { if (mine) counts[mine - 1]--; mine = +e.target.value; counts[mine - 1]++; render(); document.getElementById('msg').textContent = ['', 'Sorry to hear that. We will be in touch.', 'Thanks. Tell us what to fix.', 'Thanks for the honest score.', 'Glad you enjoyed it.', 'Wonderful. Thank you!'][mine]; });
+new IntersectionObserver((es, ob) => { if (es[0].isIntersecting){ live = true; render(); ob.disconnect(); } }, { threshold: .3 }).observe(card); render();
+</script>
+</body>
+</html>

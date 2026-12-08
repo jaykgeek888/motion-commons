@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Squish Toggle with Fill · Motion Commons</title>
+<!-- Squish Toggle with Fill. Free to use (MIT). A switch built on a real checkbox: the knob squashes as it lands and the track floods with colour. Keyboard, labels and forms work as normal. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#15121f;--fg:#f4f0ff;--mute:#9e95b8;--acc:#b38cff;--acc2:#5ef2c9;--soft:#251f36}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.list{display:grid;gap:14px;min-width:min(320px,86vw);text-align:left}
+label{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 18px;border-radius:14px;background:color-mix(in srgb,var(--fg) 5%,transparent);cursor:pointer;font-weight:600}
+input{position:absolute;opacity:0;pointer-events:none}
+.sw{position:relative;flex:none;width:58px;height:30px;border-radius:15px;background:var(--soft)}
+.k{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:12px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+input:checked+.sw .k{transform:translateX(28px)}
+input:focus-visible+.sw{outline:3px solid var(--acc);outline-offset:3px}
+input:checked+.sw .k{animation:sq .45s ease-out}input:not(:checked)+.sw .k{animation:sq2 .45s ease-out}@keyframes sq{70%{transform:translateX(28px) scale(.75,1.15)}}@keyframes sq2{70%{transform:translateX(0) scale(.75,1.15)}}.k{transition:transform .3s}
+.sw{transition:background .3s}input:checked+.sw{background:var(--acc)}
+@media (prefers-reduced-motion:reduce){.k,.sw,.k::before,.k::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="list"><label>Wi-Fi<input type="checkbox" role="switch" checked><span class="sw"><span class="k"></span></span></label><label>Bluetooth<input type="checkbox" role="switch"><span class="sw"><span class="k"></span></span></label><label>Do not disturb<input type="checkbox" role="switch"><span class="sw"><span class="k"></span></span></label></div>
+</body>
+</html>

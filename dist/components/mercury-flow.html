@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mercury Flow Hero · Motion Commons</title>
+<!-- Mercury Flow Hero. Free to use (MIT). A WebGL background that looks like slow liquid metal.
+     Change the three metal colours in :root (6-digit hex) and the copy; the shader reads the colours on load. -->
+<style>
+:root{--bg:#0b0d12;--fg:#f4f5f8;--mute:#b9bfcc;--metal1:#10131b;--metal2:#7f8aa8;--metal3:#ffd9c2}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;background:linear-gradient(120deg,var(--metal1),var(--metal2) 55%,var(--metal3))}
+.shade{position:fixed;inset:0;background:radial-gradient(120% 90% at 20% 60%,rgba(8,10,14,.82),rgba(8,10,14,.2) 70%)}
+main{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:8vh 7vw;max-width:880px}
+h1{font-size:clamp(40px,7.2vw,96px);line-height:.98;letter-spacing:-.03em;font-weight:650;text-wrap:balance}
+p{color:var(--mute);max-width:44ch;font-size:clamp(16px,1.5vw,19px)}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+a{font-weight:600;font-size:15px;padding:14px 22px;border-radius:999px;text-decoration:none;color:var(--fg);border:1px solid rgba(255,255,255,.28);transition:background .2s,color .2s}
+a.solid{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+a:hover{background:rgba(255,255,255,.14)} a.solid:hover{background:var(--metal3);border-color:var(--metal3)}
+a:focus-visible{outline:3px solid var(--metal3);outline-offset:3px}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="shade"></div>
+<main>
+  <h1>Shape it once. Ship it everywhere.</h1>
+  <p>Foundry turns one set of brand files into every size, format and screen your team needs.</p>
+  <div class="row"><a class="solid" href="#">Start a free project</a><a href="#">Watch the 2-minute tour</a></div>
+</main>
+<script>
+const FRAG = `precision highp float;
+uniform vec2 r, m; uniform float t; uniform vec3 a, b, c;
+float h(vec2 p){
+  for (float i = 1.; i < 5.; i++){
+    p.x += .55 / i * sin(i * 2.1 * p.y + t * .4 + i * 1.7);
+    p.y += .55 / i * cos(i * 1.8 * p.x + t * .33 + i * .9);
+  }
+  return sin(p.x * 1.6 + p.y * 1.3) * .5 + .5;
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy * 2. - r) / min(r.x, r.y) + (m - .5) * .35;
+  float e = .012, v = h(uv);
+  vec2 g = vec2(h(uv + vec2(e, 0.)) - v, h(uv + vec2(0., e)) - v) / e;      // slope of the surface
+  vec3 n = normalize(vec3(-g * .35, 1.));
+  float f = n.y * .5 + .5 + n.x * .25;                                       // which part of the "room" it reflects
+  vec3 col = mix(a, b, smoothstep(.15, .85, f));
+  col = mix(col, c, pow(smoothstep(.55, 1., sin(f * 9. + v * 4.) * .5 + .5), 3.) * .9);
+  col += pow(max(0., dot(n, normalize(vec3(.4, .6, .7)))), 24.) * .3;
+  gl_FragColor = vec4(col, 1.);
+}`;
+const cv = document.getElementById('gl'), gl = cv.getContext('webgl');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+if (gl){
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG));
+  gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const u = n => gl.getUniformLocation(pr, n);
+  gl.uniform3fv(u('a'), rgb(css('--metal1'))); gl.uniform3fv(u('b'), rgb(css('--metal2'))); gl.uniform3fv(u('c'), rgb(css('--metal3')));
+  const size = () => { const k = Math.min(devicePixelRatio, 2) * .6; cv.width = innerWidth * k; cv.height = innerHeight * k; gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(u('r'), cv.width, cv.height); };
+  let mx = .5, my = .5, tx = .5, ty = .5;
+  addEventListener('pointermove', e => { tx = e.clientX / innerWidth; ty = 1 - e.clientY / innerHeight; });
+  const draw = now => {
+    mx += (tx - mx) * .04; my += (ty - my) * .04;
+    gl.uniform1f(u('t'), now / 1000); gl.uniform2f(u('m'), mx, my);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!still) requestAnimationFrame(draw);
+  };
+  size(); addEventListener('resize', () => { size(); if (still) draw(4000); });
+  still ? draw(4000) : requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

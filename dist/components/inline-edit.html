@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inline Edit Fields · Motion Commons</title>
+<!-- Inline Edit Fields. Free to use (MIT). Text you can edit where it sits, without a separate form. Click a value or its pencil, change it, press Enter to keep it or Esc to put it back. A tick confirms the save and an empty name is refused with a message. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f3f0;--fg:#1c1b19;--mute:#76736c;--panel:#fff;--hit:#f3f1ec;--acc:#2456d8;--bad:#b3261e;--ok:#1f7a4c}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.card{width:min(440px,100%);border-radius:22px;background:var(--panel);box-shadow:0 10px 30px rgba(40,35,20,.08);padding:8px 20px}
+.f{padding:14px 0;border-bottom:1px solid #eeece7;display:grid;gap:4px} .f:last-of-type{border-bottom:0}
+.f label,.f .lb{color:var(--mute);font-size:13.5px;font-weight:550}
+.val{display:flex;align-items:center;gap:8px;width:100%;margin:0 -10px;padding:7px 10px;box-sizing:content-box;border:0;border-radius:10px;background:none;color:var(--fg);font:500 16.5px/1.35 inherit;text-align:left;cursor:text} .val:hover{background:var(--hit)}
+.val svg{width:15px;height:15px;margin-left:auto;flex:none;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .15s} .val:hover svg,.val:focus-visible svg{opacity:1}
+.val .ok{margin-left:0;stroke:var(--ok);stroke-width:2.4;opacity:1;stroke-dasharray:18;stroke-dashoffset:18} .val.saved .ok{animation:tick 1.6s ease forwards} @keyframes tick{15%,80%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.ed{display:flex;gap:6px;flex-wrap:wrap} .ed input{flex:1;min-width:0;font:500 16.5px/1.35 inherit;padding:7px 10px;border-radius:10px;border:1.5px solid var(--acc);color:var(--fg);background:#fff} .ed input[aria-invalid=true]{border-color:var(--bad)}
+.ed button{font:600 14px/1 inherit;padding:0 13px;height:39px;border-radius:10px;border:0;cursor:pointer;background:var(--hit);color:var(--fg)} .ed .sv{background:var(--acc);color:#fff}
+.err{flex-basis:100%;color:var(--bad);font-size:14px}
+@media (prefers-reduced-motion:reduce){.val.saved .ok{animation:none}}
+</style>
+</head>
+<body>
+<div class="card" id="card"></div><p class="hint" id="out" role="status">Click any value to edit it.</p>
+<script>
+const fields = [{ k: 'Display name', v: 'Odile Marchetti', req: true }, { k: 'Email', v: 'odile@harbourkilns.example', type: 'email', req: true }, { k: 'Studio', v: 'Harbour Kilns, Unit 6' }, { k: 'Pronouns', v: 'she / her' }];
+const card = document.getElementById('card'), out = document.getElementById('out');
+const pen = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l.700-3L11 2.700 13.300 5 6 12.300z"/></svg>', ok = '<svg class="ok" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.500 6.500 12 13 4.500"/></svg>';
+function view(row, f, saved){
+  row.innerHTML = '<span class="lb">' + f.k + '</span><button type="button" class="val' + (saved ? ' saved' : '') + '"><span></span>' + ok + pen + '</button>';
+  row.querySelector('.val').setAttribute('aria-label', 'Edit ' + f.k + ': ' + (f.v || 'empty'));
+  row.querySelector('.val span').textContent = f.v || 'Add ' + f.k.toLowerCase(); row.querySelector('.val').addEventListener('click', () => edit(row, f));
+  if (saved) row.querySelector('.val').focus();
+}
+function edit(row, f){
+  const id = 'f' + fields.indexOf(f);
+  row.innerHTML = '<label for="' + id + '">' + f.k + '</label><div class="ed"><input id="' + id + '" type="' + (f.type || 'text') + '" aria-describedby="' + id + 'e"><button type="button" class="sv">Save</button><button type="button" class="cx">Cancel</button><span class="err" id="' + id + 'e"></span></div>';
+  const inp = row.querySelector('input'), err = row.querySelector('.err'); let done = false; inp.value = f.v; inp.focus(); inp.select();
+  const cancel = () => { if (done) return; done = true; view(row, f, false); row.querySelector('.val').focus(); };
+  const save = () => { if (done) return; const v = inp.value.trim(); let msg = '';
+    if (f.req && !v) msg = f.k + ' cannot be empty.'; else if (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) msg = 'Enter an email address like name@example.com.';
+    if (msg){ err.textContent = msg; inp.setAttribute('aria-invalid', 'true'); inp.focus(); return; }
+    done = true; const changed = v !== f.v; f.v = v; view(row, f, changed); if (!changed) row.querySelector('.val').focus(); out.textContent = changed ? f.k + ' saved.' : 'No changes to ' + f.k.toLowerCase() + '.'; };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); save(); } else if (e.key === 'Escape') cancel(); });
+  row.querySelector('.sv').addEventListener('click', save); row.querySelector('.cx').addEventListener('click', cancel);
+  row.addEventListener('focusout', e => { if (!done && !row.contains(e.relatedTarget) && e.relatedTarget) save(); }, { once: false });
+}
+fields.forEach(f => { const row = document.createElement('div'); row.className = 'f'; card.append(row); view(row, f, false); });
+</script>
+</body>
+</html>

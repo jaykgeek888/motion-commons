@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stacking Scroll Cards · Motion Commons</title>
+<!-- Stacking Scroll Cards. Free to use (MIT). Every card sticks near the top of the screen. As the next one slides over it, the one beneath scales down and dims a little, so the pile reads as a deck. Scroll back and it unstacks. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#ece8e1;--fg:#1b1916;--mute:#716c63}
+
+body{background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header,footer{min-height:60vh;display:grid;place-content:center;text-align:center;padding:40px 24px;gap:8px} header h1{font-size:clamp(32px,6vw,60px);letter-spacing:-.03em;line-height:1.05} header p,footer p{color:var(--mute)}
+.stack{max-width:760px;margin:0 auto;padding:0 20px}
+.card{position:sticky;top:calc(6vh + var(--i) * 18px);min-height:62vh;margin-bottom:8vh;border-radius:30px;padding:clamp(24px,5vw,48px);display:flex;flex-direction:column;justify-content:space-between;background:var(--c);color:var(--t,#fff);transform-origin:50% 0;transform:scale(calc(1 - var(--k,0) * .1));filter:brightness(calc(1 - var(--k,0) * .22));box-shadow:0 -10px 40px rgba(30,25,15,.12);will-change:transform}
+.card span{font-weight:650;opacity:.8} .card h2{font-size:clamp(28px,5vw,48px);line-height:1.05;letter-spacing:-.025em;margin-bottom:10px} .card p{max-width:40ch;opacity:.9}
+@media (prefers-reduced-motion:reduce){.card{transform:none;filter:none}}
+</style>
+</head>
+<body>
+<header><h1>How a commission works</h1><p>Scroll down. Each step slides over the last.</p></header>
+<div class="stack" id="stack">
+  <article class="card" style="--i:0;--c:#1f4d3f"><span>Week one</span><div><h2>We talk, you describe the room</h2><p>Photos, measurements and what you want to feel when you walk in. No drawings yet.</p></div></article>
+  <article class="card" style="--i:1;--c:#e06a3b"><span>Week two</span><div><h2>Three sketches, one conversation</h2><p>You pick the direction and we agree timber, finish and price before anything is cut.</p></div></article>
+  <article class="card" style="--i:2;--c:#f0c95a;--t:#2b2205"><span>Weeks three to seven</span><div><h2>Made in the workshop</h2><p>We send a photo every Friday. You are welcome to visit, and to change small things.</p></div></article>
+  <article class="card" style="--i:3;--c:#2b2f4a"><span>Week eight</span><div><h2>Delivered and fitted</h2><p>Two of us bring it, level it and take every scrap of packaging away again.</p></div></article>
+</div>
+<footer><p>That is all four steps.</p></footer>
+<script>
+const cards = [...document.querySelectorAll('.card')]; let queued = false;
+function update(){
+  queued = false;
+  cards.forEach((c, i) => {
+    const next = cards[i + 1]; if (!next){ c.style.setProperty('--k', 0); return; }
+    const a = c.getBoundingClientRect(), b = next.getBoundingClientRect();
+    const k = Math.max(0, Math.min(1, 1 - (b.top - a.top - 18) / (a.height + innerHeight * .08)));   // 0 when the next card is still below, 1 when it sits on top
+    c.style.setProperty('--k', k.toFixed(3));
+  });
+}
+addEventListener('scroll', () => { if (!queued){ queued = true; requestAnimationFrame(update); } }, { passive: true });
+addEventListener('resize', update); update();
+</script>
+</body>
+</html>

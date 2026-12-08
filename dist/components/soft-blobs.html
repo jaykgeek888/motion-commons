@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soft Blob Gradient · Motion Commons</title>
+<!-- Soft Blob Gradient. Free to use (MIT). Four blurred colour blobs drift behind the content; one follows the pointer.
+     CSS does the motion, so it works without JavaScript. Change the blob colours in :root. -->
+<style>
+:root{--bg:#f4f1fb;--fg:#1c1730;--mute:#5f5878;--b1:#ffb199;--b2:#9c8cff;--b3:#7fe3d0;--b4:#ffd76a}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+.blobs{position:fixed;inset:0;filter:blur(70px) saturate(1.15);overflow:hidden}
+.blobs i{position:absolute;width:46vmax;height:46vmax;border-radius:50%;opacity:.8;animation:drift 22s ease-in-out infinite alternate}
+.blobs i:nth-child(1){background:var(--b1);left:-12vmax;top:-14vmax}
+.blobs i:nth-child(2){background:var(--b2);right:-14vmax;top:-6vmax;animation-duration:27s;animation-delay:-8s}
+.blobs i:nth-child(3){background:var(--b3);left:18vmax;bottom:-24vmax;animation-duration:31s;animation-delay:-14s}
+.blobs i:nth-child(4){background:var(--b4);width:26vmax;height:26vmax;left:0;top:0;margin:-13vmax 0 0 -13vmax;animation:none;opacity:.75;
+  transform:translate(var(--x,70vw),var(--y,65vh));transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+@keyframes drift{to{transform:translate(9vmax,7vmax) scale(1.18) rotate(40deg)}}
+/* fine grain so the gradient doesn't band */
+.grain{position:fixed;inset:0;opacity:.22;mix-blend-mode:soft-light;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+main{position:relative;min-height:100vh;display:grid;place-content:center;justify-items:center;text-align:center;gap:20px;padding:6vh 6vw}
+h1{font-size:clamp(38px,6.8vw,92px);line-height:1;letter-spacing:-.035em;font-weight:720;max-width:13ch;text-wrap:balance}
+p{color:var(--mute);max-width:44ch}
+a{margin-top:8px;font-weight:650;font-size:15px;padding:15px 26px;border-radius:999px;background:var(--fg);color:#fff;text-decoration:none;transition:transform .2s,box-shadow .2s}
+a:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(28,23,48,.25)} a:focus-visible{outline:3px solid var(--b2);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.blobs i{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="grain" aria-hidden="true"></div>
+<main>
+  <h1>Notes that sort themselves.</h1>
+  <p>Write it down however it comes out. Pocket files it, links it and brings it back when you need it.</p>
+  <a href="#">Try Pocket free</a>
+</main>
+<script>
+// the small yellow blob trails the pointer; everything else is CSS
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  addEventListener('pointermove', e => { const s = document.documentElement.style; s.setProperty('--x', e.clientX + 'px'); s.setProperty('--y', e.clientY + 'px'); });
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spring Dialog · Motion Commons</title>
+<!-- Spring Dialog. Free to use (MIT). A confirmation dialog that springs up from the button that opened it and drops away when closed, with the page dimming and blurring behind. Built on <dialog>: focus is trapped, Esc closes, and focus goes back to the button. Clicking outside closes it too. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f2f0f6;--card:#fff;--fg:#1a1726;--mute:#746f86;--line:#e3e0ec;--acc:#d43c5c}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px;text-align:center}
+body > p{color:var(--mute);max-width:36ch}
+button{font:650 15px/1 inherit;padding:14px 20px;border-radius:12px;border:0;cursor:pointer;background:var(--fg);color:#fff}
+button.ghost{background:#efedf5;color:var(--fg)} button.danger{background:var(--acc)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 50%,transparent);outline-offset:3px}
+dialog{width:min(400px,calc(100vw - 32px));margin:auto;padding:26px;border:0;border-radius:24px;background:var(--card);color:inherit;text-align:left;box-shadow:0 30px 80px rgba(20,15,50,.3);
+  transform-origin:var(--ox,50%) var(--oy,50%);opacity:0;transform:scale(.6);transition:opacity .2s,transform .2s ease-in}
+dialog.on{opacity:1;transform:none;transition:opacity .2s,transform .5s cubic-bezier(.3,1.5,.4,1)}
+dialog::backdrop{background:rgba(24,18,45,.45);backdrop-filter:blur(4px);opacity:0;transition:opacity .25s} dialog.on::backdrop{opacity:1}
+dialog h2{font-size:22px;letter-spacing:-.02em} dialog p{color:var(--mute);margin:8px 0 22px}
+.row{display:flex;gap:10px;justify-content:flex-end}
+@media (prefers-reduced-motion:reduce){dialog,dialog.on,dialog::backdrop{transition:none}}
+</style>
+</head>
+<body>
+<p id="note">Three drafts are waiting in the bin.</p>
+<button id="open" type="button">Empty the bin</button>
+<dialog id="dlg" aria-labelledby="t" aria-describedby="d">
+  <h2 id="t">Delete three drafts for good?</h2><p id="d">They can't be brought back after this. Your published posts are not affected.</p>
+  <div class="row"><button class="ghost" id="no" type="button">Keep them</button><button class="danger" id="yes" type="button">Delete drafts</button></div>
+</dialog>
+<script>
+const dlg = document.getElementById('dlg'), opener = document.getElementById('open'), note = document.getElementById('note');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function open(){
+  dlg.showModal(); const b = opener.getBoundingClientRect(), d = dlg.getBoundingClientRect();      // grow from the button's centre
+  dlg.style.setProperty('--ox', b.left + b.width / 2 - d.left + 'px'); dlg.style.setProperty('--oy', b.top + b.height / 2 - d.top + 'px');
+  void dlg.offsetWidth; dlg.classList.add('on');
+}
+function shut(result){ dlg.classList.remove('on'); setTimeout(() => { dlg.close(); if (result){ note.textContent = 'The bin is empty.'; opener.disabled = true; opener.style.opacity = .4; } }, still ? 0 : 200); }
+opener.onclick = open; document.getElementById('no').onclick = () => shut(false); document.getElementById('yes').onclick = () => shut(true);
+dlg.addEventListener('cancel', e => { e.preventDefault(); shut(false); });
+dlg.addEventListener('click', e => { if (e.target === dlg) shut(false); });
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Double Tap to Seek · Motion Commons</title>
+<!-- Double Tap to Seek. Free to use (MIT). Double tapping the right or left half of the video skips ten seconds. A soft arc ripples in from that edge with three chevrons lighting in sequence, and quick extra taps add up to twenty, thirty and so on. A single tap shows or hides the controls, and the progress bar can be dragged with a time bubble above the thumb. Drawn inside a phone frame; delete .phone and keep .screen to use it in a real app. Works with touch, mouse and keyboard, and respects reduced motion. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#141519;--scr:#000;--fg:#fff;--mute:#8b90a0;--acc:#ff6b6b;--ink:#eef0f5}
+body{min-height:100vh;display:grid;place-items:center;align-content:center;gap:14px;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.phone{position:relative;width:300px;height:600px;flex:none;border-radius:46px;padding:9px;background:#0c0d10;box-shadow:inset 0 0 0 1.5px #2b2d34,0 34px 70px -28px rgba(0,0,0,.55)}
+.screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--scr);color:var(--fg);isolation:isolate}
+.status{position:absolute;inset:0 0 auto 0;height:42px;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:6px 22px 0;font-size:12.5px;font-weight:650;pointer-events:none}
+.status i{position:relative;width:22px;height:11px;border-radius:3.5px;box-shadow:inset 0 0 0 1.4px currentColor;opacity:.9}
+.status i::after{content:"";position:absolute;inset:2.5px 6px 2.5px 2.5px;border-radius:1.5px;background:currentColor}
+.tip{font-size:13.5px;color:var(--mute);text-align:center;max-width:300px}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.film{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#1b2a4a,#3b2a5a 55%,#0d1220)}
+.film i{position:absolute;border-radius:50%;filter:blur(18px);opacity:.75}
+.film i:nth-child(1){width:170px;height:170px;background:#ff8a5c;left:calc(var(--t)*1px - 60px);top:120px}
+.film i:nth-child(2){width:130px;height:130px;background:#5ce1e6;right:calc(var(--t)*.6px - 40px);top:300px}
+.film i:nth-child(3){width:210px;height:210px;background:#8f6bff;left:40px;bottom:calc(var(--t)*.4px - 90px)}
+.zone{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;pointer-events:none}
+.zone.l{left:0}.zone.r{right:0}
+.zone span{position:absolute;top:10%;bottom:10%;width:160%;border-radius:50%;background:rgba(255,255,255,.16);opacity:0}
+.zone.l span{right:10%}.zone.r span{left:10%}
+.zone.hit span{animation:wash .6s ease-out}
+@keyframes wash{0%{opacity:0;transform:scale(.7)}30%{opacity:1}100%{opacity:0;transform:scale(1)}}
+.zone div{position:absolute;top:50%;left:0;right:0;margin-top:-26px;text-align:center;font-size:13px;font-weight:650;opacity:0;transition:opacity .25s}
+.zone.hit div,.zone.hold div{opacity:1}
+.zone svg{display:block;width:54px;height:22px;margin:0 auto 4px}
+.zone.l svg{transform:scaleX(-1)}
+.zone path{opacity:.3}.zone.hit path{animation:chev .6s}
+.zone path:nth-child(2){animation-delay:.1s}.zone path:nth-child(3){animation-delay:.2s}
+@keyframes chev{30%{opacity:1}}
+.ui{position:absolute;inset:0;transition:opacity .3s;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 30%,transparent 62%,rgba(0,0,0,.7))}
+.hide .ui{opacity:0;pointer-events:none}
+.ui h2{position:absolute;left:18px;top:54px;font-size:16px}.ui small{position:absolute;left:18px;top:78px;color:#c9cbd6;font-size:12.5px}
+.play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center}
+.play svg{width:26px;height:26px}
+.seek{position:absolute;left:18px;right:18px;bottom:44px;height:28px;touch-action:none;cursor:pointer}
+.seek::before{content:"";position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
+.seek u{position:absolute;left:0;top:12px;height:4px;border-radius:2px;background:var(--acc);width:calc(var(--p)*100%)}
+.seek b{position:absolute;left:calc(var(--p)*100%);top:14px;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.seek.grab b{transform:scale(1.5)}
+.seek em{position:absolute;left:calc(var(--p)*100%);top:-22px;transform:translateX(-50%) scale(0);transform-origin:50% 100%;font-style:normal;font-size:12px;font-weight:650;background:#fff;color:#111;padding:2px 7px;border-radius:8px;transition:transform .2s cubic-bezier(.3,1.6,.5,1);font-variant-numeric:tabular-nums}
+.seek.grab em{transform:translateX(-50%)}
+.time{position:absolute;left:18px;right:18px;bottom:22px;display:flex;justify-content:space-between;font-size:12px;font-variant-numeric:tabular-nums;color:#d6d8e2}
+@media (prefers-reduced-motion:reduce){.zone.hit span,.zone.hit path{animation:none}.ui,.seek b,.seek em{transition:none}}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen" id="screen">
+<div class="status"><span>10:08</span><i></i></div>
+<div class="film" id="film" style="--t:0"><i></i><i></i><i></i></div>
+<div class="zone l" id="zl" aria-hidden="true"><span></span><div><svg viewBox="0 0 54 22" fill="#fff"><path d="M4 3l12 8-12 8z"/><path d="M21 3l12 8-12 8z"/><path d="M38 3l12 8-12 8z"/></svg><b></b></div></div>
+<div class="zone r" id="zr" aria-hidden="true"><span></span><div><svg viewBox="0 0 54 22" fill="#fff"><path d="M4 3l12 8-12 8z"/><path d="M21 3l12 8-12 8z"/><path d="M38 3l12 8-12 8z"/></svg><b></b></div></div>
+<div class="ui" id="ui"><h2>Night ferry to Skarholm</h2><small>Episode 3</small>
+  <button class="play" id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="pico" d="M7 4v16l13-8z"/></svg></button>
+  <div class="seek" id="seek" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="272" style="--p:0"><u></u><b></b><em id="tip">0:00</em></div>
+  <div class="time"><span id="tnow">0:00</span><span>4:32</span></div></div>
+<p class="sr" id="say" aria-live="polite"></p>
+</div></div>
+<p class="tip">Double tap the right or left side to skip. Keep tapping to add more</p>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LEN = 272, scr = $('#screen'), film = $('#film'), seek = $('#seek');
+let t = 38, playing = false, timer = 0, idle = 0, tapAt = 0, tapSide = 0, single = 0, streak = 0, streakEnd = 0, grab = false;
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
+function draw(v){
+  t = Math.max(0, Math.min(LEN, v)); seek.style.setProperty('--p', t / LEN); film.style.setProperty('--t', t * 1.4 % 260);
+  $('#tnow').textContent = $('#tip').textContent = fmt(t); seek.setAttribute('aria-valuenow', Math.round(t)); seek.setAttribute('aria-valuetext', `${fmt(t)} of 4:32`);
+}
+function wake(){ scr.classList.remove('hide'); clearTimeout(idle); if (playing) idle = setTimeout(() => scr.classList.add('hide'), 2500); }
+function play(on){
+  playing = on; clearInterval(timer); $('#pico').setAttribute('d', on ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4v16l13-8z'); $('#play').setAttribute('aria-label', on ? 'Pause' : 'Play');
+  if (on) timer = setInterval(() => { if (!grab) draw(t + .25); if (t >= LEN) play(false); }, 250); wake();
+}
+function skip(side){
+  const now = performance.now(); streak = now < streakEnd ? streak + 10 : 10; streakEnd = now + 700; draw(t + side * 10);
+  const z = side > 0 ? $('#zr') : $('#zl'); $('b', z).textContent = `${side > 0 ? '+' : '−'}${streak} seconds`; $('#say').textContent = `${side > 0 ? 'Forward' : 'Back'} ${streak} seconds`;
+  z.classList.remove('hit'); void z.offsetWidth; z.classList.add('hit', 'hold'); clearTimeout(z.t); z.t = setTimeout(() => z.classList.remove('hit', 'hold'), 700);
+}
+function tap(e){
+  if (e.target.closest('button,.seek')) return wake();
+  const r = scr.getBoundingClientRect(), side = e.clientX - r.left > r.width / 2 ? 1 : -1, now = performance.now();
+  if (now < streakEnd && side === tapSide){ clearTimeout(single); return skip(side); }
+  if (now - tapAt < 260 && side === tapSide){ clearTimeout(single); tapAt = 0; return skip(side); }
+  tapAt = now; tapSide = side; clearTimeout(single); single = setTimeout(() => { scr.classList.contains('hide') ? wake() : (scr.classList.add('hide'), clearTimeout(idle)); }, 260);
+}
+scr.addEventListener('click', tap);
+$('#play').onclick = () => play(!playing);
+const to = e => { const r = seek.getBoundingClientRect(); draw((e.clientX - r.left) / r.width * LEN); };
+seek.addEventListener('pointerdown', e => { grab = true; seek.setPointerCapture(e.pointerId); seek.classList.add('grab'); to(e); wake(); });
+seek.addEventListener('pointermove', e => { if (grab){ to(e); wake(); } });
+const drop = () => { grab = false; seek.classList.remove('grab'); };
+seek.addEventListener('pointerup', drop); seek.addEventListener('pointercancel', drop);
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') draw(t + 5); else if (e.key === 'ArrowLeft') draw(t - 5); else if (e.key === ' ' && !e.target.closest('button')) play(!playing); else return;
+  e.preventDefault(); wake();
+});
+draw(t);
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Passcode Pad · Motion Commons</title>
+<!-- Passcode Pad. Free to use (MIT). Each key press fills a dot with a small bounce. A wrong code shakes the row and clears it one dot at a time; the right code pulls the four dots together into a single circle that draws a tick, then the lock screen lifts away. Drawn inside a phone frame; delete .phone and keep .screen to use it in a real app. Works with touch, mouse and keyboard, and respects reduced motion. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#14171f;--scr:#0f1219;--fg:#eef1f8;--mute:#8d96ab;--acc:#7cc4ff;--ink:#e7ebf5}
+body{min-height:100vh;display:grid;place-items:center;align-content:center;gap:14px;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.phone{position:relative;width:300px;height:600px;flex:none;border-radius:46px;padding:9px;background:#0c0d10;box-shadow:inset 0 0 0 1.5px #2b2d34,0 34px 70px -28px rgba(0,0,0,.55)}
+.screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--scr);color:var(--fg);isolation:isolate}
+.status{position:absolute;inset:0 0 auto 0;height:42px;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:6px 22px 0;font-size:12.5px;font-weight:650;pointer-events:none}
+.status i{position:relative;width:22px;height:11px;border-radius:3.5px;box-shadow:inset 0 0 0 1.4px currentColor;opacity:.9}
+.status i::after{content:"";position:absolute;inset:2.5px 6px 2.5px 2.5px;border-radius:1.5px;background:currentColor}
+.tip{font-size:13.5px;color:var(--mute);text-align:center;max-width:300px}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.status{color:#fff}
+.home{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;background:linear-gradient(160deg,#1f3b63,#0f1c33);padding:0 24px}
+.home b{font-size:24px;letter-spacing:-.03em}.home p{color:#b8c6e0;font-size:14px}
+.home button{margin-top:14px;padding:10px 18px;border-radius:99px;border:0;background:#fff;color:#0f1c33;font-weight:650}
+.lock{position:absolute;inset:0;z-index:3;display:grid;justify-items:center;align-content:start;padding-top:74px;background:var(--scr);transition:transform .6s cubic-bezier(.6,0,.2,1)}
+.lock.open{transform:translateY(-102%)}
+.lock h1{font-size:18px;font-weight:600}
+.lock p{height:20px;margin-top:6px;font-size:13px;color:var(--mute)}
+.dots{position:relative;display:flex;gap:16px;margin:18px 0 26px;height:44px;align-items:center}
+.dots i{width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 1.6px var(--mute);transition:transform .45s cubic-bezier(.5,0,.2,1),opacity .3s .15s,background .15s}
+.dots i.on{background:var(--fg);box-shadow:none;animation:pop .32s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.4)}60%{transform:scale(1.25)}}
+.dots.bad{animation:shake .42s}
+@keyframes shake{20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(4px)}}
+.dots.ok i{opacity:0}
+.dots.ok i:nth-child(1){transform:translateX(43.5px)}.dots.ok i:nth-child(2){transform:translateX(14.5px)}.dots.ok i:nth-child(3){transform:translateX(-14.5px)}.dots.ok i:nth-child(4){transform:translateX(-43.5px)}
+.dots svg{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;opacity:0;transform:scale(.4);transition:opacity .25s .3s,transform .45s .3s cubic-bezier(.3,1.5,.5,1)}
+.dots.ok svg{opacity:1;transform:none}
+.dots svg path{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s .55s}
+.dots.ok svg path{stroke-dashoffset:0}
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:14px 20px}
+.pad button{width:64px;height:64px;border-radius:50%;border:0;background:#1c2230;color:var(--fg);font-size:26px;font-weight:500;transition:background .25s,transform .12s}
+.pad button:active,.pad button.hit{background:#3a465f;transform:scale(.94);transition-duration:0s}
+.pad .del{background:none;font-size:14px;font-weight:600;color:var(--mute)}
+.pad .gap{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.lock,.dots i,.dots svg,.dots svg path{transition:none}.dots i.on,.dots.bad{animation:none}}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen" id="screen">
+<div class="status"><span>10:08</span><i></i></div>
+<div class="home"><b>You’re in</b><p>The lock screen lifted away.</p><button type="button" id="relock">Lock again</button></div>
+<div class="lock" id="lock">
+  <h1>Enter passcode</h1><p id="hint">The demo code is 2580</p>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#2fbf71"/><path d="M13 22.5l6 6 12-13" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="pad" id="pad"></div>
+</div>
+<p class="sr" id="say" aria-live="polite"></p>
+</div></div>
+<p class="tip">Type 2580 to unlock, or any other code to see it refuse</p>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CODE = '2580', pad = $('#pad'), dots = $('#dots'), lock = $('#lock'), marks = $$('i', dots);
+pad.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-n="${n}">${n}</button>`).join('') + '<button type="button" class="gap" tabindex="-1" aria-hidden="true"></button><button type="button" data-n="0">0</button><button type="button" class="del" data-n="del" aria-label="Delete last digit">Delete</button>';
+let typed = '', busy = false;
+const paint = () => { marks.forEach((m, i) => m.classList.toggle('on', i < typed.length)); $('#say').textContent = typed.length ? `${typed.length} of 4 digits entered` : ''; };
+function press(n){
+  if (busy || lock.classList.contains('open')) return;
+  const key = $(`[data-n="${n}"]`, pad); key.classList.add('hit'); setTimeout(() => key.classList.remove('hit'), 140);
+  if (n === 'del'){ typed = typed.slice(0, -1); return paint(); }
+  if (typed.length >= 4) return; typed += n; paint();
+  if (typed.length < 4) return; busy = true;
+  if (typed === CODE){
+    setTimeout(() => { dots.classList.add('ok'); $('#hint').textContent = 'Unlocked'; $('#say').textContent = 'Unlocked'; }, 160);
+    setTimeout(() => { lock.classList.add('open'); lock.inert = true; busy = false; $('#relock').focus({ preventScroll: true }); }, calm ? 300 : 1250);
+  } else {
+    setTimeout(() => { dots.classList.add('bad'); $('#hint').textContent = 'Wrong code. Try 2580'; $('#say').textContent = 'Wrong code'; }, 120);
+    setTimeout(() => { dots.classList.remove('bad'); const clear = () => { typed = typed.slice(0, -1); marks[typed.length].classList.remove('on'); typed ? setTimeout(clear, 60) : (busy = false); }; clear(); }, 560);
+  }
+}
+pad.addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) press(b.dataset.n); });
+addEventListener('keydown', e => { if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('del'); });
+$('#relock').onclick = () => { typed = ''; dots.classList.remove('ok'); paint(); $('#hint').textContent = 'The demo code is 2580'; lock.inert = false; lock.classList.remove('open'); };
+</script>
+</body>
+</html>

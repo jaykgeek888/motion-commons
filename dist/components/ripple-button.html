@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ink Ripple Button · Motion Commons</title>
+<!-- Ink Ripple Button. Free to use (MIT). A ripple grows from the press point and fades. It is sized to reach the furthest corner, so it always covers the button. Keyboard presses ripple from the centre. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef1f6;--fg:#141a2a;--mute:#69728a;--acc:#2f5bea;--soft:#dbe3f6}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.row{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+
+.btn{position:relative;overflow:hidden;isolation:isolate;font:600 16px/1 inherit;padding:17px 28px;border:0;border-radius:12px;background:var(--acc);color:#fff;cursor:pointer;transition:transform .15s,box-shadow .2s;box-shadow:0 6px 16px rgba(47,91,234,.28);-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(.98)}
+.btn.soft{background:var(--soft);color:var(--fg);box-shadow:none} .btn.line{background:none;color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.btn.round{width:58px;height:58px;padding:0;border-radius:50%;font-size:26px;font-weight:400}
+.btn:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.ink{position:absolute;z-index:-1;border-radius:50%;background:currentColor;opacity:.3;transform:scale(0);pointer-events:none;animation:ink .6s cubic-bezier(.2,.6,.3,1) forwards}
+.btn:not(.soft):not(.line) .ink{background:#fff}
+@keyframes ink{to{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ink{display:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="row">
+  <button class="btn" type="button">Save changes</button>
+  <button class="btn soft" type="button">Preview</button>
+  <button class="btn line" type="button">Cancel</button>
+  <button class="btn round" type="button" aria-label="Add">+</button>
+</div>
+<p class="hint">Press anywhere on a button.</p>
+<script>
+function spread(b, x, y){
+  const r = b.getBoundingClientRect(), px = x - r.left, py = y - r.top;
+  const d = 2 * Math.max(Math.hypot(px, py), Math.hypot(r.width - px, py), Math.hypot(px, r.height - py), Math.hypot(r.width - px, r.height - py));   // reach the furthest corner
+  const s = document.createElement('span'); s.className = 'ink';
+  s.style.cssText = `width:${d}px;height:${d}px;left:${px - d / 2}px;top:${py - d / 2}px`;
+  b.append(s); s.addEventListener('animationend', () => s.remove());
+}
+document.querySelectorAll('.btn').forEach(b => {
+  b.addEventListener('pointerdown', e => spread(b, e.clientX, e.clientY));
+  b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat){ const r = b.getBoundingClientRect(); spread(b, r.left + r.width / 2, r.top + r.height / 2); } });
+});
+</script>
+</body>
+</html>

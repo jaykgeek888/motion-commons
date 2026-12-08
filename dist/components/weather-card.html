@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animated Weather Card · Motion Commons</title>
+<!-- Animated Weather Card. Free to use (MIT). A forecast card with a drawn scene at the top. Switch the conditions and the sky changes colour, the sun turns, rain falls, snow drifts or stars twinkle, while the temperature counts to its new value. Everything is CSS shapes. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#dfe9f5;--fg:#16202e;--mute:#627089;--panel:#fff;--acc:#16202e}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.card{width:min(340px,100%);border-radius:28px;background:var(--panel);box-shadow:0 20px 50px rgba(30,60,110,.18);overflow:hidden}
+.sky{position:relative;height:190px;background:linear-gradient(var(--s1),var(--s2));transition:--s1 .8s,--s2 .8s;overflow:hidden}
+@property --s1{syntax:"<color>";inherits:true;initial-value:#5fb4f5} @property --s2{syntax:"<color>";inherits:true;initial-value:#bfe3ff}
+[data-w=sun]{--s1:#5fb4f5;--s2:#bfe3ff} [data-w=rain]{--s1:#5d6b80;--s2:#9aa7b8} [data-w=snow]{--s1:#9fb3c8;--s2:#e3ecf5} [data-w=night]{--s1:#0f1838;--s2:#3a3f78}
+.sky > *{position:absolute;opacity:0;transition:opacity .6s}
+.sun{left:50%;top:42px;width:86px;height:86px;margin-left:-43px;border-radius:50%;background:#ffd45a;box-shadow:0 0 0 14px rgba(255,212,90,.25)} .sun::before{content:"";position:absolute;inset:-34px;border-radius:50%;background:repeating-conic-gradient(rgba(255,212,90,.5) 0 8deg,transparent 8deg 30deg);-webkit-mask:radial-gradient(circle,transparent 58px,#000 59px);mask:radial-gradient(circle,transparent 58px,#000 59px);animation:turn 18s linear infinite}
+.cloud{left:50%;top:38px;width:150px;height:52px;margin-left:-75px;border-radius:52px;background:#f4f7fb;box-shadow:0 6px 0 rgba(0,0,0,.06);animation:drift 7s ease-in-out infinite alternate} .cloud::before,.cloud::after{content:"";position:absolute;border-radius:50%;background:inherit} .cloud::before{width:62px;height:62px;left:24px;top:-28px} .cloud::after{width:46px;height:46px;right:26px;top:-18px}
+.fall{inset:80px 0 0 0} .fall i{position:absolute;top:-20px;left:var(--x);animation:fall var(--t) linear infinite;animation-delay:var(--dl)}
+.rain i{width:2px;height:14px;border-radius:2px;background:#dbe8ff} .snowf i{width:7px;height:7px;border-radius:50%;background:#fff;animation-name:snow}
+.moon{left:50%;top:44px;width:74px;height:74px;margin-left:-37px;border-radius:50%;background:#f4efd8;box-shadow:inset -16px -8px 0 #d9d2b4,0 0 40px rgba(244,239,216,.4)}
+.stars{inset:0} .stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;left:var(--x);top:var(--y);animation:twinkle 2.4s ease-in-out infinite;animation-delay:var(--dl)}
+[data-w=sun] .sun,[data-w=rain] .cloud,[data-w=snow] .cloud,[data-w=rain] .rain,[data-w=snow] .snowf,[data-w=night] .moon,[data-w=night] .stars{opacity:1}
+.info{padding:18px 22px 6px;display:flex;justify-content:space-between;align-items:flex-end} .info strong{font-size:54px;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums} .info b{display:block;font-size:17px} .info span{color:var(--mute);font-size:14.5px;text-align:right}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:14px 14px 16px} .seg button{font:600 13.5px/1 inherit;padding:10px 2px;border-radius:10px;border:0;background:#eef2f8;color:var(--mute);cursor:pointer} .seg button[aria-pressed=true]{background:var(--fg);color:#fff}
+@keyframes turn{to{transform:rotate(1turn)}} @keyframes drift{from{transform:translateX(-12px)}to{transform:translateX(12px)}} @keyframes fall{to{transform:translateY(150px)}} @keyframes snow{to{transform:translate(18px,150px)}} @keyframes twinkle{50%{opacity:.2;transform:scale(.6)}}
+@media (prefers-reduced-motion:reduce){.sky *,.sky *::before{animation:none!important}}
+</style>
+</head>
+<body>
+<article class="card" id="card" data-w="sun"><div class="sky" aria-hidden="true"><div class="sun"></div><div class="moon"></div><div class="stars" id="stars"></div><div class="cloud"></div><div class="fall rain" id="rain"></div><div class="fall snowf" id="snow"></div></div>
+  <div class="info" role="status"><div><strong><span id="deg">19</span>°</strong></div><span><b id="cond">Sunny</b><span id="more">Light breeze, UV high</span></span></div>
+  <div class="seg" id="seg" role="group" aria-label="Conditions"><button type="button" data-w="sun" aria-pressed="true">Sun</button><button type="button" data-w="rain" aria-pressed="false">Rain</button><button type="button" data-w="snow" aria-pressed="false">Snow</button><button type="button" data-w="night" aria-pressed="false">Night</button></div></article>
+<script>
+const card = document.getElementById('card'), deg = document.getElementById('deg'), seg = document.getElementById('seg');
+const data = { sun: [19, 'Sunny', 'Light breeze, UV high'], rain: [11, 'Rain', 'Heavy at times until 4 pm'], snow: [-2, 'Snow', '6 cm expected by evening'], night: [8, 'Clear night', 'Good for stargazing'] };
+const bits = (n, f) => Array.from({ length: n }, (_, i) => '<i style="' + f(i) + '"></i>').join('');
+document.getElementById('rain').innerHTML = bits(22, i => '--x:' + (i * 4.6 + Math.random() * 3).toFixed(1) + '%;--t:' + (.5 + Math.random() * .4).toFixed(2) + 's;--dl:-' + Math.random().toFixed(2) + 's');
+document.getElementById('snow').innerHTML = bits(18, i => '--x:' + (i * 5.6 + Math.random() * 3).toFixed(1) + '%;--t:' + (2.4 + Math.random() * 2).toFixed(2) + 's;--dl:-' + (Math.random() * 4).toFixed(2) + 's');
+document.getElementById('stars').innerHTML = bits(16, i => '--x:' + (Math.random() * 96).toFixed(1) + '%;--y:' + (Math.random() * 80).toFixed(1) + '%;--dl:-' + (Math.random() * 2.4).toFixed(2) + 's');
+let shown = 19, raf = 0;
+seg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = data[b.dataset.w]; card.dataset.w = b.dataset.w;
+  [...seg.children].forEach(x => x.setAttribute('aria-pressed', x === b)); document.getElementById('cond').textContent = d[1]; document.getElementById('more').textContent = d[2];
+  cancelAnimationFrame(raf); const from = shown, t0 = performance.now();
+  (function step(now){ const k = Math.min(1, (now - t0) / 600); shown = from + (d[0] - from) * k; deg.textContent = Math.round(shown); if (k < 1) raf = requestAnimationFrame(step); })(t0);
+});
+</script>
+</body>
+</html>

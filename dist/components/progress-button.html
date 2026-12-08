@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Download Progress Button · Motion Commons</title>
+<!-- Download Progress Button. Free to use (MIT). Clicking starts a fill that travels across the button while the label counts the percentage. At the end it turns green and offers the next step. Clicking again mid-way cancels. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef4f1;--fg:#14201b;--mute:#62736b;--acc:#16372b;--fill:#2f8f6b;--ok:#1d9a5f}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+
+.hint{color:var(--mute);font-size:14px}
+.btn{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;gap:12px;min-width:230px;font:600 16px/1 inherit;padding:18px 24px;border:0;border-radius:14px;background:var(--acc);color:#fff;cursor:pointer;transition:background .35s}
+.bar{position:absolute;z-index:-1;inset:0;background:var(--fill);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+.btn.drain .bar{transition:transform .3s}
+.btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn[data-s=run] svg{animation:bob .7s ease-in-out infinite alternate}
+.btn[data-s=done]{background:var(--ok)} .btn[data-s=done] .bar{opacity:0;transition:opacity .3s}
+.lab{font-variant-numeric:tabular-nums;flex:1;text-align:left}
+.btn small{font-size:13px;opacity:.75;font-weight:500}
+.btn:focus-visible{outline:3px solid #3b6cf0;outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes bob{to{transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){.btn[data-s=run] svg{animation:none}}
+</style>
+</head>
+<body>
+<button class="btn" id="dl" type="button" data-s="idle"><span class="bar" role="progressbar" aria-label="Download progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span>
+  <svg viewBox="0 0 20 20" aria-hidden="true"><path id="ic" d="M10 3v10M5.500 9l4.500 4.500L14.500 9M4 17h12"/></svg><span class="lab">Download report</span><small>4.2 MB</small></button>
+<p class="hint">Click to start. Click again to cancel.</p>
+<p class="sr" role="status" id="say"></p>
+<script>
+const dl = document.getElementById('dl'), bar = dl.querySelector('.bar'), lab = dl.querySelector('.lab'), size = dl.querySelector('small'), ic = document.getElementById('ic'), say = document.getElementById('say');
+const arrow = ic.getAttribute('d'), tick = 'M4 10.500l4 4 8-9', LEN = 3200; let t0 = 0, raf = 0;
+function set(p){ dl.style.setProperty('--p', p); bar.setAttribute('aria-valuenow', Math.round(p * 100)); }
+function step(now){
+  const t = Math.min(1, (now - t0) / LEN), p = 1 - Math.pow(1 - t, 2.2);              // fast at first, slower near the end
+  set(p); lab.textContent = Math.round(p * 100) + '%';
+  if (t < 1) raf = requestAnimationFrame(step);
+  else { dl.dataset.s = 'done'; lab.textContent = 'Open file'; size.textContent = ''; ic.setAttribute('d', tick); say.textContent = 'Download finished'; }
+}
+function reset(){ cancelAnimationFrame(raf); dl.dataset.s = 'idle'; lab.textContent = 'Download report'; size.textContent = '4.2 MB'; ic.setAttribute('d', arrow); dl.classList.add('drain'); set(0); setTimeout(() => dl.classList.remove('drain'), 320); }
+dl.addEventListener('click', () => {
+  if (dl.dataset.s === 'idle'){ dl.dataset.s = 'run'; size.textContent = 'Cancel'; say.textContent = 'Download started'; t0 = performance.now(); raf = requestAnimationFrame(step); }
+  else { say.textContent = dl.dataset.s === 'run' ? 'Download cancelled' : ''; reset(); }
+});
+</script>
+</body>
+</html>

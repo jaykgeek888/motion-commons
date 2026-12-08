@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quote with Counting Results · Motion Commons</title>
+<!-- Quote with Counting Results. Free to use (MIT). The quote fades up line by line and the three results count from zero with a thin bar growing under each, once, when the block enters the screen. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#14181d;--fg:#eef1f4;--mute:#93a0ad;--acc:#5fd0c0}
+
+body{min-height:100vh;display:grid;place-content:center;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:40px 24px}
+.blk{display:grid;grid-template-columns:1.2fr .8fr;gap:clamp(28px,6vw,80px);max-width:980px;align-items:center}
+blockquote p{font-size:clamp(24px,3.4vw,38px);line-height:1.22;letter-spacing:-.025em;font-weight:600}
+blockquote span{display:block;opacity:0;transform:translateY(18px);transition:opacity .6s,transform .8s cubic-bezier(.2,.9,.3,1);transition-delay:calc(var(--i) * 110ms)}
+.by{margin-top:22px;color:var(--mute);opacity:0;transition:opacity .6s .5s} .by b{color:var(--fg)} .by a{color:var(--acc);margin-left:10px} .by a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.nums{display:grid;gap:26px} .nums div{position:relative;padding-bottom:16px}
+.nums strong{display:block;font-size:clamp(44px,6vw,68px);letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums} .nums span{color:var(--mute)}
+.nums div::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--acc);transform-origin:0 50%;transform:scaleX(0);transition:transform 1.2s cubic-bezier(.2,.9,.3,1);transition-delay:calc(var(--i) * 150ms)}
+.in blockquote span{opacity:1;transform:none} .in .by{opacity:1} .in .nums div::after{transform:scaleX(1)}
+@media (max-width:760px){.blk{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){blockquote span,.by,.nums div::after{transition:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<section class="blk" id="blk"><div><blockquote><p><span style="--i:0">“We stopped guessing which</span><span style="--i:1">fields needed water, and the</span><span style="--i:2">harvest showed it.”</span></p></blockquote>
+  <p class="by"><b>Tobias Rehn</b>, Rehn Family Orchards <a href="#">Read the story</a></p></div>
+  <div class="nums"><div style="--i:0"><strong data-to="31" data-suf="%">31%</strong><span>less water used</span></div><div style="--i:1"><strong data-to="4.6" data-suf=" t">4.6 t</strong><span>more fruit per hectare</span></div><div style="--i:2"><strong data-to="9" data-suf=" wks">9 wks</strong><span>to pay for itself</span></div></div></section>
+<script>
+const blk = document.getElementById('blk'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+new IntersectionObserver((es, ob) => {
+  if (!es[0].isIntersecting) return; ob.disconnect(); blk.classList.add('in'); if (calm.matches) return;
+  blk.querySelectorAll('strong').forEach((el, i) => { const to = +el.dataset.to, dec = to % 1 ? 1 : 0, t0 = performance.now() + i * 150;
+    (function s(now){ const k = Math.max(0, Math.min(1, (now - t0) / 1200)); el.textContent = (to * (1 - Math.pow(1 - k, 3))).toFixed(dec) + el.dataset.suf; if (k < 1) requestAnimationFrame(s); })(performance.now()); });
+}, { threshold: .35 }).observe(blk);
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Camera Mode Dial · Motion Commons</title>
+<!-- Camera Mode Dial. Free to use (MIT). The camera modes sit on a strip that drags sideways and settles with the nearest one centred. The shutter button redraws itself for the mode: a white disc for photos that flashes the screen, a red disc for video that squares off while recording and starts a timer. Drawn inside a phone frame; delete .phone and keep .screen to use it in a real app. Works with touch, mouse and keyboard, and respects reduced motion. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#17181c;--scr:#0b0c0f;--fg:#fff;--mute:#8e93a0;--acc:#ffd43b;--ink:#f1f2f5}
+body{min-height:100vh;display:grid;place-items:center;align-content:center;gap:14px;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.phone{position:relative;width:300px;height:600px;flex:none;border-radius:46px;padding:9px;background:#0c0d10;box-shadow:inset 0 0 0 1.5px #2b2d34,0 34px 70px -28px rgba(0,0,0,.55)}
+.screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--scr);color:var(--fg);isolation:isolate}
+.status{position:absolute;inset:0 0 auto 0;height:42px;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:6px 22px 0;font-size:12.5px;font-weight:650;pointer-events:none}
+.status i{position:relative;width:22px;height:11px;border-radius:3.5px;box-shadow:inset 0 0 0 1.4px currentColor;opacity:.9}
+.status i::after{content:"";position:absolute;inset:2.5px 6px 2.5px 2.5px;border-radius:1.5px;background:currentColor}
+.tip{font-size:13.5px;color:var(--mute);text-align:center;max-width:300px}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.view{position:absolute;inset:44px 0 176px;overflow:hidden;background:linear-gradient(180deg,#8fc5e8 0 46%,#f4d9a6 46% 52%,#4f8a5b 52% 70%,#2f5d3d 70%)}
+.view::before{content:"";position:absolute;left:38px;top:60px;width:54px;height:54px;border-radius:50%;background:#fff3c4;box-shadow:0 0 40px 12px rgba(255,243,196,.6)}
+.view::after{content:"";position:absolute;right:26px;top:118px;width:0;height:0;border:46px solid transparent;border-bottom:92px solid #3b6b4a;border-top:0}
+.vig,.guide,.flash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s}
+.vig{background:radial-gradient(circle at 50% 55%,transparent 30%,rgba(0,0,0,.7) 80%)}
+.guide{inset:50% 16px auto;height:2px;background:var(--acc)}
+.flash{background:#fff;transition:opacity .35s}
+.portrait .vig,.pano .guide{opacity:1}
+.rec{position:absolute;left:0;right:0;top:54px;z-index:3;display:flex;justify-content:center;align-items:center;gap:6px;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .2s}
+.rec i{width:8px;height:8px;border-radius:50%;background:#ff4d4d;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.live .rec{opacity:1}
+.dial{position:absolute;left:0;right:0;bottom:122px;height:44px;overflow:hidden;touch-action:pan-y;cursor:grab}
+.dial::after{content:"";position:absolute;left:50%;top:2px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--acc)}
+.modes{position:absolute;left:0;top:10px;display:flex;will-change:transform}
+.modes button{width:84px;height:34px;border:0;background:none;color:#b9bdc9;font-size:13px;font-weight:650;transition:color .2s}
+.modes [aria-selected=true]{color:var(--acc)}
+.foot{position:absolute;left:0;right:0;bottom:24px;display:flex;justify-content:space-around;align-items:center;padding:0 22px}
+.foot small{width:44px;height:44px;border-radius:10px;background:#22242b;display:grid;place-items:center;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.shut{width:74px;height:74px;border-radius:50%;border:4px solid #fff;background:none;display:grid;place-items:center;padding:0}
+.shut i{width:58px;height:58px;border-radius:50%;background:#fff;transition:all .28s cubic-bezier(.3,1.4,.5,1)}
+.video .shut i{background:#ff4d4d}.live .shut i{width:28px;height:28px;border-radius:8px}
+.shut.snap i{transform:scale(.82);transition-duration:.08s}
+@media (prefers-reduced-motion:reduce){.shut i,.flash,.vig{transition:none}.rec i{animation:none}}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen" id="screen">
+<div class="status"><span>10:08</span><i></i></div>
+<div class="view" id="view"><span class="vig"></span><span class="guide"></span><span class="flash" id="flash"></span></div>
+<div class="rec" aria-hidden="true"><i></i><span id="clock">0:00</span></div>
+<div class="dial" id="dial"><div class="modes" id="modes" role="tablist" aria-label="Camera mode"></div></div>
+<div class="foot"><small id="shots" aria-label="Photos taken">0</small><button class="shut" id="shut" type="button" aria-label="Take photo"><i></i></button><small aria-hidden="true">1x</small></div>
+<p class="sr" id="say" aria-live="polite"></p>
+</div></div>
+<p class="tip">Drag the mode strip sideways, then press the shutter</p>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// a small spring: moves a value from a to b and calls draw(value) every frame
+function spring(a, b, draw, done, k = 190, d = 24){
+  if (calm){ draw(b); done && done(); return; }
+  let x = a, v = 0, last = performance.now();
+  (function step(now){
+    const dt = Math.min(.032, (now - last) / 1000); last = now;
+    v += (-k * (x - b) - d * v) * dt; x += v * dt;
+    if (Math.abs(x - b) < .3 && Math.abs(v) < .3){ draw(b); done && done(); return; }
+    draw(x); requestAnimationFrame(step);
+  })(last);
+}
+const MODES = ['Time-lapse', 'Video', 'Photo', 'Portrait', 'Pano'], STEP = 84;
+const scr = $('#screen'), dial = $('#dial'), modes = $('#modes'), shut = $('#shut');
+modes.innerHTML = MODES.map((m, i) => `<button type="button" role="tab" data-i="${i}" tabindex="-1">${m}</button>`).join('');
+let at = 2, x = 0, run = 0, live = false, t0 = 0, tick = 0, shots = 0;
+const home = i => dial.clientWidth / 2 - (i + .5) * STEP, film = () => at < 2;
+const place = v => { x = v; modes.style.transform = `translateX(${v}px)`; };
+function stopRec(){ if (!live) return; live = false; clearInterval(tick); scr.classList.remove('live'); shut.setAttribute('aria-label', 'Start recording'); $('#say').textContent = 'Recording stopped'; }
+function pick(i, jump){
+  i = Math.max(0, Math.min(MODES.length - 1, i)); if (i !== at) stopRec(); at = i;
+  $$('button', modes).forEach((b, n) => { b.setAttribute('aria-selected', n === i); b.tabIndex = n === i ? 0 : -1; });
+  scr.classList.toggle('video', film()); scr.classList.toggle('portrait', i === 3); scr.classList.toggle('pano', i === 4);
+  shut.setAttribute('aria-label', film() ? 'Start recording' : 'Take photo');
+  const mine = ++run; jump ? place(home(i)) : spring(x, home(i), v => { if (mine === run) place(v); }, null, 240, 24);
+}
+let drag = null, moved = false;
+dial.addEventListener('pointerdown', e => { run++; drag = { x: e.clientX, s: x }; moved = false; });
+dial.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (!moved && Math.abs(dx) > 5){ moved = true; dial.setPointerCapture(e.pointerId); } if (moved) place(drag.s + dx); });
+const drop = () => { if (!drag) return; drag = null; if (moved) pick(Math.round((dial.clientWidth / 2 - x) / STEP - .5)); setTimeout(() => { moved = false; }, 0); };
+dial.addEventListener('pointerup', drop); dial.addEventListener('pointercancel', drop);
+modes.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !moved) pick(+b.dataset.i); });
+modes.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); pick(at + d); $(`[data-i="${at}"]`, modes).focus({ preventScroll: true }); });
+shut.addEventListener('click', () => {
+  if (film()){
+    if (live) return stopRec();
+    live = true; t0 = Date.now(); scr.classList.add('live'); shut.setAttribute('aria-label', 'Stop recording'); $('#clock').textContent = '0:00'; $('#say').textContent = 'Recording';
+    tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $('#clock').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 250); return;
+  }
+  shut.classList.add('snap'); setTimeout(() => shut.classList.remove('snap'), 110);
+  const f = $('#flash'); f.style.transition = 'none'; f.style.opacity = calm ? 0 : .9; void f.offsetWidth; f.style.transition = ''; f.style.opacity = 0;
+  $('#shots').textContent = ++shots; $('#say').textContent = `Photo ${shots} taken`;
+});
+addEventListener('resize', () => place(home(at)));
+pick(2, true);
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Floating Label Form · Motion Commons</title>
+<!-- Floating Label Form. Free to use (MIT). Labels sit inside each field and float up when you focus or type. Errors appear on leaving a field with a short shake, and the button turns into a tick once everything is valid. Uses the browser's own validation rules (required, type, minlength). -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef2ee;--card:#fff;--fg:#17211b;--mute:#6d7a72;--line:#cfd8d1;--acc:#1f7a54;--bad:#c93b2b}
+body{min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+form{width:min(420px,100%);padding:28px;border-radius:24px;background:var(--card);box-shadow:0 20px 50px rgba(20,40,30,.09);display:grid;gap:16px}
+h2{font-size:24px;letter-spacing:-.02em} form > p{color:var(--mute);margin-top:-8px}
+.f{position:relative}
+.f input,.f textarea{width:100%;font:inherit;color:inherit;padding:24px 14px 9px;border-radius:13px;border:1.5px solid var(--line);background:#fff;outline:0;resize:none;transition:border-color .2s,box-shadow .2s}
+.f label{position:absolute;left:15px;top:17px;color:var(--mute);pointer-events:none;transform-origin:0 0;transition:transform .2s cubic-bezier(.3,1,.4,1),color .2s}
+.f input:focus,.f textarea:focus{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 16%,transparent)}
+.f input:focus + label,.f input:not(:placeholder-shown) + label,.f textarea:focus + label,.f textarea:not(:placeholder-shown) + label{transform:translateY(-10px) scale(.76)}
+.f input:focus + label,.f textarea:focus + label{color:var(--acc)}
+.f.bad input,.f.bad textarea{border-color:var(--bad)} .f.bad label{color:var(--bad)} .f.bad{animation:shake .35s}
+.msg{display:grid;grid-template-rows:0fr;font-size:13.5px;color:var(--bad);transition:grid-template-rows .25s} .msg span{overflow:hidden;padding-left:15px}
+.f.bad .msg{grid-template-rows:1fr} .f.bad .msg span{padding-top:5px}
+button{position:relative;font:650 16px/1 inherit;height:52px;border-radius:13px;border:0;background:var(--fg);color:#fff;cursor:pointer;transition:background .3s}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+button svg{position:absolute;inset:0;margin:auto;width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+form.sent button{background:var(--acc)} form.sent button span{opacity:0} form.sent button svg{stroke-dashoffset:0;transition:stroke-dashoffset .4s .15s}
+[role=status]{min-height:1.4em;color:var(--acc);font-weight:600;font-size:15px;text-align:center}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+@media (prefers-reduced-motion:reduce){.f.bad{animation:none}.f label,.msg{transition:none}}
+</style>
+</head>
+<body>
+<form id="form" novalidate>
+  <h2>Ask about a commission</h2><p>We reply within two working days.</p>
+  <div class="f"><input id="n" name="name" placeholder=" " required minlength="2" autocomplete="name"><label for="n">Your name</label><div class="msg" id="n-e"><span></span></div></div>
+  <div class="f"><input id="e" name="email" type="email" placeholder=" " required autocomplete="email"><label for="e">Email address</label><div class="msg" id="e-e"><span></span></div></div>
+  <div class="f"><textarea id="m" name="message" rows="3" placeholder=" " required minlength="10"></textarea><label for="m">What would you like made?</label><div class="msg" id="m-e"><span></span></div></div>
+  <button type="submit"><span>Send enquiry</span><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7"/></svg></button>
+  <div role="status" id="status"></div>
+</form>
+<script>
+const form = document.getElementById('form'), status = document.getElementById('status');
+const say = el => el.validity.valueMissing ? 'This one is needed.' : el.validity.typeMismatch ? 'That doesn\'t look like an email address.' : el.validity.tooShort ? `A little more, please (at least ${el.minLength} characters).` : '';
+function check(el, shake){
+  const box = el.closest('.f'), text = say(el), msg = box.querySelector('.msg');
+  if (text) msg.firstElementChild.textContent = text;                              // keep the old text while the row closes
+  el.setAttribute('aria-invalid', !!text); text ? el.setAttribute('aria-describedby', msg.id) : el.removeAttribute('aria-describedby');
+  if (text && shake){ box.classList.remove('bad'); void box.offsetWidth; }
+  box.classList.toggle('bad', !!text); return !text;
+}
+const fields = [...form.querySelectorAll('input,textarea')];
+fields.forEach(el => { el.addEventListener('blur', () => { if (el.value) check(el, true); }); el.addEventListener('input', () => { if (el.closest('.f').classList.contains('bad')) check(el); form.classList.remove('sent'); status.textContent = ''; }); });
+form.addEventListener('submit', e => {
+  e.preventDefault(); const bad = fields.filter(el => !check(el, true));
+  if (bad.length) return bad[0].focus();
+  form.classList.add('sent'); status.textContent = 'Sent. Check your inbox for a copy.';          // demo: nothing is posted anywhere
+});
+</script>
+</body>
+</html>

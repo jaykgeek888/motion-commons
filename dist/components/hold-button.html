@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hold to Confirm Button · Motion Commons</title>
+<!-- Hold to Confirm Button. Free to use (MIT). The button fills while it is held and only acts when it is full;
+     letting go early drains it. Works with mouse, touch, Space and Enter. It fires a "confirm" event on the button.
+     data-hold sets the hold time in ms; data-done the text shown after. -->
+<style>
+:root{--bg:#f6f2f0;--fg:#22181a;--mute:#7a6a6c;--danger:#d7263d;--ok:#1f8a5b}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:26px;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+p{color:var(--mute);font-size:15px;min-height:1.5em;text-align:center}
+.row{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.hold{--c:var(--danger);--p:0;position:relative;overflow:hidden;font:650 16px/1 inherit;padding:19px 30px;border-radius:14px;border:1.5px solid var(--c);background:#fff;color:var(--c);
+  cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;transition:transform .15s}
+.hold.ok{--c:var(--ok)}
+.hold::before{content:"";position:absolute;inset:0;background:var(--c);transform-origin:0 50%;transform:scaleX(var(--p))}
+/* two copies of the label: the white one is revealed by the fill */
+.hold span{position:relative;display:block}
+.hold span::after{content:attr(data-t);position:absolute;inset:0;color:#fff;clip-path:inset(-20px calc(100% - var(--w,0px)) -20px -40px)}
+.hold:active{transform:scale(.97)}
+.hold.done{background:var(--c);color:#fff;pointer-events:none}
+.hold.done::before{display:none} .hold.done span::after{display:none}
+.hold:focus-visible{outline:3px solid var(--c);outline-offset:4px}
+</style>
+</head>
+<body>
+<div class="row">
+  <button class="hold" type="button" data-hold="1200" data-done="Project deleted"><span data-t="Hold to delete project">Hold to delete project</span></button>
+  <button class="hold ok" type="button" data-hold="900" data-done="Payment sent"><span data-t="Hold to pay $48.00">Hold to pay $48.00</span></button>
+</div>
+<p id="log" aria-live="polite">Press and hold. Let go early to cancel.</p>
+<script>
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches, log = document.getElementById('log');
+document.querySelectorAll('.hold').forEach(btn => {
+  const span = btn.firstElementChild, label = span.textContent, need = +btn.dataset.hold || 1000;
+  let p = 0, held = false, raf = 0, last = 0;
+  const paint = () => {
+    btn.style.setProperty('--p', p);
+    const b = btn.getBoundingClientRect(), s = span.getBoundingClientRect();
+    btn.style.setProperty('--w', Math.max(0, b.width * p - (s.left - b.left)) + 'px');     // where the fill edge is, inside the label
+  };
+  const tick = now => {
+    const dt = now - last; last = now;
+    p = Math.max(0, Math.min(1, p + (held ? dt / need : -dt / 350)));                      // fills while held, drains faster
+    paint();
+    if (p >= 1) return finish();
+    if (held || p > 0) raf = requestAnimationFrame(tick);
+  };
+  const start = () => { if (btn.classList.contains('done') || held) return; held = true; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); };
+  const stop = () => { held = false; };
+  function finish(){
+    held = false; btn.classList.add('done'); span.textContent = btn.dataset.done; log.textContent = btn.dataset.done + '.';
+    btn.dispatchEvent(new CustomEvent('confirm', { bubbles: true }));
+    setTimeout(() => { btn.classList.remove('done'); span.textContent = label; p = 0; paint(); log.textContent = 'Press and hold. Let go early to cancel.'; }, 2200);   // demo only: reset
+  }
+  btn.addEventListener('pointerdown', e => { btn.setPointerCapture(e.pointerId); start(); });
+  btn.addEventListener('pointerup', stop); btn.addEventListener('pointercancel', stop);
+  btn.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat){ e.preventDefault(); start(); } });
+  btn.addEventListener('keyup', stop); btn.addEventListener('blur', stop);
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  if (still) btn.style.setProperty('transition', 'none');
+});
+</script>
+</body>
+</html>

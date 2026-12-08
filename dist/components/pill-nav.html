@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sliding Pill Nav · Motion Commons</title>
+<!-- Sliding Pill Nav. Free to use (MIT). One pill glides between the links: it previews the link you point at or
+     focus, and rests on the current page (the link with aria-current="page"). It stretches a little while it travels.
+     The pill is measured from the links, so any labels and any number of links work. -->
+<style>
+:root{--bg:#f1eee8;--bar:#fffdf9;--fg:#1c1a16;--mute:#716b5f;--pill:#1c1a16;--on:#fffdf9;--acc:#e0662f}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:26px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 14px}
+nav{position:relative;display:flex;gap:2px;padding:6px;border-radius:999px;background:var(--bar);box-shadow:0 1px 0 rgba(0,0,0,.05),0 14px 34px rgba(40,30,15,.1);max-width:100%;overflow-x:auto;scrollbar-width:none}
+nav a{position:relative;z-index:1;white-space:nowrap;padding:11px 18px;border-radius:999px;text-decoration:none;color:var(--mute);font-weight:550;font-size:15px;transition:color .25s}
+nav a.lit{color:var(--on)}
+nav a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pill{position:absolute;left:0;top:6px;bottom:6px;width:var(--w,0px);border-radius:999px;background:var(--pill);
+  transform:translateX(var(--x,0px));transition:transform .45s cubic-bezier(.3,1.3,.4,1),width .45s cubic-bezier(.3,1.3,.4,1)}
+.pill.snap{transition:none}
+p{color:var(--mute);font-size:15px}
+@media (prefers-reduced-motion:reduce){.pill{transition:none}}
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="Main">
+  <span class="pill" aria-hidden="true"></span>
+  <a href="#" aria-current="page">Shop</a><a href="#">Roasts</a><a href="#">Subscriptions</a><a href="#">Our farms</a><a href="#">Visit</a>
+</nav>
+<p id="where" aria-live="polite">You're on Shop.</p>
+<script>
+const nav = document.getElementById('nav'), pill = nav.querySelector('.pill'), links = [...nav.querySelectorAll('a')], where = document.getElementById('where');
+let current = links.find(a => a.getAttribute('aria-current')) || links[0];
+function move(a, snap){
+  pill.classList.toggle('snap', !!snap);
+  pill.style.setProperty('--x', a.offsetLeft + 'px'); pill.style.setProperty('--w', a.offsetWidth + 'px');
+  links.forEach(l => l.classList.toggle('lit', l === a));
+}
+links.forEach(a => {
+  a.addEventListener('pointerenter', () => move(a));
+  a.addEventListener('focus', () => move(a));
+  a.addEventListener('click', e => {
+    e.preventDefault();                                        // demo only: remove this line to let the links navigate
+    current.removeAttribute('aria-current'); current = a; a.setAttribute('aria-current', 'page'); move(a);
+    where.textContent = `You're on ${a.textContent}.`;
+  });
+});
+nav.addEventListener('pointerleave', () => move(current));
+nav.addEventListener('focusout', e => { if (!nav.contains(e.relatedTarget)) move(current); });
+addEventListener('resize', () => move(current, true));
+document.fonts?.ready.then(() => move(current, true));
+move(current, true);
+</script>
+</body>
+</html>

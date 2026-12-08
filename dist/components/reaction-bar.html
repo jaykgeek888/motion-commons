@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reaction Bar · Motion Commons</title>
+<!-- Reaction Bar. Free to use (MIT). A row of reaction pills under a message. Tapping one adds your reaction: the count rolls up, the emoji bounces and the pill takes a tint to show it is yours. A plus button opens a small tray for adding a reaction nobody has used yet. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f2f0f6;--fg:#1b1924;--mute:#6f6b80;--panel:#fff;--acc:#6a4be0;--mine:#efeaff}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.msg{width:min(460px,100%);padding:20px;border-radius:22px;background:var(--panel);box-shadow:0 12px 32px rgba(40,30,80,.09);display:grid;gap:12px}
+.by{display:flex;gap:10px;align-items:center;font-size:14.5px;color:var(--mute)} .by i{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#6a4be0,#d9577f);flex:none} .by b{color:var(--fg);font-size:15.5px;display:block}
+.msg > p{font-size:17px;line-height:1.45}
+.bar{position:relative;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rx{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 11px 0 9px;border-radius:999px;border:0;background:#f1eff6;color:var(--fg);font:600 14.5px/1 inherit;cursor:pointer;transition:background .2s,box-shadow .2s,transform .3s cubic-bezier(.3,1.5,.5,1),opacity .2s;animation:pop .35s cubic-bezier(.3,1.5,.5,1)}
+.rx[aria-pressed=true]{background:var(--mine);box-shadow:inset 0 0 0 1.5px var(--acc);color:#4a2fc0} .rx.bye{transform:scale(.4);opacity:0}
+.rx .e{font-size:18px;line-height:1;display:inline-block} .rx.hit .e{animation:hop .45s cubic-bezier(.3,1.6,.5,1)}
+.rx .n{display:inline-block;height:1em;overflow:hidden;font-variant-numeric:tabular-nums} .rx .n span{display:block;transition:transform .3s cubic-bezier(.3,1.2,.4,1)} .rx .n span + span{position:absolute;visibility:hidden}
+.rx .n.up span{animation:rollup .3s cubic-bezier(.3,1.2,.4,1)} .rx .n.down span{animation:rolldown .3s cubic-bezier(.3,1.2,.4,1)}
+.add{width:36px;height:36px;border-radius:50%;border:0;background:#f1eff6;cursor:pointer;position:relative;flex:none} .add::before,.add::after{content:"";position:absolute;left:11px;right:11px;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:var(--mute)} .add::after{transform:rotate(90deg)}
+.tray{position:absolute;left:0;bottom:calc(100% + 8px);z-index:3;display:flex;gap:2px;padding:6px;border-radius:16px;background:var(--panel);box-shadow:0 16px 40px rgba(40,30,80,.22),0 0 0 1px rgba(40,30,80,.06);opacity:0;visibility:hidden;transform:translateY(8px) scale(.9);transform-origin:0 100%;transition:opacity .15s,transform .25s cubic-bezier(.3,1.5,.5,1),visibility 0s .15s}
+.tray.on{opacity:1;visibility:visible;transform:none;transition-delay:0s} .tray button{width:40px;height:40px;border:0;border-radius:10px;background:none;font-size:22px;line-height:1;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.6,.5,1)} .tray button:hover,.tray button:focus-visible{background:#f1eff6;transform:scale(1.2)}
+@keyframes pop{from{transform:scale(.5);opacity:0}} @keyframes hop{35%{transform:translateY(-8px) scale(1.35) rotate(-12deg)}} @keyframes rollup{from{transform:translateY(100%)}} @keyframes rolldown{from{transform:translateY(-100%)}}
+@media (prefers-reduced-motion:reduce){.rx,.tray,.tray button{transition:none;animation:none}.rx.hit .e,.rx .n span{animation:none}}
+</style>
+</head>
+<body>
+<article class="msg"><div class="by"><i aria-hidden="true"></i><span><b>Bex Adeyemi</b>Allotment group, 08:14</span></div>
+  <p>First courgette of the year! It is the size of my thumb but I am counting it.</p>
+  <div class="bar" id="bar"><button class="add" id="add" type="button" aria-label="Add a reaction" aria-expanded="false" aria-controls="tray"></button><div class="tray" id="tray" role="group" aria-label="More reactions"></div></div></article>
+<p class="hint" id="out" role="status">Tap a reaction to add yours.</p>
+<script>
+const names = { '🎉': 'party popper', '🥒': 'cucumber', '😂': 'laughing', '❤️': 'heart', '👏': 'clapping', '🌱': 'seedling', '😮': 'surprised', '🙌': 'raised hands' };
+const bar = document.getElementById('bar'), add = document.getElementById('add'), tray = document.getElementById('tray'), out = document.getElementById('out');
+const state = new Map([['🎉', [4, false]], ['🥒', [2, false]], ['😂', [1, false]]]);
+tray.innerHTML = Object.keys(names).map(e => '<button type="button" data-e="' + e + '" aria-label="' + names[e] + '">' + e + '</button>').join('');
+function pill(e){ const b = document.createElement('button'); b.className = 'rx'; b.type = 'button'; b.dataset.e = e; b.innerHTML = '<span class="e" aria-hidden="true">' + e + '</span><span class="n" aria-hidden="true"><span></span></span>'; bar.insertBefore(b, add); return b; }
+function draw(e, dir){
+  const s = state.get(e); let b = bar.querySelector('.rx[data-e="' + e + '"]');
+  if (!s){ if (b){ b.classList.add('bye'); setTimeout(() => b.remove(), 250); } return; }
+  if (!b) b = pill(e); b.classList.remove('bye'); b.setAttribute('aria-pressed', s[1]); b.setAttribute('aria-label', names[e] + ', ' + s[0] + (s[0] === 1 ? ' reaction' : ' reactions') + (s[1] ? ', including yours' : ''));
+  const n = b.querySelector('.n'); n.firstChild.textContent = s[0]; if (dir){ n.classList.remove('up', 'down'); b.classList.remove('hit'); void b.offsetWidth; n.classList.add(dir); if (s[1]) b.classList.add('hit'); }
+}
+function toggle(e){
+  const s = state.get(e) || [0, false]; s[1] = !s[1]; s[0] += s[1] ? 1 : -1; if (s[0] <= 0) state.delete(e); else state.set(e, s);
+  draw(e, s[1] ? 'up' : 'down'); out.textContent = s[1] ? 'You reacted with ' + names[e] + '.' : 'Reaction removed.';
+}
+function show(on, refocus){ tray.classList.toggle('on', on); tray.inert = !on; add.setAttribute('aria-expanded', on); if (on) tray.firstElementChild.focus(); else if (refocus) add.focus(); }
+bar.addEventListener('click', e => { const b = e.target.closest('.rx'); if (b) toggle(b.dataset.e); });
+add.addEventListener('click', () => show(!tray.classList.contains('on')));
+tray.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const em = b.dataset.e, s = state.get(em); show(false, true); if (!s || !s[1]) toggle(em); });
+tray.addEventListener('keydown', e => { const list = [...tray.children], i = list.indexOf(document.activeElement); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); list[(i + (e.key === 'ArrowRight' ? 1 : -1) + list.length) % list.length].focus(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && tray.classList.contains('on')) show(false, true); });
+addEventListener('pointerdown', e => { if (!tray.contains(e.target) && e.target !== add) show(false); });
+tray.inert = true; state.forEach((v, e) => draw(e));
+</script>
+</body>
+</html>

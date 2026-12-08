@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bubble Slider · Motion Commons</title>
+<!-- Bubble Slider. Free to use (MIT). A range slider with a value bubble that rises while you drag, leans back the
+     faster you move, and settles when you stop. The track fills behind the thumb. It is a native range input, so
+     keyboard, touch and screen readers work unchanged. Wrap an <input type="range"> in .bs; data-unit formats the value. -->
+<style>
+:root{--bg:#f4f1ec;--panel:#fff;--fg:#1f1b16;--mute:#7a7167;--track:#e3ddd3;--acc:#1f7a5c}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+.panel{width:min(460px,100%);padding:30px 30px 26px;border-radius:22px;background:var(--panel);box-shadow:0 20px 50px rgba(40,30,15,.1);display:grid;gap:30px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:26px}
+.head label{font-weight:600} .head output{color:var(--mute);font-variant-numeric:tabular-nums}
+.bs{--p:50%;position:relative;height:28px}
+.bs input{position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;outline:0}
+.bs input::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(90deg,var(--acc) var(--p),var(--track) var(--p))}
+.bs input::-moz-range-track{height:8px;border-radius:999px;background:var(--track)}
+.bs input::-moz-range-progress{height:8px;border-radius:999px;background:var(--acc)}
+.bs input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#fff;border:2.5px solid var(--acc);box-shadow:0 3px 10px rgba(0,0,0,.18);transition:transform .15s}
+.bs input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:2.5px solid var(--acc);box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.bs input:active::-webkit-slider-thumb{transform:scale(1.15)}
+.bs input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 28%,transparent)}
+.bs input:focus-visible::-moz-range-thumb{box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 28%,transparent)}
+/* bubble: left edge follows the thumb centre (13px inset at each end) */
+.bub{position:absolute;left:calc(13px + (100% - 26px) * var(--f,.5));bottom:calc(100% + 6px);translate:-50% 0;transform-origin:50% 130%;pointer-events:none;
+  padding:6px 10px;border-radius:10px;background:var(--fg);color:#fff;font-weight:650;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums;
+  opacity:0;transform:rotate(var(--lean,0deg)) scale(.6);transition:opacity .2s,scale .2s}
+.bub::after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--fg)}
+.bs.live .bub{opacity:1;transform:rotate(var(--lean,0deg)) scale(1)}
+@media (prefers-reduced-motion:reduce){.bub{transition:none}}
+</style>
+</head>
+<body>
+<div class="panel">
+  <div><div class="head"><label for="a">Monthly budget</label><output for="a"></output></div>
+    <div class="bs"><input id="a" type="range" min="200" max="5000" step="50" value="1800" data-unit="$"><span class="bub" aria-hidden="true"></span></div></div>
+  <div><div class="head"><label for="b">Roast level</label><output for="b"></output></div>
+    <div class="bs"><input id="b" type="range" min="1" max="10" step="1" value="6" data-unit="/10"><span class="bub" aria-hidden="true"></span></div></div>
+</div>
+<script>
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.bs').forEach(bs => {
+  const input = bs.querySelector('input'), bub = bs.querySelector('.bub'), out = document.querySelector(`output[for="${input.id}"]`);
+  const unit = input.dataset.unit || '', fmt = v => unit === '$' ? '$' + (+v).toLocaleString('en') : v + unit;
+  let lean = 0, vel = 0, lastF = 0, raf = 0, last = 0, hide = 0;
+  const frac = () => (input.value - input.min) / (input.max - input.min);
+  function paint(){ const f = frac(); bs.style.setProperty('--f', f); bs.style.setProperty('--p', f * 100 + '%'); bub.textContent = fmt(input.value); if (out) out.textContent = fmt(input.value); input.setAttribute('aria-valuetext', fmt(input.value)); }
+  function tick(now){                                                   // the bubble leans against the direction of travel, then springs upright
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const f = frac(); vel = (f - lastF) / Math.max(dt, .001); lastF = f;
+    const target = Math.max(-28, Math.min(28, -vel * 34));
+    lean += (target - lean) * Math.min(1, dt * 12);
+    bs.style.setProperty('--lean', lean.toFixed(2) + 'deg');
+    raf = Math.abs(lean) > .05 || Math.abs(target) > .05 ? requestAnimationFrame(tick) : 0;
+  }
+  const show = () => { clearTimeout(hide); bs.classList.add('live'); };
+  const rest = () => { hide = setTimeout(() => bs.classList.remove('live'), 700); };
+  input.addEventListener('input', () => { paint(); show(); rest(); if (!still && !raf){ last = performance.now(); lastF = frac(); raf = requestAnimationFrame(tick); } });
+  input.addEventListener('pointerdown', show); input.addEventListener('focus', show);
+  input.addEventListener('pointerup', rest); input.addEventListener('blur', rest);
+  paint();
+});
+</script>
+</body>
+</html>

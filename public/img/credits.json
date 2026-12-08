@@ -1,0 +1,1186 @@
+{
+ "bakery": {
+  "p0": {
+   "title": "Croissant Coffee",
+   "creator": "PICSELI",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/croissant-coffee-QJJJN8RWGX",
+   "license": "CC0 1.0",
+   "query": "croissant"
+  },
+  "p1": {
+   "title": "Homemade Bread",
+   "creator": "Matt Bango",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/homemade-bread-WOBV6IVUD0",
+   "license": "CC0 1.0",
+   "query": "sourdough bread"
+  },
+  "p2": {
+   "title": "Cupcakes Icing",
+   "creator": "Brian Chan",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/cupcakes-icing-KDOALRLDV8",
+   "license": "CC0 1.0",
+   "query": "cupcake"
+  },
+  "p3": {
+   "title": "Donut Dessert",
+   "creator": "Thomas Kelley",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/donut-dessert-UIFVOYFRW1",
+   "license": "CC0 1.0",
+   "query": "donut"
+  },
+  "p5": {
+   "title": "Free slice rye bread image",
+   "creator": null,
+   "source": "rawpixel",
+   "page": "https://www.rawpixel.com/image/5904327/image-public-domain-food-branch",
+   "license": "CC0 1.0",
+   "query": "rye bread"
+  },
+  "p6": {
+   "title": "Cinnamon Roll",
+   "creator": "Tony Diaz",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/cinnamon-roll-BMYG0AL1YL",
+   "license": "CC0 1.0",
+   "query": "cinnamon roll"
+  },
+  "p7": {
+   "title": "Pie Dessert",
+   "creator": "Kelly Ishmael",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/pie-dessert-4NVN2HAVHV",
+   "license": "CC0 1.0",
+   "query": "lemon tart"
+  },
+  "hero": {
+   "title": "Bread Baguette",
+   "creator": "Krzysztof%20Puszczy%u0144ski",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/bread-baguette-9J9OUZYDZ3",
+   "license": "CC0 1.0",
+   "query": "bakery bread"
+  },
+  "p4": {
+   "title": "Croissants Pastries",
+   "creator": "Daria Nepriakhina",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/croissants-pastries-3D35639910",
+   "license": "CC0 1.0",
+   "query": "pastries"
+  }
+ },
+ "coffee": {
+  "p0": {
+   "title": "Coffee Beans",
+   "creator": "FOCA Stock",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/coffee-beans-W4VEYVACWA",
+   "license": "CC0 1.0",
+   "query": "dark roast coffee beans"
+  },
+  "p1": {
+   "title": "Antique Coffee",
+   "creator": "Tom Swinnen",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/antique-coffee-UKPXEXD4TT",
+   "license": "CC0 1.0",
+   "query": "coffee grinder"
+  },
+  "p2": {
+   "title": "Coffee Beans",
+   "creator": "Negative Space",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/coffee-beans-X2JNLNHCT9",
+   "license": "CC0 1.0",
+   "query": "coffee beans"
+  },
+  "p3": {
+   "title": "Macbook Laptop",
+   "creator": "Lia Leslie",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/macbook-laptop-DWLWL9USBG",
+   "license": "CC0 1.0",
+   "query": "cup of coffee"
+  },
+  "p4": {
+   "title": "Iced Coffee",
+   "creator": "Andrew E Weber",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/iced-coffee-NKM1I7VRK3",
+   "license": "CC0 1.0",
+   "query": "iced coffee"
+  },
+  "p5": {
+   "title": "Espresso Coffee",
+   "creator": "Blake Verdoorn",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/espresso-coffee-RKVW9F72PL",
+   "license": "CC0 1.0",
+   "query": "espresso"
+  },
+  "p6": {
+   "title": "Moka pot, black coffee maker",
+   "creator": null,
+   "source": "rawpixel",
+   "page": "https://www.rawpixel.com/image/6111473/photo-image-public-domain-free-game",
+   "license": "CC0 1.0",
+   "query": "moka pot"
+  },
+  "p7": {
+   "title": "Christmas Gift",
+   "creator": "Travel Photographer",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/christmas-gift-GR1IOWJQEH",
+   "license": "CC0 1.0",
+   "query": "coffee gift"
+  },
+  "hero": {
+   "title": "Coffee Beans",
+   "creator": "Ylanite Koppens",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/coffee-beans-RGTFS21RRA",
+   "license": "CC0 1.0",
+   "query": "coffee roasting"
+  }
+ },
+ "fitness": {
+  "p0": {
+   "title": "Girl Woman",
+   "creator": "Alexandre Vanier",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/girl-woman-EHS7NJY7KT",
+   "license": "CC0 1.0",
+   "query": "barbell"
+  },
+  "p1": {
+   "title": "Man Kettlebell",
+   "creator": "The Lazy Artist Gallery",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/man-kettlebell-RANNCGTVFH",
+   "license": "CC0 1.0",
+   "query": "kettlebell"
+  },
+  "p2": {
+   "title": "Brooklybridge Running",
+   "creator": "Curtis Mac Newton",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/brooklybridge-running-X2Q7LBUF6U",
+   "license": "CC0 1.0",
+   "query": "running"
+  },
+  "p3": {
+   "title": "Girl Woman",
+   "creator": "Scott Webb",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/girl-woman-ZFIQC5CZRP",
+   "license": "CC0 1.0",
+   "query": "gym workout"
+  },
+  "p4": {
+   "title": "Runner Stretching",
+   "creator": "Abigail Keenan",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/runner-stretching-T3JL9DM56G",
+   "license": "CC0 1.0",
+   "query": "stretching"
+  },
+  "p5": {
+   "title": "Fitness Male",
+   "creator": "Direct Media",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/fitness-male-46YBDQQ43I",
+   "license": "CC0 1.0",
+   "query": "personal trainer"
+  },
+  "p6": {
+   "title": "Sauna steam room",
+   "creator": null,
+   "source": "rawpixel",
+   "page": "https://www.rawpixel.com/image/6040755/sauna-steam-room-free-public-domain-cc0-photo",
+   "license": "CC0 1.0",
+   "query": "sauna"
+  },
+  "p7": {
+   "title": "Weights Dumbbells",
+   "creator": "Skitter Photo",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/weights-dumbbells-QP7WI19WFG",
+   "license": "CC0 1.0",
+   "query": "dumbbells"
+  },
+  "hero": {
+   "title": "Girl Gym",
+   "creator": "Khusen Rustamov",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/girl-gym-00RNNUWGLM",
+   "license": "CC0 1.0",
+   "query": "gym"
+  }
+ },
+ "saas": {
+  "p0": {
+   "title": "Google Analytics",
+   "creator": "Negative Space",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/google-analytics-89AZTB8E5H",
+   "license": "CC0 1.0",
+   "query": "laptop analytics"
+  },
+  "p1": {
+   "title": "Team Meeting",
+   "creator": "Startup Stock Photos",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/team-meeting-VQXYE2ZEHC",
+   "license": "CC0 1.0",
+   "query": "team meeting"
+  },
+  "p2": {
+   "title": "Macbook Laptop",
+   "creator": "Wilfred Iven",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/macbook-laptop-RMATTE7HXJ",
+   "license": "CC0 1.0",
+   "query": "computer screen"
+  },
+  "p3": {
+   "title": "Smartphone Mobile",
+   "creator": "Negative Space",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/smartphone-mobile-IU6HNPC2NT",
+   "license": "CC0 1.0",
+   "query": "smartphone"
+  },
+  "p4": {
+   "title": "Whiteboard Post-Itnotes",
+   "creator": "Startup Stock Photos",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/whiteboard-post-itnotes-YR89OQFMT1",
+   "license": "CC0 1.0",
+   "query": "whiteboard"
+  },
+  "p5": {
+   "title": "Laptop Desk",
+   "creator": "Lisa Fotios",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/laptop-desk-JCXQS3IVWD",
+   "license": "CC0 1.0",
+   "query": "laptop desk"
+  },
+  "p6": {
+   "title": "Code Coding",
+   "creator": "Negative Space",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/code-coding-FSPLFPQBCZ",
+   "license": "CC0 1.0",
+   "query": "code"
+  },
+  "p7": {
+   "title": "Keys Padlocks",
+   "creator": "Leeroy",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/keys-padlocks-D5D3B74933",
+   "license": "CC0 1.0",
+   "query": "padlock"
+  },
+  "hero": {
+   "title": "Team Meeting",
+   "creator": "Startup Stock Photos",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/team-meeting-JBW2PXDOL6",
+   "license": "CC0 1.0",
+   "query": "office laptop"
+  }
+ },
+ "fashion": {
+  "p0": {
+   "title": "Woman Dress",
+   "creator": "Valeria Boltneva",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/woman-dress-KDQ60E3BPD",
+   "license": "CC0 1.0",
+   "query": "dress"
+  },
+  "p1": {
+   "title": "People Man",
+   "creator": "Matthew Henry",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/people-man-Y33U47TZA0",
+   "license": "CC0 1.0",
+   "query": "white shirt"
+  },
+  "p2": {
+   "title": "Leatherjacket Scarf",
+   "creator": "Matthew Henry",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/leatherjacket-scarf-FB82X2VFWT",
+   "license": "CC0 1.0",
+   "query": "scarf"
+  },
+  "p3": {
+   "title": "Handbag Leather",
+   "creator": "Harsh Jadav",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/handbag-leather-Z9ESJO45V5",
+   "license": "CC0 1.0",
+   "query": "handbag"
+  },
+  "p4": {
+   "title": "Blue Denim",
+   "creator": "it's me neosiam",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/blue-denim-QBSVGRFT2Y",
+   "license": "CC0 1.0",
+   "query": "trousers"
+  },
+  "p5": {
+   "title": "Formal Coat",
+   "creator": "Clark Street Mercantile",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/formal-coat-G53WADMPZJ",
+   "license": "CC0 1.0",
+   "query": "coat"
+  },
+  "p6": {
+   "title": "People Woman",
+   "creator": "Daria Nepriakhina",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/people-woman-VAJQVU6TXL",
+   "license": "CC0 1.0",
+   "query": "knit sweater"
+  },
+  "p7": {
+   "title": "Skirt Dress",
+   "creator": "Matt Moloney",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/skirt-dress-Y44GYJ9HYI",
+   "license": "CC0 1.0",
+   "query": "skirt"
+  },
+  "hero": {
+   "title": "Fashion Model",
+   "creator": "Afta Putta Gunawan",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/fashion-model-AKOSRTQSHH",
+   "license": "CC0 1.0",
+   "query": "fashion model"
+  }
+ },
+ "realestate": {
+  "p0": {
+   "title": "House Cottage",
+   "creator": "Markus Spiske",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/house-cottage-OVMQDT62DH",
+   "license": "CC0 1.0",
+   "query": "cottage"
+  },
+  "p1": {
+   "title": "Apartment Building",
+   "creator": "Matt Bango",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/apartment-building-2T9NFO4RNI",
+   "license": "CC0 1.0",
+   "query": "apartment building"
+  },
+  "p2": {
+   "title": "Farmhouse Kitchen",
+   "creator": "Matt Bango",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/farmhouse-kitchen-QSX4WH8BDB",
+   "license": "CC0 1.0",
+   "query": "farmhouse"
+  },
+  "p3": {
+   "title": "Living Room",
+   "creator": "Dan Gold",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/living-room-BI0P6D3WL9",
+   "license": "CC0 1.0",
+   "query": "living room"
+  },
+  "p4": {
+   "title": "Architecture Building",
+   "creator": "Expect Best",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/architecture-building-Y9D6WGJ7KF",
+   "license": "CC0 1.0",
+   "query": "terrace house"
+  },
+  "p5": {
+   "title": "Barn Farm",
+   "creator": "Ryan McGuire",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/barn-farm-685E8DF2CE",
+   "license": "CC0 1.0",
+   "query": "barn"
+  },
+  "p6": {
+   "title": "Small storefront door in Porto, Portugal",
+   "creator": "mdburnette",
+   "source": "wordpress",
+   "page": "https://wordpress.org/photos/photo/63562a7aea/",
+   "license": "CC0 1.0",
+   "query": "storefront"
+  },
+  "p7": {
+   "title": null,
+   "creator": null,
+   "source": "rawpixel",
+   "page": "https://www.rawpixel.com/image/6053703/free-public-domain-cc0-photo",
+   "license": "CC0 1.0",
+   "query": "penthouse"
+  },
+  "hero": {
+   "title": "House Exterior",
+   "creator": "Kristin Hardwick",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/house-exterior-N35ZUD3GPW",
+   "license": "CC0 1.0",
+   "query": "house exterior"
+  }
+ },
+ "travel": {
+  "p2": {
+   "title": "Joshuatree Miklyway",
+   "creator": "Casey Kiernan",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/joshuatree-miklyway-KMAGZYGXQ7",
+   "license": "CC0 1.0",
+   "query": "desert night sky"
+  },
+  "p0": {
+   "title": "Tropical Island",
+   "creator": "Joe deSousa",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/tropical-island-HUKJI8AIGZ",
+   "license": "CC0 1.0",
+   "query": "tropical island"
+  },
+  "p1": {
+   "title": "Mountains Fjord",
+   "creator": "Travel Adventures",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/mountains-fjord-G4EWW6PIHV",
+   "license": "CC0 1.0",
+   "query": "fjord"
+  },
+  "p3": {
+   "title": "Rice Terraces Bali",
+   "creator": null,
+   "source": "rawpixel",
+   "page": "https://www.rawpixel.com/image/5968838/rice-terraces-bali",
+   "license": "CC0 1.0",
+   "query": "rice terraces"
+  },
+  "p4": {
+   "title": "Titlis Alps",
+   "creator": "Denis Linine",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/titlis-alps-RSJHQZIRHO",
+   "license": "CC0 1.0",
+   "query": "alpine mountains"
+  },
+  "p5": {
+   "title": "Coastal Road",
+   "creator": "Matt Bango",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/coastal-road-L2KWJHTRIR",
+   "license": "CC0 1.0",
+   "query": "coastal road"
+  },
+  "p6": {
+   "title": "Subway Train",
+   "creator": "Negative Space",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/subway-train-OUEV60QGR4",
+   "license": "CC0 1.0",
+   "query": "train"
+  },
+  "p7": {
+   "title": "Volcano Magma",
+   "creator": "Leeroy",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/volcano-magma-133DBE99C9",
+   "license": "CC0 1.0",
+   "query": "volcano"
+  },
+  "hero": {
+   "title": "Beach Shore",
+   "creator": "Ian Schneider",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/beach-shore-I3QWA2OLLM",
+   "license": "CC0 1.0",
+   "query": "beach"
+  }
+ },
+ "music": {
+  "hero": {
+   "title": "Concert Show",
+   "creator": "Nainoa Shizuru",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/concert-show-5FGWJW4Z5D",
+   "license": "CC0 1.0",
+   "query": "concert crowd"
+  },
+  "p0": {
+   "title": "Vinyl Record",
+   "creator": "Skitter Photo",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/vinyl-record-0NOS06CDVI",
+   "license": "CC0 1.0",
+   "query": "vinyl record"
+  },
+  "p1": {
+   "title": "Electric Guitar",
+   "creator": "Thomas Kelley",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/electric-guitar-SQ2DL1GFQF",
+   "license": "CC0 1.0",
+   "query": "electric guitar"
+  },
+  "p2": {
+   "title": "Concert Show",
+   "creator": "John Price",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/concert-show-4LZRZTD1MC",
+   "license": "CC0 1.0",
+   "query": "concert"
+  },
+  "p3": {
+   "title": "Microphone Audio",
+   "creator": "Maciej Korsan",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/microphone-audio-IQVHQYS3GL",
+   "license": "CC0 1.0",
+   "query": "microphone"
+  },
+  "p4": {
+   "title": "Woman Headphones",
+   "creator": "Burst",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/woman-headphones-NOLZXJLYKF",
+   "license": "CC0 1.0",
+   "query": "headphones"
+  },
+  "p5": {
+   "title": "Cassette Tape",
+   "creator": "Markus Spiske",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/cassette-tape-DSDR544OYZ",
+   "license": "CC0 1.0",
+   "query": "cassette tape"
+  },
+  "p6": {
+   "title": "Crowd People",
+   "creator": "Anthony Delanoix",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/crowd-people-IUJP9OI22I",
+   "license": "CC0 1.0",
+   "query": "stage lights"
+  },
+  "p7": {
+   "title": "man jeans t-shirt playing tall",
+   "creator": null,
+   "source": "rawpixel",
+   "page": "https://www.rawpixel.com/image/3293767/free-photo-image-bongos-apparel-boot",
+   "license": "CC0 1.0",
+   "query": "band t-shirt"
+  }
+ },
+ "skincare": {
+  "p0": {
+   "title": "Dropper bottle, blank retro label",
+   "creator": null,
+   "source": "rawpixel",
+   "page": "https://www.rawpixel.com/image/11515770/dropper-bottle-blank-retro-label",
+   "license": "CC0 1.0",
+   "query": "serum bottle"
+  },
+  "p1": {
+   "title": "Woman Skin",
+   "creator": "Authentic Stock",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/woman-skin-JF6DZWDDO3",
+   "license": "CC0 1.0",
+   "query": "cosmetic cream"
+  },
+  "p2": {
+   "title": "Bath Soap",
+   "creator": "Healthy Living",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/bath-soap-BAP2TUBT3D",
+   "license": "CC0 1.0",
+   "query": "soap bar"
+  },
+  "p3": {
+   "title": "Perfume Bottle",
+   "creator": "Jessica Weiller",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/perfume-bottle-0BZ1W3NNQK",
+   "license": "CC0 1.0",
+   "query": "perfume bottle"
+  },
+  "p4": {
+   "title": "Olive oil bottles",
+   "creator": null,
+   "source": "rawpixel",
+   "page": "https://www.rawpixel.com/image/6037430/photo-image-public-domain-free-olive",
+   "license": "CC0 1.0",
+   "query": "oil bottle"
+  },
+  "p5": {
+   "title": "Man Shaving",
+   "creator": "Direct Media",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/man-shaving-BFASQPNDEK",
+   "license": "CC0 1.0",
+   "query": "face cream"
+  },
+  "p6": {
+   "title": "Free pink homemade lip balm",
+   "creator": null,
+   "source": "rawpixel",
+   "page": "https://www.rawpixel.com/image/5919201/image-public-domain-pink-makeup",
+   "license": "CC0 1.0",
+   "query": "lip balm"
+  },
+  "p7": {
+   "title": "Wellness Cosmetics",
+   "creator": "Authentic Stock",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/wellness-cosmetics-QGRV9ZQ8U6",
+   "license": "CC0 1.0",
+   "query": "cosmetics"
+  },
+  "hero": {
+   "title": "Beauty Skincare",
+   "creator": "Authentic Stock",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/beauty-skincare-LRSAT4NCLS",
+   "license": "CC0 1.0",
+   "query": "skincare"
+  }
+ },
+ "ramen": {
+  "p0": {
+   "title": "Ramen Noodles",
+   "creator": "Foodie Girl",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/ramen-noodles-KKMQPWQK6H",
+   "license": "CC0 1.0",
+   "query": "ramen"
+  },
+  "p1": {
+   "title": "Soft boiled egg for breakfast",
+   "creator": null,
+   "source": "rawpixel",
+   "page": "https://www.rawpixel.com/image/5975073/soft-boiled-egg-for-breakfast",
+   "license": "CC0 1.0",
+   "query": "soft boiled egg"
+  },
+  "p2": {
+   "title": null,
+   "creator": null,
+   "source": "rawpixel",
+   "page": "https://www.rawpixel.com/image/6058587/free-public-domain-cc0-photo",
+   "license": "CC0 1.0",
+   "query": "spicy noodles"
+  },
+  "p3": {
+   "title": "Noodles Soup",
+   "creator": "Krzysztof%20Puszczy%u0144ski",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/noodles-soup-MOCF3JR8J4",
+   "license": "CC0 1.0",
+   "query": "noodle soup"
+  },
+  "p4": {
+   "title": "Free dumpling photo",
+   "creator": null,
+   "source": "rawpixel",
+   "page": "https://www.rawpixel.com/image/5928281/photo-image-public-domain-food-free",
+   "license": "CC0 1.0",
+   "query": "dumplings"
+  },
+  "p5": {
+   "title": "Fried Chicken",
+   "creator": "Andrew Itaga",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/fried-chicken-N18XO4WUZZ",
+   "license": "CC0 1.0",
+   "query": "fried chicken"
+  },
+  "p6": {
+   "title": "Bowl Soup",
+   "creator": "Foodie Girl",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/bowl-soup-WOZ7PQGMMI",
+   "license": "CC0 1.0",
+   "query": "vegetable soup"
+  },
+  "p7": {
+   "title": "Tea Hot",
+   "creator": "Jorge Garcia",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/tea-hot-04E3HNGAKH",
+   "license": "CC0 1.0",
+   "query": "green tea"
+  },
+  "hero": {
+   "title": "People Woman",
+   "creator": "Peter Hershey",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/people-woman-9VQATOJMR2",
+   "license": "CC0 1.0",
+   "query": "ramen"
+  }
+ },
+ "fintech": {
+  "p0": {
+   "title": "Piggy Bank",
+   "creator": "Artsy Crafty",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/piggy-bank-ZLEVSWFWZC",
+   "license": "CC0 1.0",
+   "query": "piggy bank"
+  },
+  "p1": {
+   "title": "Laptop Work",
+   "creator": "Matt Moloney",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/laptop-work-DIHXDJ07WY",
+   "license": "CC0 1.0",
+   "query": "credit card"
+  },
+  "p2": {
+   "title": "Paperwork Desk",
+   "creator": "Matt Moloney",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/paperwork-desk-A5DG6YREVH",
+   "license": "CC0 1.0",
+   "query": "paperwork"
+  },
+  "p3": {
+   "title": "Analytics Charts",
+   "creator": "Negative Space",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/analytics-charts-JVSII4KCCK",
+   "license": "CC0 1.0",
+   "query": "chart"
+  },
+  "p4": {
+   "title": "Money Coins",
+   "creator": "Negative Space",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/money-coins-SDM03P88BO",
+   "license": "CC0 1.0",
+   "query": "coins"
+  },
+  "p5": {
+   "title": "Money Currency",
+   "creator": "Andrew Pons",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/money-currency-ITA18FXIBL",
+   "license": "CC0 1.0",
+   "query": "currency"
+  },
+  "p6": {
+   "title": "Coffee Cafelatte",
+   "creator": "Carli Jean",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/coffee-cafelatte-F9A95133A1",
+   "license": "CC0 1.0",
+   "query": "receipt paper"
+  },
+  "p7": {
+   "title": "Calculator Numbers",
+   "creator": "Negative Space",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/calculator-numbers-Y2GUBQIPXD",
+   "license": "CC0 1.0",
+   "query": "calculator"
+  },
+  "hero": {
+   "title": "Macbook Laptop",
+   "creator": "Negative Space",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/macbook-laptop-UNB7V2H5L4",
+   "license": "CC0 1.0",
+   "query": "laptop finance"
+  }
+ },
+ "education": {
+  "p0": {
+   "title": "People Father",
+   "creator": "Matthew Henry",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/people-father-CIJXEU9VRY",
+   "license": "CC0 1.0",
+   "query": "child reading book"
+  },
+  "p1": {
+   "title": "Working Family",
+   "creator": "Direct Media",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/working-family-VCUXA4VORS",
+   "license": "CC0 1.0",
+   "query": "child computer"
+  },
+  "p2": {
+   "title": "Germ Disease",
+   "creator": "Bango Renders",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/germ-disease-BKGJGBMHPM",
+   "license": "CC0 1.0",
+   "query": "microscope"
+  },
+  "p3": {
+   "title": "Robot Toy",
+   "creator": "James Pond",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/robot-toy-CUJWV4KJTM",
+   "license": "CC0 1.0",
+   "query": "robot toy"
+  },
+  "p4": {
+   "title": "Math Equation",
+   "creator": "Snufkin",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/math-equation-GQ1ZPF01BL",
+   "license": "CC0 1.0",
+   "query": "math"
+  },
+  "p5": {
+   "title": "Kid Child",
+   "creator": "Freestocks.org",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/kid-child-34LMI1479H",
+   "license": "CC0 1.0",
+   "query": "kids art"
+  },
+  "p6": {
+   "title": "Telescope Globe",
+   "creator": "Jay Mantri",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/telescope-globe-9866CDBF0B",
+   "license": "CC0 1.0",
+   "query": "telescope"
+  },
+  "p7": {
+   "title": "Chess Game",
+   "creator": "Lou Levit",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/chess-game-308ED74931",
+   "license": "CC0 1.0",
+   "query": "chess"
+  },
+  "hero": {
+   "title": "Apple Textbooks",
+   "creator": "Michal Jarmoluk",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/apple-textbooks-NAOWFGI5EF",
+   "license": "CC0 1.0",
+   "query": "classroom"
+  }
+ },
+ "yoga": {
+  "p0": {
+   "title": "Woman Exercise",
+   "creator": "sasint",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/woman-exercise-LXIA63985D",
+   "license": "CC0 1.0",
+   "query": "yoga sunrise"
+  },
+  "p1": {
+   "title": "Yoga Pose",
+   "creator": "Aral Tasher",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/yoga-pose-PDCKFINKM5",
+   "license": "CC0 1.0",
+   "query": "yoga pose"
+  },
+  "p2": {
+   "title": "Yoga Meditation",
+   "creator": "Healthy Living",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/yoga-meditation-GG3SROJUUS",
+   "license": "CC0 1.0",
+   "query": "meditation"
+  },
+  "p3": {
+   "title": "Hammocks Trees",
+   "creator": "Leeroy",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/hammocks-trees-AFB41CF89E",
+   "license": "CC0 1.0",
+   "query": "hammock"
+  },
+  "p4": {
+   "title": "Yoga Stretch",
+   "creator": "Christopher Campbell",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/yoga-stretch-IJ5FMCOR7O",
+   "license": "CC0 1.0",
+   "query": "yoga stretch"
+  },
+  "p5": {
+   "title": "Overhead view Tibetan singing bowls",
+   "creator": null,
+   "source": "rawpixel",
+   "page": "https://www.rawpixel.com/image/5918531/image-public-domain-free-meditation",
+   "license": "CC0 1.0",
+   "query": "singing bowl"
+  },
+  "p6": {
+   "title": "Woman Yoga",
+   "creator": "Bruce Mars",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/woman-yoga-NK0FIGBQJM",
+   "license": "CC0 1.0",
+   "query": "yoga mat"
+  },
+  "hero": {
+   "title": "Taichee Yoga",
+   "creator": "Patrick Hendry",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/taichee-yoga-D8SW90PLFX",
+   "license": "CC0 1.0",
+   "query": "yoga"
+  },
+  "p7": {
+   "title": "Wood Logs",
+   "creator": "Olivier Guillard",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/wood-logs-HJAYJG4OLY",
+   "license": "CC0 1.0",
+   "query": "forest cabin"
+  }
+ },
+ "gaming": {
+  "p0": {
+   "title": "Free knight armor image",
+   "creator": null,
+   "source": "rawpixel",
+   "page": "https://www.rawpixel.com/image/5912229/image-public-domain-free-metal",
+   "license": "CC0 1.0",
+   "query": "knight armor"
+  },
+  "p1": {
+   "title": "Lâvta (lute)",
+   "creator": "themet",
+   "source": "rawpixel",
+   "page": "https://www.rawpixel.com/image/9086565/lavta-lute",
+   "license": "CC0 1.0",
+   "query": "lute"
+  },
+  "p2": {
+   "title": "owl open book rectangle center;",
+   "creator": null,
+   "source": "rawpixel",
+   "page": "https://www.rawpixel.com/image/7651088/image-book-vintage-art",
+   "license": "CC0 1.0",
+   "query": "hooded figure"
+  },
+  "p3": {
+   "title": "Candle, hands, magic, ceremony,",
+   "creator": "El Stadnik",
+   "source": "wordpress",
+   "page": "https://wordpress.org/photos/photo/2966264f29/",
+   "license": "CC0 1.0",
+   "query": "candle magic"
+  },
+  "p4": {
+   "title": "Grey Stone",
+   "creator": "Huney Co",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/grey-stone-RS9VQHBKMO",
+   "license": "CC0 1.0",
+   "query": "stone"
+  },
+  "p5": {
+   "title": "Headphones Razer",
+   "creator": "Lan Lanister",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/headphones-razer-6V6MOT4IDD",
+   "license": "CC0 1.0",
+   "query": "gaming headphones"
+  },
+  "p6": {
+   "title": "Books Reading",
+   "creator": "Milomir Topic",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/books-reading-PFDHUN2MLE",
+   "license": "CC0 1.0",
+   "query": "art book"
+  },
+  "p7": {
+   "title": "Game Controller",
+   "creator": "50Fish",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/game-controller-B3FJDNOAMI",
+   "license": "CC0 1.0",
+   "query": "game controller"
+  },
+  "hero": {
+   "title": "Video Games",
+   "creator": "JESHOOTS.com",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/video-games-YU7ENGR6EK",
+   "license": "CC0 1.0",
+   "query": "video game"
+  }
+ },
+ "florist": {
+  "p0": {
+   "title": "Tulips Flowers",
+   "creator": "Alisa Anton",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/tulips-flowers-U5LYW9UWS0",
+   "license": "CC0 1.0",
+   "query": "tulips"
+  },
+  "p1": {
+   "title": "Wildflowers Fields",
+   "creator": "Skitter Photo",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/wildflowers-fields-D28798757A",
+   "license": "CC0 1.0",
+   "query": "wildflowers"
+  },
+  "p2": {
+   "title": "Flower Vase",
+   "creator": "PICSELI",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/flower-vase-TKT8BUD2H6",
+   "license": "CC0 1.0",
+   "query": "flower vase"
+  },
+  "p3": {
+   "title": "Eucalyptus leaves",
+   "creator": null,
+   "source": "rawpixel",
+   "page": "https://www.rawpixel.com/image/3301456/free-photo-image-acanthaceae-annonaceae-blossom",
+   "license": "CC0 1.0",
+   "query": "eucalyptus leaves"
+  },
+  "p4": {
+   "title": "Peony Flower",
+   "creator": "Nature's Beauty",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/peony-flower-CD0IFRUBA1",
+   "license": "CC0 1.0",
+   "query": "peonies"
+  },
+  "p5": {
+   "title": "Christmas Wreath",
+   "creator": "Dave Meier",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/christmas-wreath-1D6D6105AE",
+   "license": "CC0 1.0",
+   "query": "wreath"
+  },
+  "p6": {
+   "title": "Bouquet Flowers",
+   "creator": "Paulina Lohunko",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/bouquet-flowers-I5U0KA81R5",
+   "license": "CC0 1.0",
+   "query": "bouquet"
+  },
+  "p7": {
+   "title": "Potted Plants",
+   "creator": "Burst",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/potted-plants-JOHHVIOMIW",
+   "license": "CC0 1.0",
+   "query": "potted plant"
+  },
+  "hero": {
+   "title": "Flower Shop",
+   "creator": "Studio 7042",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/flower-shop-IV7EK6TSJS",
+   "license": "CC0 1.0",
+   "query": "flower shop"
+  }
+ },
+ "pets": {
+  "p0": {
+   "title": null,
+   "creator": null,
+   "source": "rawpixel",
+   "page": "https://www.rawpixel.com/image/5934703/photo-image-team-ball",
+   "license": "CC0 1.0",
+   "query": "dog chew"
+  },
+  "p1": {
+   "title": "Animals Puppy",
+   "creator": "Torsten Dettlaff",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/animals-puppy-OOH59BAHBL",
+   "license": "CC0 1.0",
+   "query": "dog paw"
+  },
+  "p2": {
+   "title": "Dog Pet",
+   "creator": "Andrew Pons",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/dog-pet-JVSG0V22X6",
+   "license": "CC0 1.0",
+   "query": "dog ball"
+  },
+  "p3": {
+   "title": "Bitsy paper doll dog accessories",
+   "creator": null,
+   "source": "rawpixel",
+   "page": "https://www.rawpixel.com/image/8905591/image-paper-vintage-public-domain",
+   "license": "CC0 1.0",
+   "query": "dog bowl"
+  },
+  "p4": {
+   "title": "Dog Cat",
+   "creator": "Krista Mangulsone",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/dog-cat-YNI4E0XAAS",
+   "license": "CC0 1.0",
+   "query": "cat"
+  },
+  "p5": {
+   "title": "Dog Sleeping",
+   "creator": "Patrycja Tomaszczyk",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/dog-sleeping-824XB7BXYU",
+   "license": "CC0 1.0",
+   "query": "dog toy"
+  },
+  "p6": {
+   "title": "Pug Dog",
+   "creator": "Matthew Henry",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/pug-dog-RM97YA77HX",
+   "license": "CC0 1.0",
+   "query": "dog bed"
+  },
+  "p7": {
+   "title": "Dog Walking",
+   "creator": "Humphrey",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/dog-walking-LYSHCOBXLO",
+   "license": "CC0 1.0",
+   "query": "dog walk"
+  },
+  "hero": {
+   "title": "Pug Dog",
+   "creator": "Matthew Henry",
+   "source": "stocksnap",
+   "page": "https://stocksnap.io/photo/pug-dog-JHPVE3XLUE",
+   "license": "CC0 1.0",
+   "query": "dog"
+  }
+ }
+}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spinning Letters · Motion Commons</title>
+<!-- Spinning Letters. Free to use (MIT). Letters spin round one after another on hover. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#15121f;--fg:#f4f0ff;--mute:#9e95b8;--acc:#b38cff;--acc2:#5ef2c9;--soft:#251f36}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+h1{font-size:clamp(44px,10vw,110px);line-height:1;letter-spacing:-.03em;cursor:default;white-space:nowrap}
+h1 span{display:inline-block}
+h1:hover span{animation:r .6s calc(var(--i) * 40ms) cubic-bezier(.3,.9,.3,1)}@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<h1 data-t="Tide tables" aria-label="Tide tables"><span aria-hidden="true" style="display:contents"><span style="--i:0">T</span><span style="--i:1">i</span><span style="--i:2">d</span><span style="--i:3">e</span> <span style="--i:5">t</span><span style="--i:6">a</span><span style="--i:7">b</span><span style="--i:8">l</span><span style="--i:9">e</span><span style="--i:10">s</span></span></h1><p class="hint">Point at the headline.</p>
+</body>
+</html>

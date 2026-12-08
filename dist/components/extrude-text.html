@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Extruded Shadow Type · Motion Commons</title>
+<!-- Extruded Shadow Type. Free to use (MIT). Poster-style block lettering. A stack of hard shadows gives the letters depth, and the stack swings to point away from the pointer, as if you were moving a lamp around the word. With no pointer it sits at a default angle. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#ffd84d;--fg:#fff;--mute:#6b5600;--acc:#1d1a10;--side:#e4421f}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn{font:650 15px/1 inherit;padding:13px 20px;border-radius:999px;border:0;background:var(--fg);color:var(--bg);cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+h1{font-size:clamp(64px,17vw,220px);line-height:.86;letter-spacing:-.04em;font-weight:900;text-align:center;color:var(--fg);-webkit-text-stroke:2px var(--acc);paint-order:stroke fill;user-select:none;padding:.1em .2em .25em;touch-action:pan-y}
+.hint{color:var(--mute)}
+</style>
+</head>
+<body>
+<h1 id="h">BIG<br>SALE</h1>
+<p class="hint">Move the pointer around the word.</p>
+<script>
+const h = document.getElementById('h'), calm = matchMedia('(prefers-reduced-motion:reduce)'), N = 16;
+let x = .7, y = .7, tx = .7, ty = .7, raf = 0;
+function paint(){
+  const step = Math.max(1, h.offsetWidth / 420), parts = [];
+  for (let i = 1; i <= N; i++) parts.push((x * i * step).toFixed(1) + 'px ' + (y * i * step).toFixed(1) + 'px 0 ' + (i === N ? '#1d1a10' : '#e4421f'));
+  parts.push((x * N * step * 1.6).toFixed(1) + 'px ' + (y * N * step * 1.6).toFixed(1) + 'px ' + (14 * step).toFixed(0) + 'px rgba(60,40,0,.35)');
+  h.style.textShadow = parts.join(',');
+}
+function tick(){ x += (tx - x) * .12; y += (ty - y) * .12; paint(); raf = Math.abs(tx - x) + Math.abs(ty - y) > .002 ? requestAnimationFrame(tick) : 0; }
+addEventListener('pointermove', e => {
+  if (calm.matches) return; const r = h.getBoundingClientRect(), dx = (r.left + r.width / 2 - e.clientX) / (innerWidth / 2), dy = (r.top + r.height / 2 - e.clientY) / (innerHeight / 2);
+  tx = Math.max(-1, Math.min(1, dx)); ty = Math.max(-1, Math.min(1, dy)); if (!raf) raf = requestAnimationFrame(tick);       // the shadow points away from the pointer
+});
+addEventListener('resize', paint); paint();
+</script>
+</body>
+</html>

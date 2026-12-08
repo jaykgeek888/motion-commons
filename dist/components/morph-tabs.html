@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morph Tabs · Motion Commons</title>
+<!-- Morph Tabs. Free to use (MIT). An underline slides and stretches to the chosen tab; the panel below slides in
+     from the side you moved towards while the box smoothly changes height to fit. Follows the standard tab pattern:
+     arrow keys move between tabs, Home and End jump, and only the active tab is in the Tab order. -->
+<style>
+:root{--bg:#f4f2ed;--panel:#fff;--fg:#1b1d1a;--mute:#6f736b;--line:#e0ded6;--acc:#256d4f}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;padding:28px 20px}
+.tabs{width:min(600px,100%);background:var(--panel);border-radius:22px;box-shadow:0 20px 50px rgba(30,35,20,.1);overflow:hidden}
+[role=tablist]{position:relative;display:flex;gap:4px;padding:8px 14px 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+[role=tab]{font:600 15px/1 inherit;padding:14px 14px 16px;border:0;background:none;color:var(--mute);cursor:pointer;white-space:nowrap;border-radius:8px 8px 0 0;transition:color .25s}
+[role=tab]:hover{color:var(--fg)} [role=tab][aria-selected=true]{color:var(--acc)}
+[role=tab]:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.ink{position:absolute;left:0;bottom:0;height:3px;width:var(--w,0px);border-radius:3px 3px 0 0;background:var(--acc);transform:translateX(var(--x,0px));transition:transform .45s cubic-bezier(.3,1.2,.4,1),width .45s cubic-bezier(.3,1.2,.4,1)}
+.ink.snap{transition:none}
+.view{position:relative;height:var(--h,auto);transition:height .45s cubic-bezier(.3,1,.3,1);overflow:hidden}
+[role=tabpanel]{padding:24px 26px 28px}
+[role=tabpanel][hidden]{display:none}
+[role=tabpanel].enter{animation:slide .45s cubic-bezier(.2,.9,.3,1)}
+[role=tabpanel]:focus-visible{outline:3px solid var(--acc);outline-offset:-6px;border-radius:16px}
+h3{font-size:21px;letter-spacing:-.015em;margin-bottom:8px} [role=tabpanel] p{color:var(--mute)} [role=tabpanel] p + p{margin-top:12px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin-top:14px} dt{color:var(--mute)} dd{margin:0;font-weight:600}
+@keyframes slide{from{opacity:0;transform:translateX(calc(var(--dir,1) * 36px))}}
+@media (prefers-reduced-motion:reduce){.ink,.view{transition:none}[role=tabpanel].enter{animation:none}}
+</style>
+</head>
+<body>
+<div class="tabs" id="tabs">
+  <div role="tablist" aria-label="About the class">
+    <button role="tab" id="t0" aria-controls="p0" aria-selected="true">Overview</button>
+    <button role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1">What to bring</button>
+    <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Schedule</button>
+    <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">Getting here</button>
+    <span class="ink" aria-hidden="true"></span>
+  </div>
+  <div class="view">
+    <section role="tabpanel" id="p0" aria-labelledby="t0" tabindex="0"><h3>Wheel throwing for beginners</h3><p>Six evenings, eight people, one wheel each. You'll centre clay by week two and take home four glazed pieces by the end.</p></section>
+    <section role="tabpanel" id="p1" aria-labelledby="t1" tabindex="0" hidden><h3>Not much</h3><p>An old towel, short nails and clothes you don't love. We supply clay, tools, aprons and tea.</p><p>If you wear rings, bring something to keep them in. Clay finds its way into every setting.</p><p>Long hair is best tied back; the wheel is faster than it looks.</p></section>
+    <section role="tabpanel" id="p2" aria-labelledby="t2" tabindex="0" hidden><h3>Tuesdays, 6:30 to 9</h3><dl><dt>Weeks 1–2</dt><dd>Centring and cylinders</dd><dt>Weeks 3–4</dt><dd>Bowls and trimming</dd><dt>Week 5</dt><dd>Handles and glazing</dd><dt>Week 6</dt><dd>Kiln opening</dd></dl></section>
+    <section role="tabpanel" id="p3" aria-labelledby="t3" tabindex="0" hidden><h3>Unit 4, Tannery Yard</h3><p>Seven minutes on foot from the station. Bike racks are inside the gate; there is no parking in the yard.</p></section>
+  </div>
+</div>
+<script>
+const root = document.getElementById('tabs'), tabs = [...root.querySelectorAll('[role=tab]')], ink = root.querySelector('.ink'), view = root.querySelector('.view');
+let cur = 0;
+function moveInk(snap){ const t = tabs[cur]; ink.classList.toggle('snap', !!snap); ink.style.setProperty('--x', t.offsetLeft + 'px'); ink.style.setProperty('--w', t.offsetWidth + 'px'); }
+function pick(i, focus){
+  i = (i + tabs.length) % tabs.length; if (i === cur){ if (focus) tabs[i].focus(); return; }
+  const from = document.getElementById(tabs[cur].getAttribute('aria-controls')), to = document.getElementById(tabs[i].getAttribute('aria-controls'));
+  view.style.setProperty('--h', view.offsetHeight + 'px');                       // lock the current height, swap, then animate to the new one
+  tabs[cur].setAttribute('aria-selected', false); tabs[cur].tabIndex = -1; tabs[i].setAttribute('aria-selected', true); tabs[i].tabIndex = 0;
+  from.hidden = true; to.hidden = false; to.style.setProperty('--dir', i > cur ? 1 : -1);
+  to.classList.remove('enter'); void to.offsetWidth; to.classList.add('enter');
+  view.style.setProperty('--h', to.offsetHeight + 'px');
+  cur = i; moveInk(); tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (focus) tabs[i].focus();
+}
+tabs.forEach((t, i) => t.addEventListener('click', () => pick(i)));
+root.querySelector('[role=tablist]').addEventListener('keydown', e => {
+  const move = { ArrowRight: cur + 1, ArrowLeft: cur - 1, Home: 0, End: tabs.length - 1 }[e.key];
+  if (move !== undefined){ e.preventDefault(); pick(move, true); }
+});
+view.addEventListener('transitionend', e => { if (e.target === view) view.style.removeProperty('--h'); });   // back to auto so text can reflow
+addEventListener('resize', () => moveInk(true)); document.fonts?.ready.then(() => moveInk(true)); moveInk(true);
+</script>
+</body>
+</html>

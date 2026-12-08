@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spotlight Letters · Motion Commons</title>
+<!-- Spotlight Letters. Free to use (MIT). Every letter blurs except the one under the pointer. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f2ee;--fg:#1b1a17;--mute:#76716a;--acc:#3b5bfd;--acc2:#ff7a59;--soft:#e7e3dc}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+h1{font-size:clamp(44px,10vw,110px);line-height:1;letter-spacing:-.03em;cursor:default;white-space:nowrap}
+h1 span{display:inline-block}
+h1:hover span{filter:blur(3px);opacity:.5}h1 span{transition:filter .25s,opacity .25s}h1 span:hover{filter:none;opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<h1 data-t="Hello there" aria-label="Hello there"><span aria-hidden="true" style="display:contents"><span style="--i:0">H</span><span style="--i:1">e</span><span style="--i:2">l</span><span style="--i:3">l</span><span style="--i:4">o</span> <span style="--i:6">t</span><span style="--i:7">h</span><span style="--i:8">e</span><span style="--i:9">r</span><span style="--i:10">e</span></span></h1><p class="hint">Point at the headline.</p>
+</body>
+</html>

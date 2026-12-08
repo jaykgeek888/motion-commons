@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign-in Pages · Motion Commons</title>
+<!-- Sign-in Pages. Free to use (MIT). The four screens every admin needs before the dashboard: sign in, create an account, enter a six-digit code and reset a password. They slide between each other in one card. Fields check themselves as you leave them, the password field has a strength meter and a show button, the submit button turns into a spinner and then a tick, and the code boxes move on by themselves, accept a pasted code and shake when it is wrong. Beside the form a brand panel draws a route across a small map. Nothing is sent anywhere: it is a front end to connect to your own sign-in.
+     Part of the Fernway admin family (an invented bike-hire scheme): every page shares the same sidebar, top bar,
+     light and dark theme and chart helpers, and the sidebar links point at the sibling dash-*.html files, so keep
+     them in one folder. Colours are the custom properties at the top; "/" jumps to search. No libraries. -->
+<style>
+:root{--bg:#f3f5f1;--panel:#fff;--fg:#14201b;--mute:#66736c;--line:#dfe5df;--soft:#eef2ed;--side:#10261f;--side-fg:#e4eee8;--side-dim:#8fa69b;--side-hit:#1c3a30;--acc:#ff6b2c;--acc2:#1f9d7a;--warn:#d99a0b;--bad:#d4452f;color-scheme:light}
+[data-theme=dark]{--bg:#0d1512;--panel:#141f1a;--fg:#e6efe9;--mute:#8a9a91;--line:#24332c;--soft:#1a2721;--side:#0a120f;--side-hit:#17261f;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font:14.5px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .3s,color .3s}
+.app{display:grid;grid-template-columns:var(--sw,232px) minmax(0,1fr);min-height:100vh;transition:grid-template-columns .35s cubic-bezier(.3,1,.3,1)}
+.fold .app{--sw:68px}
+.side{position:sticky;top:0;height:100vh;background:var(--side);color:var(--side-fg);padding:14px 12px;display:flex;flex-direction:column;gap:18px;overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;height:40px;padding:0 8px;font-weight:800;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.brand i{flex:none;width:28px;height:28px;border-radius:9px;background:var(--acc);display:grid;place-items:center}.brand i::before{content:"";width:12px;height:12px;border-radius:50%;border:2.5px solid #10261f}
+.side ul{list-style:none;padding:0;display:grid;gap:2px}
+.side nav{flex:1;min-height:0;overflow-y:auto;margin:0 -12px;padding:0 12px;scrollbar-width:thin;scrollbar-color:var(--side-hit) transparent}
+.side a{display:flex;align-items:center;gap:13px;height:40px;padding:0 10px;border-radius:10px;color:var(--side-dim);text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}
+.side a:hover{color:var(--side-fg);background:var(--side-hit)}.side a[aria-current]{color:var(--side-fg);background:var(--side-hit);font-weight:650}
+.side a[aria-current] svg{color:var(--acc)}
+.side svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side span,.brand b,.side .foot{transition:opacity .2s}.fold .side span,.fold .brand b,.fold .side .foot{opacity:0}
+.side .foot{margin-top:auto;font-size:12.5px;color:var(--side-dim);padding:0 10px;white-space:nowrap}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;height:60px;padding:0 clamp(14px,2.5vw,28px);background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.ib{flex:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:inherit;cursor:pointer;display:grid;place-items:center;font-size:16px}
+.find{flex:1;max-width:340px;position:relative}.find input{width:100%;font:inherit;color:inherit;height:38px;padding:0 40px 0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);outline:0}.find input:focus{border-color:var(--acc)}.find kbd{position:absolute;right:10px;top:9px;font:12px ui-monospace,Menlo,monospace;padding:1px 6px;border-radius:5px;border:1px solid var(--line);color:var(--mute)}
+.sp{flex:1}.me{flex:none;width:38px;height:38px;border-radius:50%;background:var(--acc2);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+main{padding:clamp(16px,2.5vw,28px);display:grid;gap:18px;align-content:start}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}h1{font-size:26px;letter-spacing:-.03em;line-height:1.1}.ph p{color:var(--mute);margin-top:4px}.ph div:last-child{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:600 14px/1 inherit;height:38px;padding:0 15px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}.btn.pri{background:var(--fg);color:var(--bg);border-color:var(--fg)}.btn:active{transform:scale(.97)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0;transition:background .3s,border-color .3s}.card h2{font-size:15px;font-weight:650}.sub{color:var(--mute);font-size:13px}
+.g{display:grid;gap:18px}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.rise{animation:rise .6s cubic-bezier(.2,.9,.3,1) backwards;animation-delay:calc(var(--i,0) * 60ms)}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;padding:3px 9px;border-radius:999px;background:var(--soft);white-space:nowrap}.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c,var(--mute))}.ok{--c:var(--acc2)}.warn{--c:var(--warn)}.bad{--c:var(--bad)}
+table{width:100%;border-collapse:collapse}th{font-size:12.5px;color:var(--mute);font-weight:600;text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}td{padding:12px;border-bottom:1px solid var(--line)}tr:last-child td{border:0}.num{text-align:right;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto;margin:0 -18px -18px;padding:0 6px 6px}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--soft)}.seg button{font:600 13px/1 inherit;padding:8px 12px;border-radius:8px;border:0;background:none;color:var(--mute);cursor:pointer}.seg button[aria-pressed=true]{background:var(--panel);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:2px}
+.chart{position:relative}.chart svg{display:block;width:100%;height:auto;overflow:visible}.chart text{font-size:11px;fill:var(--mute)}.chart .grid{stroke:var(--line)}
+.draw{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1)}.in .draw{stroke-dashoffset:0}
+.area{opacity:0;transition:opacity .8s .6s}.in .area{opacity:.12}.arc{transition:stroke-dasharray 1s cubic-bezier(.4,0,.2,1)}
+.tip{position:absolute;top:0;left:0;z-index:3;pointer-events:none;padding:7px 10px;border-radius:9px;background:var(--fg);color:var(--bg);font-size:12.5px;white-space:nowrap;opacity:0;transition:opacity .15s;transform:translate(var(--x,0),var(--y,0))}.chart:hover .tip.set{opacity:1}
+.scrim{display:none}
+@media (max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{position:fixed;z-index:20;left:0;width:232px;transform:translateX(-100%);transition:transform .35s cubic-bezier(.3,1,.3,1)}.nav-open .side{transform:none}.nav-open .scrim{display:block;position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.45)}.fold .side span,.fold .brand b,.fold .side .foot{opacity:1}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3,.g21{grid-template-columns:minmax(0,1fr)}.find kbd{display:none}}
+@media print{.side,.top,.noprint{display:none!important}.app{display:block}body{background:#fff}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.auth{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.art{position:relative;background:var(--side);color:var(--side-fg);padding:clamp(22px,4vw,48px);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.art .brand{padding:0}
+.art h2{font-size:clamp(26px,3.2vw,40px);letter-spacing:-.03em;line-height:1.08;max-width:14ch}.art p{color:var(--side-dim);margin-top:10px;max-width:34ch}
+.art svg{position:absolute;inset:auto -6% 30% -6%;width:112%;height:auto;opacity:.9}
+.art .rd{fill:none;stroke:var(--side-hit);stroke-width:14;stroke-linecap:round}
+.art .trip{fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:trip 5s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes trip{0%{stroke-dashoffset:1}60%,85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.art .dk{fill:var(--side);stroke:var(--acc2);stroke-width:4}
+.art .bike{fill:var(--acc);offset-path:path("M60 250C140 250 150 130 250 130S360 220 440 220 520 90 600 90");animation:ride 5s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes ride{0%{offset-distance:0%}60%,85%{offset-distance:100%;opacity:1}100%{offset-distance:100%;opacity:0}}
+.pane{display:grid;place-items:center;padding:24px;position:relative}
+.pane #theme{position:absolute;right:20px;top:20px}
+.box{width:min(100%,400px);overflow:hidden}
+.track{display:grid;grid-template-columns:repeat(4,100%);transition:transform .5s cubic-bezier(.3,1,.3,1);align-items:start}
+.step{padding:4px;visibility:hidden;transition:visibility 0s .5s}.step.on{visibility:visible;transition-delay:0s}
+.step h1{margin-bottom:6px}.step>p{color:var(--mute);margin-bottom:20px}
+.f{display:grid;gap:6px;margin-bottom:14px}.f label{font-weight:600;font-size:13.5px}
+.f input{font:inherit;color:inherit;height:44px;padding:0 13px;border-radius:11px;border:1px solid var(--line);background:var(--panel);outline:0;width:100%;transition:border-color .2s,box-shadow .2s}
+.f input:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.f.bad input{border-color:var(--bad)}.f.good input{border-color:var(--acc2)}
+.f small{color:var(--bad);font-size:12.5px;min-height:0;max-height:0;overflow:hidden;transition:max-height .25s}.f.bad small{max-height:40px}
+.pw{position:relative}.pw button{position:absolute;right:6px;top:6px;height:32px;padding:0 10px;border:0;border-radius:8px;background:var(--soft);color:inherit;font:600 12.5px/1 inherit;cursor:pointer}
+.meter{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.meter i{height:4px;border-radius:4px;background:var(--line);transition:background .3s}
+.meter[data-s="1"] i:nth-child(-n+1){background:var(--bad)}.meter[data-s="2"] i:nth-child(-n+2){background:var(--warn)}.meter[data-s="3"] i:nth-child(-n+3){background:var(--acc2)}.meter[data-s="4"] i{background:var(--acc2)}
+.go{width:100%;height:46px;justify-content:center;font-size:15px;position:relative;transition:background .3s,border-color .3s}
+.go span{transition:opacity .2s}.go::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;opacity:0;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.go.busy span{opacity:0}.go.busy::after{opacity:1}
+.go.done{background:var(--acc2);border-color:var(--acc2);color:#fff}.go.done::after{opacity:1;animation:none;border:0;width:20px;height:11px;border-left:3px solid #fff;border-bottom:3px solid #fff;border-radius:0;transform:translateY(-3px) rotate(-45deg)}.go.done span{opacity:0}
+.alt{margin-top:16px;color:var(--mute);font-size:13.5px}.link{font:inherit;color:var(--fg);font-weight:650;border:0;background:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0}
+.row2{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 16px;font-size:13.5px}.row2 label{display:flex;gap:8px;align-items:center}.row2 input{accent-color:var(--acc);width:16px;height:16px}
+.code{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:8px}
+.code input{font:700 22px/1 inherit;text-align:center;height:54px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:inherit;outline:0;width:100%;transition:border-color .2s,transform .2s cubic-bezier(.3,1.6,.5,1)}
+.code input:focus{border-color:var(--acc);transform:translateY(-2px)}.code input.set{border-color:var(--fg)}
+.code.no{animation:shake .4s}.code.no input{border-color:var(--bad)}.code.yes input{border-color:var(--acc2)}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.msg{min-height:20px;font-size:13px;margin-bottom:12px}.msg.bad{color:var(--bad)}.msg.ok{color:var(--acc2)}
+@media (max-width:860px){.auth{grid-template-columns:minmax(0,1fr)}.art{min-height:190px;padding:20px}.art h2{font-size:22px}.art p,.art svg{display:none}.pane{align-items:start}}
+</style>
+</head>
+<body>
+<div class="auth">
+<aside class="art"><div class="brand"><i aria-hidden="true"></i><b>Fernway</b></div>
+  <svg viewBox="0 0 660 320" aria-hidden="true"><path class="rd" d="M60 250C140 250 150 130 250 130S360 220 440 220 520 90 600 90"/><path class="rd" d="M20 90h260M400 300h240"/><path class="trip" pathLength="1" d="M60 250C140 250 150 130 250 130S360 220 440 220 520 90 600 90"/><circle class="dk" cx="60" cy="250" r="10"/><circle class="dk" cx="600" cy="90" r="10"/><circle class="bike" r="8"/></svg>
+  <div><h2>Every bike, dock and van in one place.</h2><p>The control room for the Fernway bike-hire scheme. Staff accounts only.</p></div></aside>
+<main class="pane"><button class="ib" id="theme" type="button" aria-label="Dark theme" aria-pressed="false">☾</button>
+ <div class="box"><div class="track" id="track">
+  <form class="step on" id="s-in" novalidate><h1>Sign in</h1><p>Use your staff email.</p>
+    <div class="f"><label for="in-e">Email</label><input id="in-e" type="email" autocomplete="username" placeholder="you@fernway.example"><small>Enter an email address like name@fernway.example.</small></div>
+    <div class="f"><label for="in-p">Password</label><div class="pw"><input id="in-p" type="password" autocomplete="current-password"><button type="button" data-show="in-p" aria-pressed="false">Show</button></div><small>Enter your password.</small></div>
+    <div class="row2"><label><input type="checkbox" checked> Keep me signed in</label><button type="button" class="link" data-to="3">Forgot password?</button></div>
+    <button class="btn pri go" type="submit"><span>Sign in</span></button><p class="alt">New here? <button type="button" class="link" data-to="1">Create an account</button></p></form>
+  <form class="step" id="s-up" novalidate><h1>Create account</h1><p>You will need an invite from an admin.</p>
+    <div class="f"><label for="up-n">Full name</label><input id="up-n" type="text" autocomplete="name"><small>Tell us your name.</small></div>
+    <div class="f"><label for="up-e">Work email</label><input id="up-e" type="email" autocomplete="email"><small>Enter an email address like name@fernway.example.</small></div>
+    <div class="f"><label for="up-p">Password</label><div class="pw"><input id="up-p" type="password" autocomplete="new-password" aria-describedby="hint"><button type="button" data-show="up-p" aria-pressed="false">Show</button></div><div class="meter" id="meter" data-s="0"><i></i><i></i><i></i><i></i></div><span class="sub" id="hint">At least 10 characters, with a number.</span><small>Use at least 10 characters and include a number.</small></div>
+    <button class="btn pri go" type="submit"><span>Create account</span></button><p class="alt">Already have one? <button type="button" class="link" data-to="0">Sign in</button></p></form>
+  <form class="step" id="s-code" novalidate><h1>Check your phone</h1><p>We sent a six-digit code to the number ending 42. For this demo any code works except 000000.</p>
+    <div class="code" id="code" role="group" aria-label="Six-digit code"></div><p class="msg" id="codemsg" role="status"></p>
+    <button class="btn pri go" type="submit"><span>Verify</span></button><p class="alt"><button type="button" class="link" id="resend">Send a new code</button> or <button type="button" class="link" data-to="0">go back</button></p></form>
+  <form class="step" id="s-reset" novalidate><h1>Reset password</h1><p>We will email you a link that works for 30 minutes.</p>
+    <div class="f"><label for="rs-e">Email</label><input id="rs-e" type="email" autocomplete="email"><small>Enter an email address like name@fernway.example.</small></div><p class="msg" id="resetmsg" role="status"></p>
+    <button class="btn pri go" type="submit"><span>Send reset link</span></button><p class="alt"><button type="button" class="link" data-to="0">Back to sign in</button></p></form>
+ </div></div></main></div>
+<script>
+// ---- theme only: these pages sit outside the admin shell
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches, root = document.documentElement, $ = (s, p = document) => p.querySelector(s), $$ = (s, p = document) => [...p.querySelectorAll(s)];
+const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+function setTheme(t){ root.dataset.theme = t; $('#theme').setAttribute('aria-pressed', t === 'dark'); $('#theme').textContent = t === 'dark' ? '☀' : '☾'; }
+setTheme(store.get('fw-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('#theme').onclick = () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; setTheme(t); store.set('fw-theme', t); };
+// ---- this page
+const track = $('#track'), steps = $$('.step'); let at = 0;
+function go(i){ at = i; track.style.transform = `translateX(${-i * 100}%)`; steps.forEach((s, k) => { s.classList.toggle('on', k === i); s.inert = k !== i; }); const f = $('input', steps[i]); if (f) setTimeout(() => f.focus({ preventScroll: true }), still ? 0 : 320); }
+$$('[data-to]').forEach(b => b.addEventListener('click', () => go(+b.dataset.to)));
+const rules = { email: v => /^[^@ ]+@[^@ ]+[.][a-z]{2,}$/i.test(v), text: v => v.trim().length > 1, password: v => v.length > 0 };
+function check(input){ const f = input.closest('.f'), strong = input.id === 'up-p', ok = strong ? strength(input.value) >= 3 : rules[input.dataset.kind || input.type](input.value); f.classList.toggle('bad', !ok); f.classList.toggle('good', ok); input.setAttribute('aria-invalid', !ok); return ok; }
+function strength(v){ return !v ? 0 : (v.length >= 6) + (v.length >= 10 && /[0-9]/.test(v)) + (v.length >= 10 && /[0-9]/.test(v) && /[A-Z]/.test(v) && /[a-z]/.test(v)) + (v.length >= 14 && /[^A-Za-z0-9]/.test(v)) || 1; }
+$$('.f input').forEach(i => { i.dataset.kind = i.type; i.addEventListener('blur', () => { if (i.value) check(i); }); i.addEventListener('input', () => { if (i.closest('.f').classList.contains('bad')) check(i); if (i.id === 'up-p') $('#meter').dataset.s = strength(i.value); }); });
+$$('[data-show]').forEach(b => b.addEventListener('click', () => { const i = $('#' + b.dataset.show), on = i.type === 'password'; i.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', on); }));
+function submit(form, then){ const btn = $('.go', form); btn.classList.add('busy'); btn.disabled = true; setTimeout(() => { btn.classList.remove('busy'); btn.classList.add('done'); setTimeout(() => { btn.classList.remove('done'); btn.disabled = false; then(); }, still ? 0 : 650); }, still ? 0 : 900); }
+function guard(form){ const bad = $$('.f input', form).filter(i => !check(i)); if (bad.length){ bad[0].focus(); return false; } return true; }
+$('#s-in').addEventListener('submit', e => { e.preventDefault(); if (guard(e.target)) submit(e.target, () => go(2)); });
+$('#s-up').addEventListener('submit', e => { e.preventDefault(); if (guard(e.target)) submit(e.target, () => go(2)); });
+$('#s-reset').addEventListener('submit', e => { e.preventDefault(); if (guard(e.target)) submit(e.target, () => { const m = $('#resetmsg'); m.className = 'msg ok'; m.textContent = 'If that address has an account, a link is on its way.'; }); });
+// six code boxes: type, paste, arrows and backspace all behave
+const code = $('#code'); code.innerHTML = Array.from({ length: 6 }, (_, k) => `<input inputmode="numeric" autocomplete="${k ? 'off' : 'one-time-code'}" maxlength="1" aria-label="Digit ${k + 1}">`).join('');
+const boxes = $$('input', code), value = () => boxes.map(b => b.value).join('');
+function fill(str, from = 0){ [...str.replace(/[^0-9]/g, '')].slice(0, 6 - from).forEach((ch, k) => { boxes[from + k].value = ch; }); boxes.forEach(b => b.classList.toggle('set', !!b.value)); const next = boxes.find(b => !b.value); (next || boxes[5]).focus(); }
+boxes.forEach((b, k) => {
+  b.addEventListener('input', () => { const v = b.value.replace(/[^0-9]/g, ''); b.value = ''; code.classList.remove('no'); if (v) fill(v, k); else b.classList.remove('set'); });
+  b.addEventListener('keydown', e => { if (e.key === 'Backspace' && !b.value && k){ boxes[k - 1].value = ''; boxes[k - 1].classList.remove('set'); boxes[k - 1].focus(); e.preventDefault(); } else if (e.key === 'ArrowLeft' && k) boxes[k - 1].focus(); else if (e.key === 'ArrowRight' && k < 5) boxes[k + 1].focus(); });
+  b.addEventListener('paste', e => { e.preventDefault(); fill((e.clipboardData || window.clipboardData).getData('text'), 0); });
+  b.addEventListener('focus', () => b.select());
+});
+$('#s-code').addEventListener('submit', e => {
+  e.preventDefault(); const v = value(), m = $('#codemsg');
+  if (v.length < 6){ m.className = 'msg bad'; m.textContent = 'Enter all six digits.'; (boxes.find(b => !b.value) || boxes[0]).focus(); return; }
+  submit(e.target, () => { if (v === '000000'){ code.classList.remove('no'); void code.offsetWidth; code.classList.add('no'); m.className = 'msg bad'; m.textContent = 'That code is not right. Try again.'; boxes.forEach(b => { b.value = ''; b.classList.remove('set'); }); boxes[0].focus(); }
+    else { code.classList.add('yes'); m.className = 'msg ok'; m.innerHTML = 'Verified. <a class="link" href="./dash-overview.html">Open the dashboard</a>'; } });
+});
+$('#resend').onclick = () => { const m = $('#codemsg'); code.classList.remove('yes', 'no'); boxes.forEach(b => { b.value = ''; b.classList.remove('set'); }); m.className = 'msg ok'; m.textContent = 'A new code is on its way.'; boxes[0].focus(); };
+steps.forEach((s, k) => { s.inert = k !== 0; });
+</script>
+</body>
+</html>

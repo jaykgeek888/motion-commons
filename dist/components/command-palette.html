@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Command Palette · Motion Commons</title>
+<!-- Command Palette. Free to use (MIT). Press Ctrl/Cmd+K (or the button) to open a search-everything box. Type to
+     filter (letters can be skipped: "nwin" finds "New invoice"), move with the arrow keys, Enter to run, Esc to close.
+     Built on the native <dialog>, so focus is trapped and restored for you. Edit COMMANDS; each has a run() function. -->
+<style>
+:root{--bg:#eceef2;--panel:#fff;--fg:#151923;--mute:#6c7486;--line:#e1e4ea;--hit:#eef1fb;--acc:#3d5afe}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:16px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+.open{display:flex;align-items:center;gap:60px;font:inherit;font-size:15px;color:var(--mute);padding:12px 12px 12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;box-shadow:0 6px 18px rgba(20,25,40,.06)}
+kbd{font:600 12px/1 ui-monospace,Menlo,monospace;padding:5px 7px;border-radius:6px;background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+#toast{color:var(--mute);font-size:15px;min-height:1.5em}
+dialog{width:min(560px,calc(100vw - 28px));margin:14vh auto auto;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--fg);box-shadow:0 30px 80px rgba(15,20,40,.28);overflow:hidden}
+dialog::backdrop{background:rgba(20,24,36,.38);backdrop-filter:blur(3px)}
+dialog[open]{animation:rise .22s cubic-bezier(.2,.9,.3,1.15)} dialog[open]::backdrop{animation:fade .2s}
+input{display:block;width:100%;font:inherit;font-size:18px;padding:18px 20px;border:0;border-bottom:1px solid var(--line);outline:0;background:none;color:var(--fg)}
+input::placeholder{color:var(--mute)}
+ul{list-style:none;padding:8px;margin:0;max-height:min(46vh,340px);overflow-y:auto}
+li.head{padding:10px 12px 4px;font-size:13px;color:var(--mute)}
+li[role=option]{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer}
+li[role=option][aria-selected=true]{background:var(--hit)}
+li[role=option] span{color:var(--mute);font-size:13px;margin-left:auto}
+li mark{background:none;color:var(--acc);font-weight:650}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none} [aria-selected=true] .dot{background:var(--acc)}
+.none{padding:22px 12px;color:var(--mute);text-align:center}
+.foot{display:flex;gap:16px;padding:10px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px} input:focus-visible{outline:0}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.97)}} @keyframes fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){dialog[open],dialog[open]::backdrop{animation:none}}
+</style>
+</head>
+<body>
+<button class="open" id="open" type="button">Search or run a command <kbd id="hint">Ctrl K</kbd></button>
+<p id="toast" aria-live="polite">Nothing run yet.</p>
+<dialog id="pal" aria-label="Command palette">
+  <input id="q" type="text" role="combobox" aria-expanded="true" aria-controls="list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Type a command">
+  <ul id="list" role="listbox"></ul>
+  <div class="foot"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> run</span><span><kbd>Esc</kbd> close</span></div>
+</dialog>
+<script>
+const say = t => () => { document.getElementById('toast').textContent = t; };
+const COMMANDS = [
+  { group: 'Create', name: 'New invoice', key: 'N', run: say('Started a new invoice.') },
+  { group: 'Create', name: 'New client', key: 'C', run: say('Started a new client.') },
+  { group: 'Create', name: 'Record a payment', run: say('Opened "Record a payment".') },
+  { group: 'Go to', name: 'Dashboard', run: say('Went to Dashboard.') },
+  { group: 'Go to', name: 'Overdue invoices', run: say('Went to Overdue invoices.') },
+  { group: 'Go to', name: 'Tax summary', run: say('Went to Tax summary.') },
+  { group: 'Settings', name: 'Switch to dark theme', run: say('Dark theme is on.') },
+  { group: 'Settings', name: 'Invite a teammate', run: say('Opened invites.') },
+  { group: 'Settings', name: 'Export all data', run: say('Export started.') },
+];
+const pal = document.getElementById('pal'), q = document.getElementById('q'), list = document.getElementById('list');
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let hits = [], sel = 0;
+// fuzzy match: every typed letter must appear in order; returns marked-up name and a score (lower is better)
+function match(name, text){
+  if (!text) return { html: esc(name), score: 0 };
+  let i = 0, html = '', score = 0, lastAt = -1;
+  for (let c = 0; c < name.length; c++){
+    if (i < text.length && name[c].toLowerCase() === text[i]){ html += '<mark>' + esc(name[c]) + '</mark>'; score += c - lastAt - 1; lastAt = c; i++; }
+    else html += esc(name[c]);
+  }
+  return i === text.length ? { html, score } : null;
+}
+function render(){
+  const text = q.value.trim().toLowerCase().replace(/\s+/g, '');
+  hits = COMMANDS.map(cmd => ({ cmd, m: match(cmd.name, text) })).filter(h => h.m);
+  if (text) hits.sort((a, b) => a.m.score - b.m.score);
+  sel = Math.min(sel, Math.max(0, hits.length - 1));
+  let group = '';
+  list.innerHTML = hits.length ? hits.map((h, i) => {
+    const head = !text && h.cmd.group !== group ? `<li class="head" role="presentation">${group = h.cmd.group}</li>` : '';
+    return head + `<li role="option" id="opt${i}" data-i="${i}" aria-selected="${i === sel}"><i class="dot"></i>${h.m.html}<span>${text ? h.cmd.group : h.cmd.key ? 'Shortcut ' + h.cmd.key : ''}</span></li>`;
+  }).join('') : `<li class="none" role="presentation">No command matches "${esc(q.value)}".</li>`;
+  q.setAttribute('aria-activedescendant', hits.length ? 'opt' + sel : '');
+  list.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' });
+}
+const open = () => { if (pal.open) return; q.value = ''; sel = 0; render(); pal.showModal(); };
+const run = i => { const h = hits[i]; if (!h) return; pal.close(); h.cmd.run(); };
+document.getElementById('open').onclick = open;
+document.getElementById('hint').textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
+addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k'){ e.preventDefault(); pal.open ? pal.close() : open(); } });
+q.addEventListener('input', () => { sel = 0; render(); });
+q.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % (hits.length || 1); render(); }
+  if (e.key === 'Enter'){ e.preventDefault(); run(sel); }
+});
+list.addEventListener('pointermove', e => { const li = e.target.closest('[role=option]'); if (li && +li.dataset.i !== sel){ sel = +li.dataset.i; render(); } });
+list.addEventListener('click', e => { const li = e.target.closest('[role=option]'); if (li) run(+li.dataset.i); });
+pal.addEventListener('click', e => { if (e.target === pal) pal.close(); });      // click on the backdrop closes it
+</script>
+</body>
+</html>

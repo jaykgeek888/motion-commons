@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morphing Blob Hero · Motion Commons</title>
+<!-- Morphing Blob Hero. Free to use (MIT). One large organic shape breathes between forms. Its outline is rebuilt each frame from eight points that wander in and out, joined by smooth curves, and it leans slightly towards the pointer. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f7f1ea;--fg:#1e1a2b;--mute:#6c6680;--acc:#6b4cff}
+
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+.hero{position:relative;min-height:100vh;display:grid;place-items:center;padding:clamp(24px,6vw,80px);overflow:hidden;isolation:isolate}
+.copy{position:relative;max-width:760px;text-align:center;display:grid;gap:18px;justify-items:center}
+h1{font-size:clamp(38px,7vw,84px);line-height:1;letter-spacing:-.035em;font-weight:750;text-wrap:balance}
+.copy p{color:var(--mute);max-width:46ch;font-size:clamp(16px,1.6vw,19px)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:6px}
+.cta a{padding:15px 26px;border-radius:999px;font-weight:650;text-decoration:none;background:var(--fg);color:var(--bg);transition:transform .2s}
+.cta a + a{background:none;color:var(--fg);box-shadow:inset 0 0 0 1.5px currentColor}
+.cta a:hover{transform:translateY(-2px)} .cta a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+canvas.bgc{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+
+.blob{position:absolute;z-index:-1;left:50%;top:50%;width:min(92vmin,820px);translate:-50% -50%;overflow:visible}
+.cta a:first-child{background:var(--fg);color:var(--bg)}
+</style>
+</head>
+<body>
+<section class="hero" id="hero"><svg class="blob" viewBox="-250 -250 500 500" aria-hidden="true"><defs><linearGradient id="g" gradientTransform="rotate(0 .5 .5)"><stop offset="0" stop-color="#ffb199"/><stop offset=".5" stop-color="#ff7eb3"/><stop offset="1" stop-color="#9d8cff"/></linearGradient></defs><path id="b2" fill="url(#g)" opacity=".28" transform="rotate(180) scale(1.12)"/><path id="b1" fill="url(#g)" opacity=".9"/></svg><div class="copy"><h1>Therapy that fits around a working week</h1><p>Evening and lunchtime sessions with accredited counsellors, in person or by video.</p><div class="cta"><a href="#">Find a counsellor</a><a href="#">How it works</a></div></div></section>
+<script>
+const b1 = document.getElementById('b1'), b2 = document.getElementById('b2'), grad = document.getElementById('g'), hero = document.getElementById('hero'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const N = 8, pts = Array.from({ length: N }, (_, i) => ({ a: i / N * Math.PI * 2, ph: Math.random() * 6.28, sp: .35 + Math.random() * .5 }));
+let mx = 0, my = 0, sx = 0, sy = 0, raf = 0;
+function shape(t, off){
+  const p = pts.map(q => { const r = 170 + Math.sin(t * q.sp + q.ph + off) * 34 + Math.sin(t * q.sp * .6 + q.ph * 2) * 16; return [Math.cos(q.a) * r, Math.sin(q.a) * r]; });
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let m = mid(p[N - 1], p[0]), d = `M${m[0].toFixed(1)} ${m[1].toFixed(1)}`;
+  for (let i = 0; i < N; i++){ m = mid(p[i], p[(i + 1) % N]); d += `Q${p[i][0].toFixed(1)} ${p[i][1].toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)}`; }    // smooth closed curve through the midpoints
+  return d + 'Z';
+}
+function frame(now){
+  const t = now / 1000; sx += (mx - sx) * .04; sy += (my - sy) * .04;
+  b1.setAttribute('d', shape(t, 0)); b2.setAttribute('d', shape(t, 2));
+  b1.setAttribute('transform', `translate(${(sx * 30).toFixed(1)} ${(sy * 30).toFixed(1)})`);
+  grad.setAttribute('gradientTransform', `rotate(${(t * 12 % 360).toFixed(1)} .5 .5)`);
+  if (!calm.matches && !document.hidden) raf = requestAnimationFrame(frame);
+}
+hero.addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; });
+document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) raf = requestAnimationFrame(frame); });
+frame(performance.now());
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wallet Card Stack · Motion Commons</title>
+<!-- Wallet Card Stack. Free to use (MIT). Cards overlap in a stack. Tapping one lifts it to the top of the screen while the others slide down into a tight pile, each with a slight delay, and that card’s recent payments fade in beneath it. Tapping the pile or the open card restores the stack. Drawn inside a phone frame; delete .phone and keep .screen to use it in a real app. Works with touch, mouse and keyboard, and respects reduced motion. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#e3e4ea;--scr:#f3f4f8;--fg:#15182a;--mute:#6e7389;--acc:#4c5fd5;--ink:#15182a}
+body{min-height:100vh;display:grid;place-items:center;align-content:center;gap:14px;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.phone{position:relative;width:300px;height:600px;flex:none;border-radius:46px;padding:9px;background:#0c0d10;box-shadow:inset 0 0 0 1.5px #2b2d34,0 34px 70px -28px rgba(0,0,0,.55)}
+.screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--scr);color:var(--fg);isolation:isolate}
+.status{position:absolute;inset:0 0 auto 0;height:42px;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:6px 22px 0;font-size:12.5px;font-weight:650;pointer-events:none}
+.status i{position:relative;width:22px;height:11px;border-radius:3.5px;box-shadow:inset 0 0 0 1.4px currentColor;opacity:.9}
+.status i::after{content:"";position:absolute;inset:2.5px 6px 2.5px 2.5px;border-radius:1.5px;background:currentColor}
+.tip{font-size:13.5px;color:var(--mute);text-align:center;max-width:300px}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hd{position:absolute;inset:50px 18px auto}.hd h2{font-size:22px;letter-spacing:-.03em}
+.pile{position:absolute;inset:94px 16px 0}
+.card{position:absolute;left:0;right:0;top:0;height:150px;border:0;border-radius:20px;padding:16px 18px;text-align:left;color:#fff;background:var(--c);box-shadow:0 -6px 16px -10px rgba(21,24,42,.55),0 14px 24px -18px rgba(21,24,42,.6);transform:translateY(var(--y));transition:transform .48s cubic-bezier(.25,1.15,.4,1) var(--d,0ms);display:flex;flex-direction:column;justify-content:space-between}
+.card b{font-size:16px}.card span{font-size:13px;opacity:.85;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.card i{position:absolute;right:18px;top:16px;width:34px;height:24px;border-radius:6px;background:rgba(255,255,255,.35)}
+.card strong{font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.info{position:absolute;inset:262px 18px auto;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.2,.9,.3,1)}
+.picked .info{opacity:1;transform:none;transition-delay:.18s}
+.info h3{font-size:13.5px;color:var(--mute);font-weight:600;margin-bottom:4px}
+.info div{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #e2e4ee;font-size:14.5px}
+.info div b{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.card,.info{transition:none}}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen" id="screen">
+<div class="status"><span>10:08</span><i></i></div>
+<div class="hd"><h2>Cards</h2></div>
+<div class="pile" id="pile"></div>
+<div class="info" id="info" aria-live="polite"><h3 id="infot"></h3><div><span id="a0"></span><b id="b0"></b></div><div><span id="a1"></span><b id="b1"></b></div><div><span id="a2"></span><b id="b2"></b></div></div>
+</div></div>
+<p class="tip">Tap a card to lift it out. Tap the pile to put it back</p>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CARDS = [['Everyday', '4417', '£1,204.60', 'linear-gradient(135deg,#4c5fd5,#7b4fd0)', [['Kiln Co-op', '−£36.00'], ['Lumora Rail', '−£18.40'], ['Salary', '+£2,150.00']]], ['Savings pot', '0932', '£8,750.00', 'linear-gradient(135deg,#0f9d8a,#2a6f97)', [['Round-ups', '+£4.12'], ['Monthly top-up', '+£200.00'], ['Interest', '+£11.30']]], ['Travel', '7781', '€312.45', 'linear-gradient(135deg,#f08c00,#e8590c)', [['Tram pass', '−€9.50'], ['Café Lisette', '−€7.20'], ['Top-up', '+€150.00']]], ['Joint bills', '2206', '£462.18', 'linear-gradient(135deg,#343a52,#15182a)', [['Water', '−£31.00'], ['Broadband', '−£27.99'], ['Transfer in', '+£300.00']]]];
+const scr = $('#screen'), pile = $('#pile'); let sel = -1;
+pile.innerHTML = CARDS.map((c, i) => `<button type="button" class="card" data-i="${i}" style="--c:${c[3]};z-index:${i + 1}" aria-expanded="false" aria-label="${c[0]} card ending ${c[1]}, balance ${c[2]}"><b>${c[0]}</b><i></i><div><strong>${c[2]}</strong><br><span>•••• ${c[1]}</span></div></button>`).join('');
+const cards = $$('.card', pile);
+function lay(){
+  const H = pile.clientHeight; let n = 0;
+  cards.forEach((c, i) => {
+    const y = sel < 0 ? i * 58 : i === sel ? 0 : H - 60 + n++ * 12;
+    c.style.setProperty('--y', `${y}px`); c.style.setProperty('--d', `${(sel < 0 ? i : i === sel ? 0 : n) * 40}ms`); c.setAttribute('aria-expanded', i === sel);
+  });
+  scr.classList.toggle('picked', sel >= 0);
+  if (sel >= 0){ const c = CARDS[sel]; $('#infot').textContent = `Latest on ${c[0]}`; c[4].forEach((r, k) => { $('#a' + k).textContent = r[0]; $('#b' + k).textContent = r[1]; }); }
+}
+pile.addEventListener('click', e => { const c = e.target.closest('.card'); if (!c) return; const i = +c.dataset.i; sel = sel < 0 ? i : -1; lay(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel >= 0){ const was = sel; sel = -1; lay(); cards[was].focus({ preventScroll: true }); } });
+addEventListener('resize', lay); lay();
+</script>
+</body>
+</html>

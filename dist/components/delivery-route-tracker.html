@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delivery Route Tracker · Motion Commons</title>
+<!-- Delivery Route Tracker. Free to use (MIT). An order tracker where everything is tied to one progress value. The courier moves along the route as it is drawn behind them, the minutes to arrival count down, and each stage in the card below ticks itself off as the courier passes it. The progress bar can be dragged to scrub the whole journey. Drawn inside a phone frame; delete .phone and keep .screen to use it in a real app. Works with touch, mouse and keyboard, and respects reduced motion. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#dfe6ea;--scr:#d7e3e8;--fg:#13202a;--mute:#607280;--acc:#e8590c;--ink:#13202a}
+body{min-height:100vh;display:grid;place-items:center;align-content:center;gap:14px;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.phone{position:relative;width:300px;height:600px;flex:none;border-radius:46px;padding:9px;background:#0c0d10;box-shadow:inset 0 0 0 1.5px #2b2d34,0 34px 70px -28px rgba(0,0,0,.55)}
+.screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--scr);color:var(--fg);isolation:isolate}
+.status{position:absolute;inset:0 0 auto 0;height:42px;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:6px 22px 0;font-size:12.5px;font-weight:650;pointer-events:none}
+.status i{position:relative;width:22px;height:11px;border-radius:3.5px;box-shadow:inset 0 0 0 1.4px currentColor;opacity:.9}
+.status i::after{content:"";position:absolute;inset:2.5px 6px 2.5px 2.5px;border-radius:1.5px;background:currentColor}
+.tip{font-size:13.5px;color:var(--mute);text-align:center;max-width:300px}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.map{position:absolute;inset:0 0 250px}
+.map svg{width:100%;height:100%}
+.ring{transform-box:fill-box;transform-origin:center;animation:ring 1.6s ease-out infinite}
+@keyframes ring{from{transform:scale(.6);opacity:.7}to{transform:scale(2.4);opacity:0}}
+.card{position:absolute;inset:auto 0 0;height:268px;background:#fff;border-radius:24px 24px 0 0;padding:18px 20px;box-shadow:0 -14px 30px -18px rgba(19,32,42,.4)}
+.eta{display:flex;justify-content:space-between;align-items:baseline}
+.eta small{color:var(--mute);font-size:13px}
+.eta b{font-size:26px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.steps{list-style:none;padding:0;margin:12px 0 10px;display:grid;gap:9px}
+.steps li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);transition:color .3s}
+.steps i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px #cfd9df;display:grid;place-items:center;transition:background .3s,box-shadow .3s}
+.steps svg{width:12px;height:12px;color:#fff;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+.steps .ok{color:var(--fg);font-weight:600}.steps .ok i{background:var(--acc);box-shadow:none}.steps .ok svg{transform:none}
+.scrub{display:flex;align-items:center;gap:10px}
+.scrub input{flex:1;height:22px;margin:0;accent-color:var(--acc);touch-action:none}
+.scrub button{height:32px;padding:0 14px;border:0;border-radius:16px;background:#eef2f4;font-weight:650;font-size:13px}
+@media (prefers-reduced-motion:reduce){.ring{animation:none;opacity:.3}.steps i,.steps svg,.steps li{transition:none}}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen" id="screen">
+<div class="status"><span>10:08</span><i></i></div>
+<div class="map"><svg viewBox="0 0 282 332" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <path d="M-10 90h300M-10 210h300M70-10v350M200-10v350" stroke="#fff" stroke-width="12" fill="none"/><path d="M110 120h60v60h-60z" fill="#bcd9c4"/><path d="M220 230h70v110h-70z" fill="#b9d3e2"/>
+  <path id="rest" d="M52 286C52 230 70 214 110 210s96 6 94-40-40-76-90-80-64-20-62-36" fill="none" stroke="#9fb2bd" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 10"/>
+  <path id="gone" d="M52 286C52 230 70 214 110 210s96 6 94-40-40-76-90-80-64-20-62-36" fill="none" stroke="#e8590c" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="52" cy="286" r="7" fill="#13202a"/><circle cx="52" cy="54" r="9" fill="#fff" stroke="#13202a" stroke-width="4"/>
+  <g id="bike"><circle class="ring" r="10" fill="#e8590c"/><circle r="10" fill="#e8590c" stroke="#fff" stroke-width="3"/></g>
+</svg></div>
+<section class="card"><div class="eta"><div><small>Tern & Tide, order 2814</small><br><small id="where">Courier: Idris, on a bike</small></div><b id="mins">18 min</b></div>
+  <ol class="steps" id="steps"></ol>
+  <div class="scrub"><input type="range" id="bar" min="0" max="1000" value="0" aria-label="Journey progress"><button type="button" id="again">Replay</button></div>
+</section>
+<p class="sr" id="say" aria-live="polite"></p>
+</div></div>
+<p class="tip">Watch the courier travel, or drag the bar to scrub the journey</p>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const STAGES = [['Order packed', .05], ['Courier on the way', .3], ['Nearly there', .8], ['Delivered', 1]];
+const gone = $('#gone'), bike = $('#bike'), bar = $('#bar'), LEN = gone.getTotalLength(), TICK = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5l2.3 2.3 4.7-5"/></svg>';
+$('#steps').innerHTML = STAGES.map(s => `<li><i>${TICK}</i>${s[0]}</li>`).join(''); gone.style.strokeDasharray = LEN;
+let p = 0, auto = true, stage = -1, last = 0;
+function draw(v){
+  p = Math.max(0, Math.min(1, v)); const at = gone.getPointAtLength(LEN * p), left = Math.ceil(18 * (1 - p));
+  gone.style.strokeDashoffset = LEN * (1 - p); bike.setAttribute('transform', `translate(${at.x} ${at.y})`);
+  $('#mins').textContent = p >= 1 ? 'Here' : `${left} min`; bar.value = Math.round(p * 1000); bar.setAttribute('aria-valuetext', p >= 1 ? 'Delivered' : `${left} minutes away`);
+  let now = -1; $$('#steps li').forEach((li, i) => { const ok = p >= STAGES[i][1]; li.classList.toggle('ok', ok); if (ok) now = i; });
+  if (now !== stage){ stage = now; if (now >= 0) $('#say').textContent = STAGES[now][0]; }
+}
+function tick(t){ if (!auto) return; if (last) draw(p + (t - last) / 10000); last = t; if (p < 1) requestAnimationFrame(tick); else auto = false; }
+function play(){ auto = true; last = 0; draw(0); if (calm){ auto = false; draw(1); } else requestAnimationFrame(tick); }
+bar.addEventListener('input', () => { auto = false; draw(bar.value / 1000); });
+$('#again').onclick = play;
+play();
+</script>
+</body>
+</html>

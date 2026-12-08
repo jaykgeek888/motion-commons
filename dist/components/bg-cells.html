@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Living Cells · Motion Commons</title>
+<!-- Living Cells. Free to use (MIT). Soft cells drift and press against each other. A full-screen WebGL fragment shader behind ordinary HTML content, rendered at reduced resolution for speed. The pointer nudges it. Without WebGL it falls back to a CSS gradient; under reduced motion it draws one still frame. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f2ee;--fg:#1b1a17;--mute:#76716a;--acc:#3b5bfd;--acc2:#ff7a59;--soft:#e7e3dc}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+html,body{height:100%}body{overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;background:linear-gradient(135deg,var(--acc),var(--acc2))}
+main{position:relative;height:100%;display:grid;place-content:center;text-align:center;gap:14px;padding:24px;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+h1{font-size:clamp(36px,6vw,76px);line-height:1;letter-spacing:-.04em;font-weight:800;max-width:14ch;margin:auto}
+p{max-width:38ch;margin:auto;opacity:.9}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas><main><h1>Living Cells</h1><p>Drop this behind any hero. Change the three colours at the top of the script.</p></main>
+<script>
+const COLORS = ['#f4f2ee', '#3b5bfd', '#ff7a59'];
+const c = document.getElementById('c'), gl = c.getContext('webgl');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (gl){
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs = `precision mediump float;uniform vec2 R;uniform float t;uniform vec2 m;uniform vec3 A,B,C;void main(){vec2 uv=(gl_FragCoord.xy-.5*R)/R.y*2.;vec3 c=vec3(0.);float md=9.;vec2 id=vec2(0.);for(int i=0;i<9;i++){float fi=float(i);vec2 o=vec2(mod(fi,3.),floor(fi/3.))-1.;vec2 g=floor(uv*3.)+o;vec2 p=g+.5+.4*sin(t*.6+6.28*fract(sin(g*vec2(12.9,78.2))*437.5));float d=length(uv*3.-p);if(d<md){md=d;id=g;}}c=mix(A,B,fract(sin(dot(id,vec2(7.,3.)))*43.))*(1.-md*.6)+C*smoothstep(.06,.0,abs(md-.45))*.0;c=mix(c,C,smoothstep(.5,.65,md));gl_FragColor=vec4(c,1.);}`;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const u = n => gl.getUniformLocation(pr, n);
+  ['A', 'B', 'C'].forEach((k, i) => gl.uniform3fv(u(k), hex(COLORS[i])));
+  let tx = 0, ty = 0, mx = 0, my = 0;
+  addEventListener('pointermove', e => { tx = (e.clientX / innerWidth - .5) * 2 * innerWidth / innerHeight; ty = -(e.clientY / innerHeight - .5) * 2; });
+  const size = () => { const k = .6 * Math.min(devicePixelRatio || 1, 2); c.width = innerWidth * k; c.height = innerHeight * k; gl.viewport(0, 0, c.width, c.height); gl.uniform2f(u('R'), c.width, c.height); };
+  addEventListener('resize', size); size();
+  const frame = now => { mx += (tx - mx) * .05; my += (ty - my) * .05; gl.uniform1f(u('t'), still ? 4 : now / 1000); gl.uniform2f(u('m'), mx, my); gl.drawArrays(gl.TRIANGLES, 0, 3); if (!still) requestAnimationFrame(frame); };
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

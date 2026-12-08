@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loading to Done Button · Motion Commons</title>
+<!-- Loading to Done Button. Free to use (MIT). Click and the label gives way to a spinner, then a tick draws itself, or the button shakes and shows the error. The width never jumps, and a live region announces each state. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f1f3f1;--fg:#151a17;--mute:#6b736e;--acc:#1c2a23;--ok:#178a50;--bad:#c93a2b}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.row{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+
+.btn{display:inline-grid;place-items:center;min-width:190px;font:600 16px/1 inherit;padding:18px 28px;border:0;border-radius:14px;background:var(--acc);color:#fff;cursor:pointer;transition:background .3s,transform .15s}
+.btn > *{grid-area:1/1;transition:opacity .2s,transform .3s}
+.btn:active{transform:scale(.98)}
+.btn .spin,.btn .tick,.btn .fail{opacity:0;transform:scale(.6)}
+.spin{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;animation:turn .7s linear infinite}
+.tick{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30}
+.btn[data-s=busy]{cursor:progress} .btn[data-s=busy] .label,.btn[data-s=done] .label,.btn[data-s=failed] .label{opacity:0;transform:translateY(8px)}
+.btn[data-s=busy] .spin,.btn[data-s=done] .tick,.btn[data-s=failed] .fail{opacity:1;transform:none}
+.btn[data-s=done]{background:var(--ok)} .btn[data-s=done] .tick{stroke-dashoffset:0;transition:stroke-dashoffset .45s .1s,opacity .2s,transform .3s}
+.btn[data-s=failed]{background:var(--bad);animation:shake .4s}
+.btn:focus-visible{outline:3px solid #3b6cf0;outline-offset:3px}
+@keyframes turn{to{transform:rotate(1turn)}}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){.btn,.btn > *{transition:none}.btn[data-s=failed]{animation:none}.spin{animation-duration:1.6s}}
+</style>
+</head>
+<body>
+<div class="row">
+  <button class="btn" type="button" data-s="idle"><span class="label">Send invoice</span><span class="spin" aria-hidden="true"></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="fail" aria-hidden="true">Try again</span></button>
+  <button class="btn" type="button" data-s="idle" data-fail><span class="label">Send (will fail)</span><span class="spin" aria-hidden="true"></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="fail" aria-hidden="true">Card declined</span></button>
+</div>
+<p class="hint">The first succeeds, the second fails.</p>
+<p class="sr" role="status" id="say"></p>
+<script>
+const say = document.getElementById('say');
+const work = fail => new Promise((ok, no) => setTimeout(fail ? no : ok, 1500));   // stand-in for your request
+document.querySelectorAll('.btn').forEach(b => b.addEventListener('click', async () => {
+  if (b.dataset.s !== 'idle') return;
+  b.dataset.s = 'busy'; b.setAttribute('aria-busy', 'true'); say.textContent = 'Working';
+  try { await work('fail' in b.dataset); b.dataset.s = 'done'; say.textContent = 'Done'; }
+  catch { b.dataset.s = 'failed'; say.textContent = b.querySelector('.fail').textContent; }
+  b.removeAttribute('aria-busy');
+  setTimeout(() => { b.dataset.s = 'idle'; }, 2000);
+}));
+</script>
+</body>
+</html>

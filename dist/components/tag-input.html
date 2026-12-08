@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tag Input · Motion Commons</title>
+<!-- Tag Input. Free to use (MIT). Type a word and press Enter or comma and it becomes a chip that pops in. Backspace in an empty box removes the last chip, duplicates wiggle instead of being added, and suggestions below can be clicked. The chips are also written to a hidden input as a comma-separated list. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f5f3ee;--card:#fff;--fg:#1e1c18;--mute:#7c776c;--line:#d9d4c8;--chip:#efeadf;--acc:#2c6e63}
+body{min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+.card{width:min(460px,100%);padding:26px;border-radius:24px;background:var(--card);box-shadow:0 20px 50px rgba(40,35,20,.09)}
+label{display:block;font-weight:650;margin-bottom:10px}
+.box{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-radius:14px;border:1.5px solid var(--line);cursor:text;transition:border-color .2s,box-shadow .2s}
+.box:focus-within{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 16%,transparent)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 5px 5px 12px;border-radius:999px;background:var(--chip);font-size:15px;animation:pop .3s cubic-bezier(.3,1.8,.5,1)}
+.chip.dupe{animation:wig .35s} .chip.gone{animation:gone .2s forwards}
+.chip button{width:22px;height:22px;border-radius:50%;border:0;background:none;color:var(--mute);cursor:pointer;font-size:13px} .chip button:hover{background:rgba(0,0,0,.1);color:var(--fg)} .chip button:focus-visible{outline:2px solid var(--acc)}
+.box input{flex:1;min-width:120px;border:0;outline:0;font:inherit;padding:5px 4px;background:none}
+.hint{color:var(--mute);font-size:14px;margin:14px 0 8px}
+.sug{display:flex;flex-wrap:wrap;gap:8px} .sug button{font:inherit;font-size:14.5px;padding:6px 12px;border-radius:999px;border:1px dashed var(--line);background:none;color:var(--mute);cursor:pointer;transition:all .2s}
+.sug button:hover{border-color:var(--acc);color:var(--acc)} .sug button:focus-visible{outline:2px solid var(--acc);outline-offset:2px} .sug button[hidden]{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes pop{from{transform:scale(.6);opacity:0}} @keyframes gone{to{transform:scale(.6);opacity:0}}
+@keyframes wig{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+@media (prefers-reduced-motion:reduce){.chip{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="card">
+  <label for="in">What does the flat need to have?</label>
+  <div class="box" id="box"><input id="in" autocomplete="off" placeholder="Add a must-have…" aria-describedby="help"></div>
+  <p class="hint" id="help">Press Enter or comma to add. Or pick from these:</p>
+  <div class="sug" id="sug"><button type="button">balcony</button><button type="button">bike storage</button><button type="button">bath</button><button type="button">pets allowed</button><button type="button">south facing</button></div>
+  <input type="hidden" name="musts" id="field"><div class="sr" role="status" id="say"></div>
+</div>
+<script>
+const box = document.getElementById('box'), input = document.getElementById('in'), field = document.getElementById('field'), say = document.getElementById('say'), sug = [...document.querySelectorAll('#sug button')];
+const tags = [], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sync = () => { field.value = tags.join(','); sug.forEach(b => b.hidden = tags.includes(b.textContent)); };
+function add(text){
+  const t = text.trim().replace(/,/g, '').toLowerCase(); if (!t) return;
+  const dupe = tags.indexOf(t);
+  if (dupe >= 0){ const c = box.children[dupe]; c.classList.remove('dupe'); void c.offsetWidth; c.classList.add('dupe'); say.textContent = t + ' is already added'; return; }
+  const chip = document.createElement('span'); chip.className = 'chip'; chip.append(t);
+  const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Remove ' + t); x.onclick = () => remove(t); chip.append(x);
+  box.insertBefore(chip, input); tags.push(t); sync(); say.textContent = t + ' added';
+}
+function remove(t){ const i = tags.indexOf(t); if (i < 0) return; const chip = box.children[i]; tags.splice(i, 1); sync(); say.textContent = t + ' removed';
+  chip.classList.add('gone'); setTimeout(() => chip.remove(), still ? 0 : 190); input.focus(); }
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ','){ e.preventDefault(); add(input.value); input.value = ''; }
+  else if (e.key === 'Backspace' && !input.value && tags.length) remove(tags[tags.length - 1]);
+});
+input.addEventListener('blur', () => { add(input.value); input.value = ''; });
+box.addEventListener('click', e => { if (e.target === box) input.focus(); });
+sug.forEach(b => b.onclick = () => add(b.textContent));
+['two bedrooms', 'near a park'].forEach(add);
+</script>
+</body>
+</html>

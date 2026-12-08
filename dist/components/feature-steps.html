@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sticky Feature Steps · Motion Commons</title>
+<!-- Sticky Feature Steps. Free to use (MIT). A features section where the list of points scrolls on the left while one picture stays pinned on the right and changes to match the point you are reading. The current point is fully lit and the others dim. On phones each point simply shows its own picture. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f6f5f1;--fg:#1a1b18;--mute:#72756c;--acc:#2c5fd8;--card:#fff}
+body{background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{max-width:1000px;margin:auto;padding:10vh 24px 4vh} h1{font-size:clamp(32px,5vw,58px);line-height:1.03;letter-spacing:-.035em;max-width:16ch}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:6vw;max-width:1000px;margin:auto;padding:0 24px 30vh}
+.step{min-height:78vh;display:grid;align-content:center;opacity:.28;transition:opacity .4s}
+.step.on{opacity:1}
+.step span{font-weight:700;color:var(--acc);font-size:15px} .step h2{font-size:clamp(24px,3vw,34px);line-height:1.15;letter-spacing:-.025em;margin:6px 0 10px} .step p{color:var(--mute);max-width:36ch}
+.step .mini{display:none}
+.stage{position:sticky;top:11vh;height:78vh;border-radius:28px;background:var(--card);box-shadow:0 24px 60px rgba(25,30,20,.1);overflow:hidden}
+.shot{position:absolute;inset:0;display:grid;place-content:center;gap:12px;padding:10%;opacity:0;transform:scale(1.04) translateY(16px);transition:opacity .45s,transform .6s cubic-bezier(.2,.9,.3,1)}
+.shot.on{opacity:1;transform:none}
+.shot i{display:block;height:16px;border-radius:8px;background:hsl(var(--h) 60% 88%)} .shot i.w{width:60%} .shot i.big{height:120px;background:linear-gradient(140deg,hsl(var(--h) 70% 62%),hsl(calc(var(--h) + 40) 65% 45%));border-radius:18px} .shot i.s{width:38%}
+.shot{width:100%} .shot > *{width:min(300px,100%);justify-self:center}
+@media (max-width:760px){.split{grid-template-columns:1fr}.stage{display:none}.step{min-height:0;opacity:1;padding:5vh 0}.step .mini{display:block;height:150px;border-radius:18px;margin-bottom:18px;background:linear-gradient(140deg,hsl(var(--h) 70% 62%),hsl(calc(var(--h) + 40) 65% 45%))}}
+@media (prefers-reduced-motion:reduce){.step,.shot{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>One notebook for the whole renovation.</h1></header>
+<div class="split">
+  <div id="steps">
+    <article class="step" style="--h:215"><i class="mini" aria-hidden="true"></i><span>Measure</span><h2>Every room, drawn once</h2><p>Walk the house with your phone. Wall lengths, window heights and that awkward chimney breast all land on one plan.</p></article>
+    <article class="step" style="--h:150"><i class="mini" aria-hidden="true"></i><span>Budget</span><h2>Quotes side by side</h2><p>Forward a builder's quote and it is read into rows you can compare, line by line, against the others.</p></article>
+    <article class="step" style="--h:30"><i class="mini" aria-hidden="true"></i><span>Schedule</span><h2>Who is on site, and when</h2><p>Plasterer before electrician's second fix, not after. The order sorts itself and warns you when two trades collide.</p></article>
+    <article class="step" style="--h:330"><i class="mini" aria-hidden="true"></i><span>Snag</span><h2>A list that gets finished</h2><p>Photograph the wonky socket, tag the trade, and watch it leave the list when they send a photo back.</p></article>
+  </div>
+  <div class="stage" aria-hidden="true" id="stage"></div>
+</div>
+<script>
+const steps = [...document.querySelectorAll('.step')], stage = document.getElementById('stage');
+stage.innerHTML = steps.map(s => `<div class="shot" style="--h:${s.style.getPropertyValue('--h')}"><i class="w"></i><i class="big"></i><i></i><i class="s"></i></div>`).join('');   // stand-in pictures: replace with your own screenshots
+const shots = [...stage.children]; let cur = -1, queued = false;
+function paint(){
+  queued = false; const mid = innerHeight / 2; let best = 0, bestD = 1e9;
+  steps.forEach((s, i) => { const r = s.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid); if (d < bestD){ bestD = d; best = i; } });
+  if (best === cur) return; cur = best; steps.forEach((s, i) => s.classList.toggle('on', i === cur)); shots.forEach((s, i) => s.classList.toggle('on', i === cur));
+}
+addEventListener('scroll', () => { if (!queued){ queued = true; requestAnimationFrame(paint); } }, { passive: true }); addEventListener('resize', paint); paint();
+</script>
+</body>
+</html>

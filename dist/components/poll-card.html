@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Poll Card · Motion Commons</title>
+<!-- Live Poll Card. Free to use (MIT). Before voting you see plain options. After you pick one, each option fills to its share, the percentages count up, and your choice is ticked. You can change your vote. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef0f7;--fg:#161a2b;--mute:#677089;--panel:#fff;--acc:#4353ff;--bar:#e3e7fb}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+
+.card{width:min(420px,100%);padding:26px;border-radius:26px;background:var(--panel);box-shadow:0 20px 50px rgba(30,35,80,.1)}
+.card h2{font-size:21px;letter-spacing:-.015em;margin-bottom:16px}
+fieldset{border:0;padding:0;display:grid;gap:10px}
+.opt{position:relative;display:block;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1.5px #d9deef;cursor:pointer;transition:box-shadow .2s}
+.opt:hover{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.opt input{position:absolute;opacity:0}
+.opt i{position:absolute;inset:0;background:var(--bar);transform-origin:0 50%;transform:scaleX(0);transition:transform .8s cubic-bezier(.2,.9,.3,1);transition-delay:calc(var(--n) * 70ms)}
+.opt span{position:relative;display:flex;justify-content:space-between;gap:12px;padding:14px 16px;font-weight:550}
+.opt b{font-variant-numeric:tabular-nums;opacity:0;transition:opacity .3s}
+.voted .opt{cursor:default;box-shadow:inset 0 0 0 1.5px transparent} .voted .opt i{transform:scaleX(var(--p))} .voted .opt b{opacity:1}
+.voted .opt.top i{background:color-mix(in srgb,var(--acc) 28%,#fff)}
+.voted .opt.mine span::before{content:"✓";color:var(--acc);font-weight:800;margin-right:-4px;order:-1}
+.voted .opt.mine span{justify-content:flex-start} .voted .opt.mine b{margin-left:auto}
+.opt:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:var(--mute);font-size:14px}
+.foot button{font:600 14px/1 inherit;color:var(--acc);background:none;border:0;cursor:pointer;padding:6px 0} .foot button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.opt i,.opt b{transition:none}}
+</style>
+</head>
+<body>
+<section class="card" id="poll"><h2>Which day works best for the street party?</h2>
+  <fieldset aria-label="Choose a day">
+    <label class="opt" style="--n:0"><input type="radio" name="d" value="0"><i></i><span>Saturday afternoon <b></b></span></label>
+    <label class="opt" style="--n:1"><input type="radio" name="d" value="1"><i></i><span>Saturday evening <b></b></span></label>
+    <label class="opt" style="--n:2"><input type="radio" name="d" value="2"><i></i><span>Sunday afternoon <b></b></span></label>
+    <label class="opt" style="--n:3"><input type="radio" name="d" value="3"><i></i><span>I can't make either <b></b></span></label>
+  </fieldset>
+  <div class="foot"><span id="total" role="status"></span><button type="button" id="redo" hidden>Change my vote</button></div></section>
+<script>
+const poll = document.getElementById('poll'), opts = [...poll.querySelectorAll('.opt')], redo = document.getElementById('redo'), total = document.getElementById('total');
+const votes = [41, 27, 58, 9]; let mine = -1, raf = 0;
+const sum = () => votes.reduce((a, b) => a + b, 0);
+function count(to){                                                    // roll the percentages up from zero
+  const t0 = performance.now(); cancelAnimationFrame(raf);
+  (function step(now){ const k = Math.min(1, (now - t0) / 800), e = 1 - Math.pow(1 - k, 3); opts.forEach((o, i) => o.querySelector('b').textContent = Math.round(to[i] * e) + '%'); if (k < 1) raf = requestAnimationFrame(step); })(t0);
+}
+function render(){
+  const voted = mine >= 0, all = sum(), pct = votes.map(v => v / all * 100), best = Math.max(...votes);
+  poll.classList.toggle('voted', voted); redo.hidden = !voted;
+  opts.forEach((o, i) => { o.style.setProperty('--p', voted ? pct[i] / 100 : 0); o.classList.toggle('mine', i === mine); o.classList.toggle('top', votes[i] === best); o.querySelector('input').disabled = voted; });
+  total.textContent = voted ? all + ' votes. ' + opts[votes.indexOf(best)].textContent.trim().replace(/\s*\d+%$/, '') + ' is ahead.' : all + ' votes so far';
+  if (voted) matchMedia('(prefers-reduced-motion: reduce)').matches ? opts.forEach((o, i) => o.querySelector('b').textContent = Math.round(pct[i]) + '%') : count(pct);
+}
+poll.addEventListener('change', e => { mine = +e.target.value; votes[mine]++; render(); redo.focus(); });
+redo.addEventListener('click', () => { votes[mine]--; const was = mine; mine = -1; render(); opts.forEach(o => o.querySelector('input').checked = false); opts[was].querySelector('input').focus(); });
+render();
+</script>
+</body>
+</html>

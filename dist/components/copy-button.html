@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copy Button · Motion Commons</title>
+<!-- Copy Button. Free to use (MIT). A code line with a copy button. The clipboard icon swaps for a drawn tick, a small "Copied" label pops above, and both reset after a moment. Falls back to selecting the text where the clipboard is blocked. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0f1419;--fg:#e8edf2;--mute:#8291a3;--panel:#1a222b;--acc:#5ee0a0}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+
+.hint{color:var(--mute);font-size:14px}
+.snip{display:flex;align-items:center;gap:8px;max-width:calc(100vw - 40px);padding:8px 8px 8px 18px;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.snip code{min-width:0;font:15px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.snip code b{color:var(--acc);font-weight:400}
+.copy{position:relative;flex:none;display:inline-flex;align-items:center;gap:8px;height:40px;min-width:40px;justify-content:center;padding:0 10px;border:0;border-radius:10px;background:rgba(255,255,255,.08);color:var(--fg);font:600 14px/1 inherit;cursor:pointer;transition:background .2s}
+.copy:hover{background:rgba(255,255,255,.16)}
+.copy svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s,transform .3s}
+.copy .ic{position:relative;width:18px;height:18px} .copy .ic svg{position:absolute;inset:0}
+.copy .t{opacity:0;transform:scale(.5);stroke:var(--acc);stroke-width:2.4;stroke-dasharray:22;stroke-dashoffset:22}
+.copy.done .c{opacity:0;transform:scale(.5)} .copy.done .t{opacity:1;transform:none;stroke-dashoffset:0;transition:opacity .2s,transform .3s,stroke-dashoffset .35s .05s}
+.copy::after{content:"Copied";position:absolute;bottom:calc(100% + 8px);left:50%;padding:5px 9px;border-radius:7px;background:var(--acc);color:#07251a;font-size:12px;opacity:0;transform:translate(-50%,6px) scale(.9);transition:opacity .2s,transform .3s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.copy.done::after{opacity:1;transform:translate(-50%,0)}
+.copy.wide{padding:0 16px;height:48px;border-radius:12px;background:var(--fg);color:var(--bg)} .copy.wide .t{stroke:#0c8a55} .copy.wide::after{display:none}
+.copy:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){.copy svg,.copy::after{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="snip"><code id="cmd"><b>npm</b> create harbour@latest my-site</code>
+  <button class="copy" type="button" data-copy="#cmd" aria-label="Copy command"><span class="ic" aria-hidden="true"><svg class="c" viewBox="0 0 20 20"><rect x="7" y="7" width="9" height="10" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h1"/></svg><svg class="t" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></svg></span></button></div>
+<button class="copy wide" type="button" data-text="https://harbour.example/invite/ab12"><span class="ic" aria-hidden="true"><svg class="c" viewBox="0 0 20 20"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1M11.5 8.5a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1"/></svg><svg class="t" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></svg></span><span class="lab">Copy invite link</span></button>
+<p class="hint">Click either button, then paste somewhere.</p>
+<p class="sr" role="status" id="say"></p>
+<script>
+document.querySelectorAll('.copy').forEach(b => {
+  const lab = b.querySelector('.lab'), rest = lab && lab.textContent; let timer;
+  b.addEventListener('click', async () => {
+    const src = b.dataset.copy && document.querySelector(b.dataset.copy), text = src ? src.textContent : b.dataset.text;
+    try { await navigator.clipboard.writeText(text); }
+    catch { if (src){ const r = document.createRange(); r.selectNodeContents(src); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } }   // blocked: select it so Ctrl+C works
+    b.classList.add('done'); if (lab) lab.textContent = 'Copied'; document.getElementById('say').textContent = 'Copied to clipboard';
+    clearTimeout(timer); timer = setTimeout(() => { b.classList.remove('done'); if (lab) lab.textContent = rest; document.getElementById('say').textContent = ''; }, 1800);
+  });
+});
+</script>
+</body>
+</html>

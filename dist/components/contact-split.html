@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact Section · Motion Commons</title>
+<!-- Contact Section. Free to use (MIT). A contact section in two halves. One side shows the address, a drawn map with a pulsing pin and today’s hours with an open or closed badge worked out from the clock. The other is a short form: pick a topic, write, send, and get a confirmation. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef1ec;--fg:#18201a;--mute:#66706a;--panel:#fff;--acc:#256d4a}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+body{display:grid;grid-template-columns:minmax(0,1fr);align-content:center}
+
+.sec{width:min(980px,100%);margin:0 auto;padding:clamp(32px,6vw,72px) 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px}
+.pane{border-radius:26px;background:var(--panel);box-shadow:0 12px 34px rgba(20,50,30,.08);overflow:hidden}
+.map{position:relative;aspect-ratio:16/9;background:#dfe7dd} .map svg{width:100%;height:100%;display:block}
+.pin{position:absolute;left:58%;top:46%;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px #fff} .pin::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--acc);animation:ping 2s ease-out infinite}
+.info{padding:22px 24px 24px;display:grid;gap:14px} .info h2{font-size:26px;letter-spacing:-.02em;line-height:1.1} .info address{font-style:normal;color:var(--mute)}
+.badge{justify-self:start;font-size:14px;font-weight:650;padding:6px 12px;border-radius:999px;background:var(--c1,#e6ebe7);color:var(--c2,var(--fg))} .badge.open{--c1:#dcf2e4;--c2:#17704a} .badge.soon{--c1:#fdecc8;--c2:#855a08} .badge.shut{--c1:#f6dedc;--c2:#a3342b}
+.hours{width:100%;border-collapse:collapse;font-size:15px} .hours td{padding:5px 0;color:var(--mute)} .hours td:last-child{text-align:right;font-variant-numeric:tabular-nums} .hours tr.today td{color:var(--fg);font-weight:650}
+form,.thanks{padding:26px;display:grid;gap:14px;align-content:start} form h2,.thanks h2{font-size:26px;letter-spacing:-.02em;line-height:1.1}
+.topics{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0} .topics legend{font-size:14.5px;color:var(--mute);margin-bottom:8px;padding:0}
+.topics label{position:relative;cursor:pointer} .topics input{position:absolute;opacity:0;inset:0} .topics span{display:block;font-weight:600;font-size:15px;padding:10px 15px;border-radius:999px;background:#eef1ec;transition:background .2s,color .2s} .topics input:checked + span{background:var(--fg);color:#fff} .topics input:focus-visible + span{outline:3px solid var(--acc);outline-offset:2px}
+.f{display:grid;gap:6px;font-size:14.5px;color:var(--mute)} .f input,.f textarea{font:inherit;font-size:16px;color:var(--fg);padding:13px 14px;border-radius:12px;border:1.5px solid #d8ded9;background:#fafbfa;width:100%;resize:vertical} .f input:focus,.f textarea:focus{outline:0;border-color:var(--fg)} .f [aria-invalid=true]{border-color:#c0392b}
+.f small{display:flex;justify-content:space-between;gap:10px;min-height:1.3em} .f small b{color:#c0392b;font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.send{justify-self:start;font:650 16px/1 inherit;padding:15px 24px;border-radius:13px;border:0;background:var(--acc);color:#fff;cursor:pointer} .send:disabled{opacity:.6;cursor:progress}
+.thanks p{color:var(--mute)} .thanks[hidden],form[hidden]{display:none} .thanks{animation:in .5s cubic-bezier(.3,1.2,.4,1)} .thanks button{justify-self:start;font:650 15px/1 inherit;padding:13px 18px;border-radius:12px;border:0;background:#eef1ec;color:var(--fg);cursor:pointer}
+@keyframes ping{to{transform:scale(3.4);opacity:0}} @keyframes in{from{opacity:0;transform:translateY(12px)}}
+@media (max-width:760px){.sec{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.pin::after,.thanks{animation:none}}
+</style>
+</head>
+<body>
+<section class="sec">
+  <div class="pane"><div class="map" aria-hidden="true"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><path d="M0 120 C80 100 120 150 200 126 S300 90 320 104 V180 H0Z" fill="#c9dcd0"/><g stroke="#fff" stroke-linecap="round" fill="none"><path d="M-10 60 L330 86" stroke-width="12"/><path d="M186 -10 L170 190" stroke-width="10"/><path d="M40 -10 L74 190" stroke-width="6"/><path d="M-10 150 L330 30" stroke-width="5"/><path d="M250 -10 L276 190" stroke-width="5"/></g></svg><span class="pin"></span></div>
+    <div class="info"><h2>Find the workshop</h2><address>Unit 3, Ropewalk Yard<br>Bristol BS1 6XN</address><span class="badge" id="badge" role="status"></span><table class="hours" id="hours"><tbody></tbody></table></div></div>
+  <div class="pane"><form id="f" novalidate><h2>Send us a note</h2>
+    <fieldset class="topics"><legend>What is it about?</legend><label><input type="radio" name="t" value="A repair" checked><span>A repair</span></label><label><input type="radio" name="t" value="A commission"><span>A commission</span></label><label><input type="radio" name="t" value="Something else"><span>Something else</span></label></fieldset>
+    <div class="two"><label class="f">Your name<input id="nm" autocomplete="name" aria-describedby="nm-e"><small><b id="nm-e"></b></small></label><label class="f">Email<input id="em" type="email" autocomplete="email" aria-describedby="em-e"><small><b id="em-e"></b></small></label></div>
+    <label class="f">Message<textarea id="ms" rows="4" maxlength="600" aria-describedby="ms-e"></textarea><small><b id="ms-e"></b><span id="left">600 left</span></small></label>
+    <button class="send" id="send">Send message</button></form>
+    <div class="thanks" id="thanks" hidden tabindex="-1"><h2>Thank you, that has reached us</h2><p id="tp"></p><button type="button" id="again">Write another</button></div></div>
+</section>
+<script>
+const week = [['Sunday', null], ['Monday', null], ['Tuesday', [9, 17]], ['Wednesday', [9, 17]], ['Thursday', [9, 19]], ['Friday', [9, 17]], ['Saturday', [10, 14]]];
+const t = new Date(), day = t.getDay(), hr = t.getHours() + t.getMinutes() / 60, badge = document.getElementById('badge'), hh = h => String(h).padStart(2, '0') + ':00';
+document.querySelector('#hours tbody').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => '<tr class="' + (d === day ? 'today' : '') + '"><td>' + week[d][0] + '</td><td>' + (week[d][1] ? hh(week[d][1][0]) + ' to ' + hh(week[d][1][1]) : 'Closed') + '</td></tr>').join('');
+(function state(){
+  const o = week[day][1];
+  if (o && hr >= o[0] && hr < o[1]){ const soon = o[1] - hr <= 1; badge.className = 'badge ' + (soon ? 'soon' : 'open'); badge.textContent = soon ? 'Closing soon, at ' + hh(o[1]) : 'Open now until ' + hh(o[1]); return; }
+  for (let k = o && hr < o[0] ? 0 : 1; k < 8; k++){ const d = (day + k) % 7; if (week[d][1]){ badge.className = 'badge shut'; badge.textContent = 'Closed. Opens ' + (k === 0 ? 'today' : k === 1 ? 'tomorrow' : week[d][0]) + ' at ' + hh(week[d][1][0]); return; } }
+})();
+const f = document.getElementById('f'), thanks = document.getElementById('thanks'), ms = document.getElementById('ms'), send = document.getElementById('send'), ids = ['nm', 'em', 'ms'];
+function check(id){ const el = document.getElementById(id), v = el.value.trim(); const m = id === 'nm' ? (v ? '' : 'Tell us your name.') : id === 'em' ? (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Enter an email we can reply to.') : (v.length >= 10 ? '' : 'Write at least a sentence.'); document.getElementById(id + '-e').textContent = m; m ? el.setAttribute('aria-invalid', 'true') : el.removeAttribute('aria-invalid'); return !m; }
+ids.forEach(id => document.getElementById(id).addEventListener('input', () => { if (document.getElementById(id).hasAttribute('aria-invalid')) check(id); }));
+ms.addEventListener('input', () => { document.getElementById('left').textContent = 600 - ms.value.length + ' left'; });
+f.addEventListener('submit', e => {
+  e.preventDefault(); const bad = ids.filter(id => !check(id)); if (bad.length){ document.getElementById(bad[0]).focus(); return; }
+  send.disabled = true; send.textContent = 'Sending…';
+  setTimeout(() => { document.getElementById('tp').textContent = 'We read every note about ' + f.t.value.toLowerCase() + ' and reply within two working days, to ' + document.getElementById('em').value.trim() + '.'; f.hidden = true; thanks.hidden = false; thanks.focus(); }, 800);   // replace with your own request
+});
+document.getElementById('again').addEventListener('click', () => { f.reset(); document.getElementById('left').textContent = '600 left'; send.disabled = false; send.textContent = 'Send message'; thanks.hidden = true; f.hidden = false; document.getElementById('nm').focus(); });
+</script>
+</body>
+</html>

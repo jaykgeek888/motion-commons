@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caption Rise Card · Motion Commons</title>
+<!-- Caption Rise Card. Free to use (MIT). Each tile shows only a title until you hover or tab to it. Then the picture zooms a little, darkens, and the description and link rise into place. No JavaScript; on touch screens everything is shown. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#1a1714;--fg:#f6f1e7;--mute:#a59c8c}
+
+body{min-height:100vh;display:grid;place-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,250px));gap:16px}
+.tile{position:relative;aspect-ratio:3/4;border-radius:22px;overflow:hidden;display:flex;align-items:flex-end;color:inherit;text-decoration:none;isolation:isolate}
+.tile::before{content:"";position:absolute;z-index:-2;inset:0;background:var(--art);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.tile::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(transparent 35%,rgba(15,10,5,.85));opacity:.7;transition:opacity .4s}
+.cap{padding:22px;width:100%} .cap h2{font-size:22px;letter-spacing:-.015em}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.3,1,.3,1)} .more > div{overflow:hidden}
+.more p{color:#e1d9c8;font-size:14.5px;padding-top:8px;opacity:0;transform:translateY(10px);transition:opacity .3s,transform .45s}
+.more span{display:inline-block;margin-top:12px;font-weight:600;font-size:14px;border-bottom:1.5px solid;opacity:0;transform:translateY(10px);transition:opacity .3s,transform .45s}
+.tile:hover::before,.tile:focus-visible::before{transform:scale(1.08)} .tile:hover::after,.tile:focus-visible::after{opacity:1}
+.tile:hover .more,.tile:focus-visible .more{grid-template-rows:1fr}
+.tile:hover .more p,.tile:focus-visible .more p{opacity:1;transform:none;transition-delay:.08s} .tile:hover .more span,.tile:focus-visible .more span{opacity:1;transform:none;transition-delay:.16s}
+.tile:focus-visible{outline:3px solid #f2c063;outline-offset:3px}
+@media (hover:none){.more{grid-template-rows:1fr}.more p,.more span{opacity:1;transform:none}}
+@media (max-width:760px){.grid{grid-template-columns:minmax(0,320px)}.tile{aspect-ratio:4/3}}
+@media (prefers-reduced-motion:reduce){.tile::before,.tile::after,.more,.more p,.more span{transition:none}}
+</style>
+</head>
+<body>
+<div class="grid">
+  <a class="tile" href="#" style="--art:radial-gradient(circle at 70% 25%,#ffd68a 0 9%,transparent 10%),linear-gradient(#f39a5c,#b4452f 55%,#3d1d2b)"><div class="cap"><h2>Dune country</h2><div class="more"><div><p>Five days by camel and on foot, sleeping under open sky.</p><span>View the route</span></div></div></div></a>
+  <a class="tile" href="#" style="--art:radial-gradient(ellipse at 50% 110%,#1f5d4c 0 45%,transparent 46%),linear-gradient(#bfe6dc,#5aa894 60%,#184a3d)"><div class="cap"><h2>Cloud forest</h2><div class="more"><div><p>Hanging bridges, hummingbirds and a lodge above the mist.</p><span>View the route</span></div></div></div></a>
+  <a class="tile" href="#" style="--art:radial-gradient(ellipse at 30% 100%,#eef4ff 0 30%,transparent 31%),linear-gradient(#27365f,#5d79b8 60%,#c9d8f4)"><div class="cap"><h2>Ice fjords</h2><div class="more"><div><p>A small ship, long evenings and glaciers that calve at dusk.</p><span>View the route</span></div></div></div></a>
+</div>
+</body>
+</html>

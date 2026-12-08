@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kanban Board · Motion Commons</title>
+<!-- Kanban Board. Free to use (MIT). A small task board. Pick a card up and the others make room as you carry it across columns; let go and it settles. With the keyboard, focus a card and use left and right to change column, up and down to reorder. Column counts keep themselves current. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#edeef2;--fg:#191b23;--mute:#6c7183;--col:#e2e4ea;--panel:#fff;--acc:#4a5fe0}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.board{width:min(760px,100%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.col{border-radius:18px;background:var(--col);padding:10px}
+.col h2{display:flex;justify-content:space-between;align-items:center;font-size:15px;padding:4px 8px 10px} .col h2 span{font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.col ul{list-style:none;padding:0;display:grid;gap:8px;min-height:64px;border-radius:12px;position:relative} .col ul:empty::after{content:"Drop a card here";display:grid;place-items:center;height:64px;border-radius:12px;border:1.5px dashed #b9bdcc;color:var(--mute);font-size:14px}
+.kc{border-radius:12px;background:var(--panel);padding:12px 13px;box-shadow:0 1px 3px rgba(20,25,50,.1);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;gap:8px;position:relative}
+.kc b{font-weight:600;font-size:15px;line-height:1.3} .kc small{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+.kc i{font-style:normal;padding:2px 8px;border-radius:999px;background:var(--t);color:var(--tc);font-weight:650;font-size:12.5px}
+.kc.drag{cursor:grabbing;z-index:5;box-shadow:0 18px 40px rgba(20,25,50,.28);rotate:2deg} .kc.rest{transition:transform .28s cubic-bezier(.3,1.2,.4,1)}
+@media (max-width:620px){.board{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.kc.rest{transition:none}.kc.drag{rotate:none}}
+</style>
+</head>
+<body>
+<div class="board" id="board">
+  <section class="col"><h2>To do <span></span></h2><ul aria-label="To do"></ul></section>
+  <section class="col"><h2>In progress <span></span></h2><ul aria-label="In progress"></ul></section>
+  <section class="col"><h2>Done <span></span></h2><ul aria-label="Done"></ul></section>
+</div><p class="hint" id="say" role="status">Drag a card, or focus one and use the arrow keys.</p>
+<script>
+const cards = [[0, 'Photograph the spring glazes', 'Shop', '#e4ecff', '#2a45b8', 'Fri'], [0, 'Order 40 kg of stoneware clay', 'Supplies', '#fdeccf', '#8a5a00', 'Mon'], [0, 'Reply to the wholesale enquiry', 'Email', '#e6f4ea', '#1c6b3c', 'Today'], [1, 'Rewrite the workshop booking page', 'Website', '#f3e6fb', '#7030a8', 'Wed'], [1, 'Fix kiln 2 door seal', 'Studio', '#ffe5e0', '#a8321c', 'Today'], [2, 'Send March newsletter', 'Email', '#e6f4ea', '#1c6b3c', 'Sent']];
+const board = document.getElementById('board'), lists = [...board.querySelectorAll('ul')], say = document.getElementById('say'), names = lists.map(l => l.getAttribute('aria-label'));
+cards.forEach(c => { const li = document.createElement('li'); li.className = 'kc'; li.tabIndex = 0; li.style.setProperty('--t', c[3]); li.style.setProperty('--tc', c[4]); li.innerHTML = '<b></b><small><i></i><span></span></small>'; li.querySelector('b').textContent = c[1]; li.querySelector('i').textContent = c[2]; li.querySelector('span').textContent = c[5]; lists[c[0]].append(li); });
+function counts(){ lists.forEach(l => { l.previousElementSibling.querySelector('span').textContent = l.children.length; }); }
+function tell(li){ const l = li.parentElement; say.textContent = li.querySelector('b').textContent + ' is now in ' + names[lists.indexOf(l)] + ', position ' + ([...l.children].indexOf(li) + 1) + ' of ' + l.children.length + '.'; }
+let d = null;
+board.addEventListener('pointerdown', e => { const li = e.target.closest('.kc'); if (!li || e.button) return; d = { li, id: e.pointerId, x: e.clientX, y: e.clientY, on: false }; });
+board.addEventListener('pointermove', e => {
+  if (!d || e.pointerId !== d.id) return;
+  if (!d.on){ if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) return; const r = d.li.getBoundingClientRect(); d.on = true; d.ox = d.x - r.left; d.oy = d.y - r.top; d.li.classList.remove('rest'); d.li.classList.add('drag'); try { d.li.setPointerCapture(d.id); } catch (err) {} }
+  const list = lists.find(l => { const r = l.parentElement.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top - 40 && e.clientY <= r.bottom + 40; });
+  if (list){ const before = [...list.children].find(k => { if (k === d.li) return false; const r = k.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; }) || null;
+    if (before !== d.li.nextElementSibling || list !== d.li.parentElement){ list.insertBefore(d.li, before); counts(); } }
+  d.li.style.transform = ''; const r = d.li.getBoundingClientRect(); d.li.style.transform = 'translate(' + (e.clientX - d.ox - r.left) + 'px,' + (e.clientY - d.oy - r.top) + 'px)';   // re-base after any DOM move
+});
+function drop(e){ if (!d || e.pointerId !== d.id) return; const li = d.li, was = d.on; d = null; if (!was) return; li.classList.remove('drag'); li.classList.add('rest'); li.style.transform = ''; tell(li); }
+board.addEventListener('pointerup', drop); board.addEventListener('pointercancel', drop);
+board.addEventListener('keydown', e => {
+  const li = e.target.closest('.kc'); if (!li) return; const l = li.parentElement, ci = lists.indexOf(l);
+  if (e.key === 'ArrowRight' && lists[ci + 1]) lists[ci + 1].append(li); else if (e.key === 'ArrowLeft' && lists[ci - 1]) lists[ci - 1].append(li);
+  else if (e.key === 'ArrowUp' && li.previousElementSibling) l.insertBefore(li, li.previousElementSibling); else if (e.key === 'ArrowDown' && li.nextElementSibling) l.insertBefore(li.nextElementSibling, li); else return;
+  e.preventDefault(); li.focus(); counts(); tell(li);
+});
+counts();
+</script>
+</body>
+</html>

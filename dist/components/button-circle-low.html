@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bottom Corner Bloom · Motion Commons</title>
+<!-- Bottom Corner Bloom. Free to use (MIT). A circle blooms from the bottom-right corner. Hover, keyboard focus and touch all trigger it. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f6efe7;--fg:#2a1d16;--mute:#8b766a;--acc:#d9572b;--acc2:#2f7d6b;--soft:#ead9c9}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.b{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:10px;font:650 17px/1 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px 30px;border:2px solid var(--fg);border-radius:12px;background:transparent;color:var(--fg);cursor:pointer;text-decoration:none;transition:color .35s}
+.b.sm{font-size:14px;padding:12px 20px}
+.row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:center}
+@media (prefers-reduced-motion:reduce){.b,.b *,.b::before,.b::after{transition-duration:.01s!important;animation:none!important}}
+.b::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--fg);clip-path:circle(0% at 100% 100%);transition:transform .5s cubic-bezier(.3,.9,.3,1),clip-path .6s cubic-bezier(.3,.9,.3,1)}.b:is(:hover,:focus-visible){color:var(--bg)}.b:is(:hover,:focus-visible)::before{clip-path:circle(160% at 100% 100%)}
+</style>
+</head>
+<body>
+<div class="row"><button class="b" type="button"><span class="t">Get started</span></button><button class="b sm" type="button"><span class="t">Learn more</span></button></div><p class="hint">Hover or focus a button.</p>
+</body>
+</html>

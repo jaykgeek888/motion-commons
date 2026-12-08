@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Collapsing Sidebar · Motion Commons</title>
+<!-- Collapsing Sidebar. Free to use (MIT). An app sidebar that folds down to a strip of icons and back. Labels fade and slide away, a marker glides to the current page, and in the folded state each icon shows its name on hover or focus. The choice is remembered for the visit. Becomes a bottom bar on phones. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f3f4f7;--side:#14161d;--on:#eceef5;--dim:#8d93a6;--hit:#262a36;--acc:#7c8cff;--fg:#171922;--mute:#6d7285;--w:232px}
+body{min-height:100vh;display:flex;background:var(--bg);color:var(--fg);font:15.5px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+nav{position:sticky;top:0;height:100vh;flex:none;width:var(--w);padding:14px 12px;background:var(--side);color:var(--on);display:flex;flex-direction:column;gap:14px;transition:width .4s cubic-bezier(.3,1,.3,1)}
+body.fold nav{--w:68px}
+.top{display:flex;align-items:center;justify-content:space-between;height:40px;padding-left:10px;overflow:hidden}
+.top b{font-size:18px;letter-spacing:-.02em;white-space:nowrap;transition:opacity .2s} body.fold .top b{opacity:0;width:0}
+#fold{flex:none;width:36px;height:36px;margin-right:4px;border-radius:10px;border:0;background:none;color:var(--dim);font-size:17px;cursor:pointer;transition:transform .4s,background .15s} #fold:hover{background:var(--hit);color:var(--on)} body.fold #fold{transform:rotate(180deg)}
+ul{position:relative;list-style:none;padding:0;display:grid;gap:4px}
+.mark{position:absolute;left:0;right:0;top:0;height:44px;border-radius:12px;background:var(--hit);transform:translateY(var(--y,0px));transition:transform .35s cubic-bezier(.3,1.2,.4,1)}
+li a{position:relative;display:flex;align-items:center;gap:14px;height:44px;padding:0 12px;border-radius:12px;color:var(--dim);text-decoration:none;white-space:nowrap;transition:color .2s}
+li a:hover,li a[aria-current]{color:var(--on)} li a[aria-current] i{color:var(--acc)}
+li a i{flex:none;width:20px;text-align:center;font-style:normal;font-size:17px}
+li a span{transition:opacity .2s,transform .3s} body.fold li a span{opacity:0;transform:translateX(-8px);pointer-events:none}
+body.fold li a::after{content:attr(data-name);position:absolute;left:calc(100% + 14px);top:50%;translate:0 -50%;padding:6px 10px;border-radius:8px;background:var(--side);color:var(--on);font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .15s,transform .2s;transform:translateX(-6px)}
+body.fold li a:hover::after,body.fold li a:focus-visible::after{opacity:1;transform:none}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 60%,transparent);outline-offset:1px}
+main{flex:1;padding:8vh 6vw} h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.03em} main p{color:var(--mute);max-width:44ch;margin-top:8px}
+@media (max-width:640px){body{flex-direction:column-reverse}nav{position:fixed;inset:auto 0 0 0;width:auto!important;height:auto;padding:8px;flex-direction:row}.top,.mark{display:none}ul{flex:1;grid-auto-flow:column;grid-auto-columns:1fr}li a{justify-content:center;padding:0}li a span{display:none}main{padding-bottom:100px}}
+@media (prefers-reduced-motion:reduce){nav,.mark,li a span,#fold{transition:none}}
+</style>
+</head>
+<body>
+<nav aria-label="Main"><div class="top"><b>Roster</b><button id="fold" type="button" aria-expanded="true" aria-label="Collapse sidebar">«</button></div>
+  <ul id="links"><li class="mark" aria-hidden="true"></li>
+    <li><a href="#" data-name="This week" aria-current="page"><i>▦</i><span>This week</span></a></li><li><a href="#" data-name="Staff"><i>☺</i><span>Staff</span></a></li>
+    <li><a href="#" data-name="Shift swaps"><i>⇄</i><span>Shift swaps</span></a></li><li><a href="#" data-name="Time off"><i>☼</i><span>Time off</span></a></li><li><a href="#" data-name="Payroll"><i>£</i><span>Payroll</span></a></li></ul></nav>
+<main><h1 id="title">This week</h1><p>Fold the sidebar with the arrow, then hover the icons. Click a link to move the marker.</p></main>
+<script>
+const fold = document.getElementById('fold'), links = [...document.querySelectorAll('#links a')], mark = document.querySelector('.mark'), title = document.getElementById('title');
+function setFold(on){ document.body.classList.toggle('fold', on); fold.setAttribute('aria-expanded', !on); fold.setAttribute('aria-label', on ? 'Expand sidebar' : 'Collapse sidebar'); try { sessionStorage.setItem('fold', on ? 1 : 0); } catch (e) {} }
+fold.onclick = () => setFold(!document.body.classList.contains('fold'));
+function go(a){ links.forEach(l => l === a ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current')); mark.style.setProperty('--y', a.parentElement.offsetTop + 'px'); title.textContent = a.dataset.name; }
+links.forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(a); }));          // demo: stay on this page
+try { if (sessionStorage.getItem('fold') === '1') setFold(true); } catch (e) {}
+go(links[0]);
+</script>
+</body>
+</html>

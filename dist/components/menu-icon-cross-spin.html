@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spinning Cross · Motion Commons</title>
+<!-- Spinning Cross. Free to use (MIT). The whole icon spins a half turn as it becomes a cross. A real button with aria-expanded. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef3f0;--fg:#14231c;--mute:#62756b;--acc:#1f9d6b;--acc2:#6a4cff;--soft:#d9e6de}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.mb{width:72px;height:72px;border-radius:20px;border:0;background:color-mix(in srgb,var(--fg) 7%,transparent);color:var(--fg);display:grid;place-items:center;cursor:pointer}
+.ic{position:relative;width:28px;height:20px}
+.b1,.b2,.b3{position:absolute;left:0;width:100%;height:2.5px;border-radius:2px;background:currentColor;transition:transform .35s cubic-bezier(.3,.9,.3,1),opacity .25s,top .2s}
+.b1{top:0}.b2{top:9px}.b3{top:18px}
+.ic{transition:transform .45s cubic-bezier(.3,.9,.3,1)}.open .ic{transform:rotate(180deg)}.open .b1{transform:translateY(9px) rotate(45deg)}.open .b2{transform:scaleX(0)}.open .b3{transform:translateY(-9px) rotate(-45deg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<button class="mb" aria-expanded="false" aria-label="Open menu"><span class="ic" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></span></button><p class="hint">Click the button to open and close.</p>
+<script>
+const b = document.querySelector('.mb'); b.addEventListener('click', () => { const o = b.classList.toggle('open'); b.setAttribute('aria-expanded', o); b.setAttribute('aria-label', o ? 'Close menu' : 'Open menu'); });
+</script>
+</body>
+</html>

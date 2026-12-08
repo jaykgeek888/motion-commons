@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grid and List Switcher · Motion Commons</title>
+<!-- Grid and List Switcher. Free to use (MIT). Two buttons switch between tiles and rows. Instead of snapping, each item travels from where it was to where it now belongs and changes shape on the way. The choice is announced and the pressed button is marked. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eeeff2;--fg:#191b22;--mute:#6b7080;--panel:#fff;--acc:#191b22}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.wrap{width:min(600px,100%);display:grid;gap:14px}
+.bar{display:flex;justify-content:space-between;align-items:center} .bar b{font-size:20px;letter-spacing:-.015em}
+.tg{display:flex;padding:3px;border-radius:11px;background:#dfe1e7} .tg button{width:40px;height:34px;border-radius:8px;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:var(--mute)} .tg button[aria-pressed=true]{background:var(--panel);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.tg svg{width:18px;height:18px;fill:currentColor}
+.items{list-style:none;padding:0;display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))} .items.list{grid-template-columns:minmax(0,1fr);gap:8px}
+.items li{border-radius:18px;background:var(--panel);box-shadow:0 3px 12px rgba(20,25,40,.07);padding:12px;display:grid;gap:10px;align-content:start;will-change:transform} .items li.fly{transition:transform .5s cubic-bezier(.3,1.1,.3,1)}
+.pic{aspect-ratio:4/3;border-radius:11px;background:var(--c)} .items b{display:block;font-size:15.5px;line-height:1.25} .items span{color:var(--mute);font-size:14px}
+.items.list li{grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 16px 10px 10px} .items.list .pic{aspect-ratio:1;border-radius:11px} .items em{font-style:normal;font-weight:650;font-variant-numeric:tabular-nums}
+.items:not(.list) em{color:var(--mute);font-weight:500;font-size:14px}
+@media (max-width:460px){.items{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="bar"><b>Seed packets</b><div class="tg" role="group" aria-label="View"><button type="button" id="g" aria-pressed="true" aria-label="Grid view"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1.500"/><rect x="10" y="2" width="6" height="6" rx="1.500"/><rect x="2" y="10" width="6" height="6" rx="1.500"/><rect x="10" y="10" width="6" height="6" rx="1.500"/></svg></button><button type="button" id="l" aria-pressed="false" aria-label="List view"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="3" width="14" height="3" rx="1.500"/><rect x="2" y="7.500" width="14" height="3" rx="1.500"/><rect x="2" y="12" width="14" height="3" rx="1.500"/></svg></button></div></div>
+  <ul class="items" id="items"></ul><p class="sr" id="say" role="status"></p></div>
+<script>
+const data = [['Rainbow chard', 'Sow March to July', '£2.40', '#e58a8a'], ['Purple carrot', 'Sow April to June', '£2.10', '#9b7fd1'], ['Borlotti bean', 'Sow May', '£2.95', '#c98f5c'], ['Sweet pea', 'Sow October', '£3.20', '#e6a3c8'], ['Cavolo nero', 'Sow April', '£2.40', '#5f8f6d'], ['Sunflower', 'Sow April to May', '£1.95', '#e9c14f']];
+const items = document.getElementById('items'), g = document.getElementById('g'), l = document.getElementById('l'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+items.innerHTML = data.map(d => '<li><div class="pic" style="--c:' + d[3] + '" aria-hidden="true"></div><div><b>' + d[0] + '</b><span>' + d[1] + '</span></div><em>' + d[2] + '</em></li>').join('');
+function set(list){
+  if (items.classList.contains('list') === list) return; const lis = [...items.children], before = lis.map(li => li.getBoundingClientRect());      // First
+  items.classList.toggle('list', list); g.setAttribute('aria-pressed', !list); l.setAttribute('aria-pressed', list); document.getElementById('say').textContent = list ? 'List view' : 'Grid view';
+  if (calm.matches) return;
+  lis.forEach((li, i) => { const a = before[i], b = li.getBoundingClientRect(); li.classList.remove('fly'); li.style.transformOrigin = '0 0'; li.style.transform = 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + a.width / b.width + ',' + a.height / b.height + ')'; });   // Last + Invert
+  requestAnimationFrame(() => requestAnimationFrame(() => lis.forEach(li => { li.classList.add('fly'); li.style.transform = ''; })));                                                                                                                                                // Play
+}
+g.addEventListener('click', () => set(false)); l.addEventListener('click', () => set(true));
+</script>
+</body>
+</html>

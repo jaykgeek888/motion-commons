@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Code Input · Motion Commons</title>
+<!-- Code Input. Free to use (MIT). Six boxes for a one-time code. Typing moves forward, Backspace moves back, arrow
+     keys move around, and pasting a whole code fills every box. A wrong code shakes and clears; the right one turns
+     green box by box. verify() below is a stand-in that accepts 246810: replace it with a request to your server. -->
+<style>
+:root{--bg:#f2f4f1;--panel:#fff;--fg:#17201a;--mute:#66736a;--line:#cdd5cf;--acc:#2456e6;--bad:#c9353f;--ok:#1c8f5a}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+form{width:min(420px,100%);padding:32px 28px;border-radius:22px;background:var(--panel);box-shadow:0 24px 60px rgba(20,40,30,.12);text-align:center}
+h1{font-size:24px;letter-spacing:-.02em} form > p{color:var(--mute);font-size:15px;margin-top:6px}
+.boxes{display:flex;justify-content:center;gap:8px;margin:24px 0 10px}
+.boxes input{width:48px;height:58px;text-align:center;font:650 24px/1 ui-monospace,"SF Mono",Menlo,monospace;border-radius:13px;border:1.5px solid var(--line);background:none;color:var(--fg);outline:0;caret-color:var(--acc);
+  transition:border-color .2s,box-shadow .2s,transform .2s,background .3s,color .3s}
+.boxes input:nth-child(4){margin-left:10px}
+.boxes input:focus{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent);transform:translateY(-2px)}
+.boxes input.set{animation:pop .22s}
+.boxes.bad{animation:shake .4s} .boxes.bad input{border-color:var(--bad)}
+.boxes.ok input{border-color:var(--ok);background:var(--ok);color:#fff;transition-delay:calc(var(--i) * 60ms)}
+#msg{min-height:24px;font-size:14px;color:var(--mute)} #msg.bad{color:var(--bad)} #msg.ok{color:var(--ok);font-weight:600}
+button{margin-top:10px;font:600 14px/1 inherit;padding:10px 12px;border:0;border-radius:9px;background:none;color:var(--acc);cursor:pointer}
+button:disabled{color:var(--mute);cursor:default} button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@keyframes pop{50%{transform:scale(1.12)}}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@media (max-width:400px){.boxes{gap:5px}.boxes input{width:40px;height:52px;font-size:21px}}
+@media (prefers-reduced-motion:reduce){.boxes.bad,.boxes input.set{animation:none}.boxes input{transition:none}}
+</style>
+</head>
+<body>
+<form id="f" autocomplete="off">
+  <h1>Check your phone</h1>
+  <p>We sent a 6-digit code to the number ending 42. (Try 246810.)</p>
+  <div class="boxes" id="boxes" role="group" aria-label="6-digit code"></div>
+  <p id="msg" aria-live="polite">Paste works too.</p>
+  <button id="again" type="button">Send a new code</button>
+</form>
+<script>
+const LEN = 6, boxes = document.getElementById('boxes'), msg = document.getElementById('msg'), again = document.getElementById('again');
+// Stand-in. Replace with a request to your own server; return true when the code is right.
+const verify = async code => { await new Promise(r => setTimeout(r, 500)); return code === '246810'; };
+boxes.innerHTML = Array.from({ length: LEN }, (_, i) => `<input inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="Digit ${i + 1}" style="--i:${i}"${i ? '' : ' autocomplete="one-time-code"'}>`).join('');
+const cells = [...boxes.children];
+const say = (text, cls = '') => { msg.textContent = text; msg.className = cls; };
+function put(i, digits){                                             // write one or many digits starting at box i
+  for (const d of digits){ if (i >= LEN) break; cells[i].value = d; cells[i].classList.remove('set'); void cells[i].offsetWidth; cells[i].classList.add('set'); i++; }
+  cells[Math.min(i, LEN - 1)].focus();
+  if (cells.every(c => c.value)) check();
+}
+async function check(){
+  const code = cells.map(c => c.value).join('');
+  cells.forEach(c => { c.disabled = true; }); say('Checking…');
+  if (await verify(code)){ boxes.classList.add('ok'); say('Code accepted. You\'re in.', 'ok'); return; }
+  boxes.classList.add('bad'); say('That code isn\'t right. Check the message and try again.', 'bad');
+  setTimeout(() => { boxes.classList.remove('bad'); cells.forEach(c => { c.disabled = false; c.value = ''; }); cells[0].focus(); }, 450);
+}
+cells.forEach((c, i) => {
+  c.addEventListener('beforeinput', e => {
+    if (e.inputType === 'insertFromPaste') return;                     // handled by the paste listener
+    if (e.data){ e.preventDefault(); const d = e.data.replace(/\D/g, ''); if (d) put(i, d); }
+  });
+  c.addEventListener('keydown', e => {
+    if (e.key === 'Backspace'){ e.preventDefault(); if (c.value) c.value = ''; else if (i){ cells[i - 1].value = ''; cells[i - 1].focus(); } }
+    if (e.key === 'ArrowLeft' && i) cells[i - 1].focus();
+    if (e.key === 'ArrowRight' && i < LEN - 1) cells[i + 1].focus();
+  });
+  c.addEventListener('paste', e => { e.preventDefault(); const d = (e.clipboardData.getData('text') || '').replace(/\D/g, ''); if (d) put(d.length >= LEN ? 0 : i, d); });
+  c.addEventListener('focus', () => c.select());
+});
+again.onclick = () => {                                               // demo only: resets and counts down
+  boxes.classList.remove('ok'); cells.forEach(c => { c.disabled = false; c.value = ''; }); cells[0].focus();
+  let s = 20; again.disabled = true; say('New code sent.');
+  const id = setInterval(() => { again.textContent = --s ? `Send again in ${s}s` : 'Send a new code'; if (!s){ clearInterval(id); again.disabled = false; } }, 1000);
+  again.textContent = `Send again in ${s}s`;
+};
+document.getElementById('f').addEventListener('submit', e => e.preventDefault());
+</script>
+</body>
+</html>

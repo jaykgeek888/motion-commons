@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glitch Text · Motion Commons</title>
+<!-- Glitch Text. Free to use (MIT). Two tinted copies of the text sit behind the original and jump sideways while random horizontal bands are cut out of them, for a fraction of a second every few seconds. Hovering triggers it at once. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#08090c;--fg:#f4f6fb;--mute:#8088a0;--a:#00f0ff;--b:#ff2a6d}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+
+.g{position:relative;font-size:clamp(44px,10vw,140px);line-height:1;font-weight:850;letter-spacing:-.03em;text-transform:uppercase;text-align:center;animation:skew 5s steps(1) infinite;outline:0}
+.g::before,.g::after{content:attr(data-t);position:absolute;inset:0;clip-path:inset(0 0 100% 0)}
+.g::before{color:var(--a);transform:translateX(-4px);animation:cutA 5s steps(1) infinite;mix-blend-mode:screen} .g::after{color:var(--b);transform:translateX(4px);animation:cutB 5s steps(1) infinite;mix-blend-mode:screen}
+.g:hover,.g:focus-visible{animation-duration:.9s} .g:hover::before,.g:hover::after,.g:focus-visible::before,.g:focus-visible::after{animation-duration:.9s}
+.sub{font:500 14px/1 ui-monospace,Menlo,monospace;color:var(--mute);letter-spacing:.2em}
+@keyframes cutA{0%,40%,48%,82%,90%,100%{clip-path:inset(0 0 100% 0)}41%{clip-path:inset(12% 0 70% 0);transform:translateX(-8px)}43%{clip-path:inset(62% 0 18% 0);transform:translateX(5px)}45%{clip-path:inset(34% 0 44% 0);transform:translateX(-3px)}83%{clip-path:inset(72% 0 6% 0);transform:translateX(7px)}86%{clip-path:inset(4% 0 82% 0);transform:translateX(-6px)}}
+@keyframes cutB{0%,40%,48%,82%,90%,100%{clip-path:inset(0 0 100% 0)}41%{clip-path:inset(54% 0 26% 0);transform:translateX(7px)}43%{clip-path:inset(8% 0 78% 0);transform:translateX(-5px)}46%{clip-path:inset(80% 0 4% 0);transform:translateX(4px)}84%{clip-path:inset(28% 0 52% 0);transform:translateX(-8px)}87%{clip-path:inset(60% 0 22% 0);transform:translateX(6px)}}
+@keyframes skew{0%,40%,48%,82%,90%,100%{transform:none}42%{transform:skewX(-6deg)}44%{transform:skewX(4deg)}85%{transform:skewX(3deg) translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.g,.g::before,.g::after{animation:none!important}}
+</style>
+</head>
+<body>
+<p class="sub">Transmission 04</p><h1 class="g" data-t="Signal lost" tabindex="0">Signal lost</h1><p class="hint">It faults every few seconds. Hover to force it.</p>
+</body>
+</html>

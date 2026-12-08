@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gliding Tooltips · Motion Commons</title>
+<!-- Gliding Tooltips. Free to use (MIT). One tooltip serves a whole row of buttons: it fades in on the first, then glides and resizes as you move along instead of blinking off and on. Works on hover and keyboard focus, hides on Esc, and flips below when there is no room above. Put the text in data-tip. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f4f1;--bar:#fff;--fg:#1b1c1a;--mute:#73756f;--tip:#1b1c1a;--acc:#e0792b}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:22px;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+.bar{display:flex;gap:4px;padding:8px;border-radius:18px;background:var(--bar);box-shadow:0 12px 34px rgba(30,30,20,.1)}
+.bar button{width:46px;height:46px;border-radius:12px;border:0;background:none;font-size:19px;cursor:pointer;color:inherit;transition:background .15s}
+.bar button:hover,.bar button:focus-visible{background:#eeeee9} .bar button:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 55%,transparent)}
+.tip{position:fixed;left:0;top:0;z-index:9;pointer-events:none;padding:7px 11px;border-radius:9px;background:var(--tip);color:#fff;font-size:13.5px;font-weight:550;white-space:nowrap;
+  opacity:0;transform:translate(var(--x,0px),var(--y,0px)) scale(.9);transition:opacity .15s,transform .15s}
+.tip.on{opacity:1;transform:translate(var(--x,0px),var(--y,0px));transition:opacity .15s,transform .28s cubic-bezier(.3,1.2,.4,1)}
+.tip.first{transition:opacity .15s}
+.tip::after{content:"";position:absolute;left:50%;top:100%;margin:-5px 0 0 -5px;width:10px;height:10px;background:inherit;border-radius:2px;transform:rotate(45deg)} .tip.below::after{top:0}
+.tip kbd{margin-left:8px;font:inherit;opacity:.6}
+p{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.tip,.tip.on{transition:opacity .15s}}
+</style>
+</head>
+<body>
+<div class="bar" role="toolbar" aria-label="Formatting">
+  <button type="button" data-tip="Bold" data-key="⌘B" aria-label="Bold"><b>B</b></button><button type="button" data-tip="Italic" data-key="⌘I" aria-label="Italic"><i>I</i></button>
+  <button type="button" data-tip="Add a link" data-key="⌘K" aria-label="Add a link">🔗</button><button type="button" data-tip="Insert a picture from your library" aria-label="Insert a picture">🖼</button>
+  <button type="button" data-tip="Bulleted list" aria-label="Bulleted list">☰</button><button type="button" data-tip="Undo" data-key="⌘Z" aria-label="Undo">↺</button>
+</div>
+<p>Move along the toolbar, or Tab through it.</p>
+<div class="tip" id="tip" role="tooltip"></div>
+<script>
+const tip = document.getElementById('tip'); let hideT = 0, shown = false;
+function show(el){
+  clearTimeout(hideT); tip.textContent = el.dataset.tip; if (el.dataset.key){ const k = document.createElement('kbd'); k.textContent = el.dataset.key; tip.append(k); }
+  const b = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, below = b.top - h - 12 < 0;
+  tip.classList.toggle('below', below); tip.classList.toggle('first', !shown);                         // first time: appear in place, no glide
+  tip.style.setProperty('--x', Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2)) + 'px');
+  tip.style.setProperty('--y', (below ? b.bottom + 10 : b.top - h - 10) + 'px');
+  void tip.offsetWidth; tip.classList.add('on'); shown = true;
+}
+const hide = now => { clearTimeout(hideT); hideT = setTimeout(() => { tip.classList.remove('on'); shown = false; }, now ? 0 : 120); };
+document.querySelectorAll('[data-tip]').forEach(el => { el.addEventListener('pointerenter', () => show(el)); el.addEventListener('focus', () => show(el)); el.addEventListener('pointerleave', () => hide()); el.addEventListener('blur', () => hide()); });
+addEventListener('keydown', e => { if (e.key === 'Escape') hide(true); }); addEventListener('scroll', () => hide(true), true);
+</script>
+</body>
+</html>

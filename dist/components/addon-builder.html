@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add-on Plan Builder · Motion Commons</title>
+<!-- Add-on Plan Builder. Free to use (MIT). A base plan plus optional extras. Ticking one adds a line to the summary with a short slide, the total counts up, and unticking removes it again. On wide screens the summary stays beside the list. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef1f4;--fg:#151b22;--mute:#63707e;--panel:#fff;--acc:#0f7ae5}
+
+body{min-height:100vh;display:grid;place-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:36px 20px}
+.build{display:grid;grid-template-columns:minmax(0,400px) minmax(0,300px);gap:20px;align-items:start}
+.opts{display:grid;gap:10px;border:0;padding:0} .opts legend{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-bottom:14px}
+.opt{display:flex;gap:14px;align-items:center;padding:16px;border-radius:16px;background:var(--panel);cursor:pointer;box-shadow:inset 0 0 0 1.5px transparent,0 2px 8px rgba(20,30,50,.05);transition:box-shadow .2s,transform .2s}
+.opt:hover{transform:translateY(-2px)} .opt input{position:absolute;opacity:0}
+.opt i{flex:none;width:24px;height:24px;border-radius:8px;box-shadow:inset 0 0 0 2px #c5ced8;display:grid;place-items:center;transition:background .2s,box-shadow .2s} .opt i svg{width:14px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18;stroke-dashoffset:18;transition:stroke-dashoffset .25s .05s}
+.opt:has(input:checked){box-shadow:inset 0 0 0 2px var(--acc),0 8px 20px rgba(15,122,229,.12)} .opt input:checked + i{background:var(--acc);box-shadow:none} .opt input:checked + i svg{stroke-dashoffset:0}
+.opt:has(input:focus-visible){outline:3px solid var(--fg);outline-offset:2px}
+.opt span{flex:1} .opt small{display:block;color:var(--mute);font-size:14px} .opt b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum{position:sticky;top:24px;padding:22px;border-radius:20px;background:var(--fg);color:#fff} .sum h2{font-size:15px;font-weight:600;opacity:.7;margin-bottom:12px}
+.line{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s cubic-bezier(.3,1,.3,1),opacity .25s} .line.off{grid-template-rows:0fr;opacity:0} .line > div{overflow:hidden;display:flex;justify-content:space-between;gap:10px} .line > div > *{padding:5px 0}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.18)} .tot strong{font-size:34px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.sum a{display:block;padding:14px;border-radius:12px;background:var(--acc);color:#fff;text-align:center;font-weight:650;text-decoration:none} .sum a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (max-width:760px){.build{grid-template-columns:minmax(0,440px)}.sum{position:static}}
+@media (prefers-reduced-motion:reduce){.opt,.line,.opt i svg{transition:none}}
+</style>
+</head>
+<body>
+<div class="build"><fieldset class="opts" id="opts"><legend>Add what you need</legend></fieldset>
+  <aside class="sum"><h2>Your plan, per month</h2><div class="line"><div><span>Base plan</span><span>£15</span></div></div><div id="lines"></div>
+    <div class="tot"><span>Total</span><strong id="tot" role="status">£15</strong></div><a href="#" id="go">Continue with £15 a month</a></aside></div>
+<script>
+const addons = [['Extra storage', '500 GB instead of 50', 6], ['Priority support', 'A person replies within the hour', 12], ['Custom domain', 'Use your own web address', 4], ['Team calendar', 'Shared bookings and time off', 5], ['Audit log', 'Who changed what, kept for a year', 9]];
+const opts = document.getElementById('opts'), lines = document.getElementById('lines'), tot = document.getElementById('tot'); let shown = 15, raf = 0;
+addons.forEach((a, i) => {
+  opts.insertAdjacentHTML('beforeend', '<label class="opt"><input type="checkbox" value="' + i + '"><i><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.500 7.500l3 3 6-7"/></svg></i><span>' + a[0] + '<small>' + a[1] + '</small></span><b>+£' + a[2] + '</b></label>');
+  lines.insertAdjacentHTML('beforeend', '<div class="line off"><div><span>' + a[0] + '</span><span>£' + a[2] + '</span></div></div>');
+});
+opts.addEventListener('change', () => {
+  let sum = 15; opts.querySelectorAll('input').forEach((c, i) => { lines.children[i].classList.toggle('off', !c.checked); if (c.checked) sum += addons[i][2]; });
+  document.getElementById('go').textContent = 'Continue with £' + sum + ' a month';
+  const from = shown, t0 = performance.now(); cancelAnimationFrame(raf);
+  (function s(now){ const k = Math.min(1, (now - t0) / 350); shown = from + (sum - from) * (1 - Math.pow(1 - k, 3)); tot.textContent = '£' + Math.round(shown); if (k < 1) raf = requestAnimationFrame(s); })(t0);
+});
+</script>
+</body>
+</html>

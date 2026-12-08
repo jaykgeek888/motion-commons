@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fade Ring Loader · Motion Commons</title>
+<!-- Fade Ring Loader. Free to use (MIT). A loading indicator: eight dots in a circle, each of which brightens and dims, one after another so the motion travels across the set. Pure CSS; each item gets its delay from -d. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef3f0;--fg:#14231c;--mute:#62756b;--acc:#1f9d6b;--acc2:#6a4cff;--soft:#d9e6de}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.loader{position:relative;width:82px;height:82px}
+.p{position:absolute}
+.e{display:block;width:13px;height:13px;border-radius:50%;background:var(--acc);animation:m 1.1s ease-in-out infinite both;animation-delay:var(--d)}
+@keyframes m{0%,100%{opacity:.15}50%{opacity:1}}
+.card{display:grid;gap:18px;justify-items:center;padding:36px 44px;border-radius:20px;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+@media (prefers-reduced-motion:reduce){.e{animation-duration:3.3s}}
+</style>
+</head>
+<body>
+<div class="card"><div class="loader" role="status" aria-label="Loading"><i class="p" style="left:34px;top:34px;transform:rotate(0deg) translateY(-32px);--d:0.000s"><b class="e"></b></i><i class="p" style="left:34px;top:34px;transform:rotate(45deg) translateY(-32px);--d:0.138s"><b class="e"></b></i><i class="p" style="left:34px;top:34px;transform:rotate(90deg) translateY(-32px);--d:0.275s"><b class="e"></b></i><i class="p" style="left:34px;top:34px;transform:rotate(135deg) translateY(-32px);--d:0.413s"><b class="e"></b></i><i class="p" style="left:34px;top:34px;transform:rotate(180deg) translateY(-32px);--d:0.550s"><b class="e"></b></i><i class="p" style="left:34px;top:34px;transform:rotate(225deg) translateY(-32px);--d:0.688s"><b class="e"></b></i><i class="p" style="left:34px;top:34px;transform:rotate(270deg) translateY(-32px);--d:0.825s"><b class="e"></b></i><i class="p" style="left:34px;top:34px;transform:rotate(315deg) translateY(-32px);--d:0.963s"><b class="e"></b></i></div><p class="hint">Fetching your files…</p></div>
+</body>
+</html>

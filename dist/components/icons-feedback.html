@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animated Feedback Icons · Motion Commons</title>
+<!-- Animated Feedback Icons. 8 icons, each with its own short animation that plays on hover, on keyboard focus, or when a
+     parent has class="mc-play". Click an icon to copy its SVG together with only the CSS it needs. The icons use
+     currentColor, so they take the text colour of wherever you put them. The motion rules live in the style block with id "motion".
+
+     Icon outlines: Lucide v1.88.0, https://lucide.dev (ISC License). Motion and page: Motion Commons (MIT).
+
+     ISC License. Copyright (c) 2026 Lucide Icons and Contributors.
+     Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby
+     granted, provided that the above copyright notice and this permission notice appear in all copies.
+     THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING
+     ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL,
+     DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+     WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE
+     USE OR PERFORMANCE OF THIS SOFTWARE.
+
+     Some Lucide icons are derived from Feather. The MIT License (MIT). Copyright (c) 2013-present Cole Bemis.
+     Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+     documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+     the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and
+     to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above
+     copyright notice and this permission notice shall be included in all copies or substantial portions of the
+     Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+     LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+     SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+     OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+     DEALINGS IN THE SOFTWARE. -->
+<style>
+:root{--bg:#f2f6f3;--fg:#16211b;--mute:#737887;--tile:#fff;--line:#e3e5ec;--acc:#178a5c}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-content:center;gap:22px;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+header{text-align:center} h1{font-size:clamp(24px,3.6vw,34px);letter-spacing:-.03em} header p{color:var(--mute);margin-top:4px}
+.grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(640px,100%)}
+.tile{position:relative;width:100%;display:grid;justify-items:center;gap:4px;padding:22px 8px 14px;border-radius:18px;border:1px solid var(--line);background:var(--tile);color:var(--fg);font:inherit;cursor:pointer;transition:border-color .2s,color .2s,transform .2s}
+.tile:hover,.tile:focus-visible,.tile.mc-play{color:var(--acc);border-color:var(--acc)} .tile:active{transform:scale(.97)}
+.tile:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 40%,transparent);outline-offset:2px}
+.tile svg{width:34px;height:34px;margin-bottom:8px;overflow:visible}
+.tile b{font-weight:600;color:var(--fg)} .tile span{font:12px ui-monospace,Menlo,monospace;color:var(--mute)}
+.tile::after{content:"Copied";position:absolute;top:8px;right:8px;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--acc);color:#fff;opacity:0;transform:scale(.7);transition:opacity .2s,transform .3s cubic-bezier(.3,1.8,.5,1)}
+.tile.copied::after{opacity:1;transform:none}
+footer{text-align:center;color:var(--mute);font-size:13.5px} footer a{color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style id="motion">
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-check .e1{stroke-dasharray:1;animation:check-a .5s ease-out}
+@keyframes check-a{from{stroke-dashoffset:1}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-x .e1,:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-x .e2{stroke-dasharray:1;animation:x-a .35s ease-out backwards}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-x .e2{animation-delay:.18s}
+@keyframes x-a{from{stroke-dashoffset:1}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-circle-alert .e1{animation:circle-alert-a .7s ease-in-out;transform-origin:12px 12px}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-circle-alert .e2,:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-circle-alert .e3{animation:circle-alert-b .7s ease-in-out}
+@keyframes circle-alert-a{50%{transform:scale(1.1)}}
+@keyframes circle-alert-b{20%{transform:translateX(-1.5px)}
+40%{transform:translateX(1.5px)}
+60%{transform:translateX(-1px)}
+80%{transform:translateX(1px)}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-loader-circle .e1{animation:loader-circle-a .9s linear infinite;transform-origin:12px 12px}
+@keyframes loader-circle-a{to{transform:rotate(360deg)}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-refresh-cw >*{animation:refresh-cw-a .8s cubic-bezier(.4,0,.2,1);transform-origin:12px 12px}
+@keyframes refresh-cw-a{to{transform:rotate(360deg)}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-send >*{animation:send-a .8s ease-in-out}
+@keyframes send-a{45%{transform:translate(9px,-9px);opacity:0}
+46%{transform:translate(-9px,9px);opacity:0}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-thumbs-up >*{animation:thumbs-up-a .7s ease-in-out;transform-origin:4px 20px}
+@keyframes thumbs-up-a{30%{transform:rotate(-14deg) translateY(-1px)}
+60%{transform:rotate(4deg)}}
+:is(a:hover,button:hover,a:focus-visible,button:focus-visible,.mc-play) .i-star .e1{animation:star-a .8s cubic-bezier(.3,1.5,.5,1);transform-origin:12px 12px}
+@keyframes star-a{50%{transform:rotate(72deg) scale(1.15)}
+to{transform:rotate(144deg)}}
+@media (prefers-reduced-motion:reduce){.mc-icon *{animation:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Status and feedback icons</h1><p>Hover or focus to play. Click to copy the icon with its animation.</p></header>
+<ul class="grid">
+  <li><button class="tile" type="button" data-icon="check" aria-label="Copy the done icon"><svg class="mc-icon i-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e1" pathLength="1" d="M20 6 9 17l-5-5"/></svg><b>Done</b><span>check</span></button></li>
+  <li><button class="tile" type="button" data-icon="x" aria-label="Copy the close icon"><svg class="mc-icon i-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e1" pathLength="1" d="M18 6 6 18"/><path class="e2" pathLength="1" d="m6 6 12 12"/></svg><b>Close</b><span>x</span></button></li>
+  <li><button class="tile" type="button" data-icon="circle-alert" aria-label="Copy the alert icon"><svg class="mc-icon i-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="e1" cx="12" cy="12" r="10"/><line class="e2" x1="12" x2="12" y1="8" y2="12"/><line class="e3" x1="12" x2="12.01" y1="16" y2="16"/></svg><b>Alert</b><span>circle-alert</span></button></li>
+  <li><button class="tile" type="button" data-icon="loader-circle" aria-label="Copy the loading icon"><svg class="mc-icon i-loader-circle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e1" d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><b>Loading</b><span>loader-circle</span></button></li>
+  <li><button class="tile" type="button" data-icon="refresh-cw" aria-label="Copy the refresh icon"><svg class="mc-icon i-refresh-cw" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e1" d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path class="e2" d="M21 3v5h-5"/><path class="e3" d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path class="e4" d="M8 16H3v5"/></svg><b>Refresh</b><span>refresh-cw</span></button></li>
+  <li><button class="tile" type="button" data-icon="send" aria-label="Copy the send icon"><svg class="mc-icon i-send" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e1" d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"/><path class="e2" d="M20.7 3.3 9.34 14.66"/></svg><b>Send</b><span>send</span></button></li>
+  <li><button class="tile" type="button" data-icon="thumbs-up" aria-label="Copy the like icon"><svg class="mc-icon i-thumbs-up" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e1" d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88"/><path class="e2" d="M7 10v12"/></svg><b>Like</b><span>thumbs-up</span></button></li>
+  <li><button class="tile" type="button" data-icon="star" aria-label="Copy the favourite icon"><svg class="mc-icon i-star" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e1" d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></svg><b>Favourite</b><span>star</span></button></li>
+</ul>
+<footer>Icon outlines from <a href="https://lucide.dev">Lucide</a> (ISC licence). Motion by Motion Commons (MIT).</footer>
+<div class="sr" role="status" id="say"></div>
+<script>
+const tiles = [...document.querySelectorAll('.tile')], say = document.getElementById('say'), rules = [...document.getElementById('motion').sheet.cssRules];
+// One icon's own rules: everything that mentions its class, plus its keyframes.
+const cssFor = name => rules.filter(r => r.selectorText ? r.selectorText.includes('.i-' + name + ' ') : r.name && r.name.startsWith(name + '-')).map(r => r.cssText).join('\n');
+function snippet(tile){ const name = tile.dataset.icon;
+  return `<!-- Icon outline: Lucide, https://lucide.dev. Motion: Motion Commons (MIT).\n     ISC License. Copyright (c) 2026 Lucide Icons and Contributors. Permission to use, copy, modify, and/or distribute\n     this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and\n     this permission notice appear in all copies.\n     THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL\n     IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,\n     INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN\n     AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR\n     PERFORMANCE OF THIS SOFTWARE.\n     Some Lucide icons derive from Feather (MIT, Copyright (c) 2013-present Cole Bemis).\n     Plays when a link or button around it is hovered or focused, or when a parent has class="mc-play". -->\n${tile.querySelector('svg').outerHTML}\n<style>\n${cssFor(name)}\n@media (prefers-reduced-motion: reduce){ .mc-icon * { animation: none !important } }\n</style>`; }
+async function copy(text){ try { await navigator.clipboard.writeText(text); } catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); } }
+let auto = 0, at = -1, toast = 0;
+tiles.forEach(tile => tile.addEventListener('click', async () => { await copy(snippet(tile));
+  tile.classList.remove('mc-play'); void tile.offsetWidth; tile.classList.add('mc-play', 'copied'); say.textContent = tile.querySelector('b').textContent + ' copied with its animation';
+  clearTimeout(toast); toast = setTimeout(() => { tiles.forEach(t => t.classList.remove('copied', 'mc-play')); say.textContent = ''; }, 1600); }));
+// Until someone touches the page, play the icons one after another so the set shows itself off.
+const stop = () => { clearInterval(auto); auto = 0; if (at >= 0) tiles[at].classList.remove('mc-play'); };
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  auto = setInterval(() => { if (at >= 0) tiles[at].classList.remove('mc-play'); at = (at + 1) % tiles.length; tiles[at].classList.add('mc-play'); }, 1100);
+  ['pointerenter', 'focusin', 'pointerdown'].forEach(n => document.querySelector('.grid').addEventListener(n, stop, { once: true }));
+}
+</script>
+</body>
+</html>

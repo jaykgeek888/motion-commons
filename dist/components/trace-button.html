@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tracing Border Button · Motion Commons</title>
+<!-- Tracing Border Button. Free to use (MIT). A point of light runs around the button's edge. CSS only.
+     Add class="trace" to a button or link. --speed sets one lap; add "fast" or "duo" for the variants. -->
+<style>
+:root{--bg:#0e0f14;--fg:#f2f3f7;--mute:#8d93a6;--acc:#7cf0c8;--acc2:#b48cff}
+@property --turn{syntax:"<angle>";inherits:false;initial-value:0deg}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:30px;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+p{color:var(--mute);font-size:15px}
+.row{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+.trace{--speed:3.2s;position:relative;isolation:isolate;font:600 16px/1 inherit;padding:18px 28px;border-radius:14px;border:0;background:none;color:var(--fg);text-decoration:none;cursor:pointer}
+/* ::before is the moving light, ::after covers the middle so only a 1.5px rim shows */
+.trace::before,.trace::after{content:"";position:absolute;border-radius:inherit;z-index:-1}
+.trace::before{inset:0;background:conic-gradient(from var(--turn),transparent 0 62%,var(--acc) 86%,#fff 92%,transparent 100%),#2a2d39;animation:lap var(--speed) linear infinite}
+.trace::after{inset:1.5px;background:#15171f;transition:background .25s}
+.trace:hover::after{background:#1d2030}
+.trace.fast{--speed:1.4s}
+.trace.duo::before{background:conic-gradient(from var(--turn),transparent 0 12%,var(--acc2) 38%,transparent 50% 62%,var(--acc) 88%,transparent 100%),#2a2d39}
+.trace.glow{box-shadow:0 0 34px -8px var(--acc)}
+.trace:focus-visible{outline:3px solid var(--acc);outline-offset:4px}
+@keyframes lap{to{--turn:360deg}}
+@media (prefers-reduced-motion:reduce){.trace::before{animation:none;--turn:210deg}}
+</style>
+</head>
+<body>
+<div class="row">
+  <a class="trace" href="#">Deploy to production</a>
+  <button class="trace duo" type="button">Invite your team</button>
+  <button class="trace fast glow" type="button">Generating…</button>
+</div>
+<p>CSS only. No JavaScript.</p>
+</body>
+</html>

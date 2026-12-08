@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team Grid · Motion Commons</title>
+<!-- Team Grid. Free to use (MIT). Portraits in a grid: hovering or focusing one brings it forward in colour while the rest fade back to grey, and a panel slides up with the person's role and a line about them. On touch screens a tap opens the panel. Uses photos if present and falls back to a tinted block with initials. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f1eee8;--fg:#1c1915;--mute:#7b7468;--panel:rgba(22,19,15,.86);--acc:#f0b64a}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:8vh 24px}
+.wrap{max-width:880px;margin:auto} h1{font-size:clamp(30px,4.6vw,50px);line-height:1.05;letter-spacing:-.03em} .wrap > p{color:var(--mute);margin:10px 0 28px;max-width:46ch}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;list-style:none;padding:0}
+.who{position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:hsl(var(--h) 30% 62%);cursor:pointer;transition:filter .4s,opacity .4s,transform .4s cubic-bezier(.3,1.3,.4,1);outline-offset:3px}
+.who img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.who .in{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:800;color:rgba(255,255,255,.55);letter-spacing:-.04em}
+.grid:has(.who:hover,.who:focus-visible,.who.open) .who{filter:grayscale(1);opacity:.55}
+.grid .who:hover,.grid .who:focus-visible,.grid .who.open{filter:none;opacity:1;transform:translateY(-4px)}
+.who:focus-visible{outline:3px solid var(--acc)}
+.info{position:absolute;inset:auto 0 0 0;padding:14px 14px 16px;background:var(--panel);color:#fff;backdrop-filter:blur(6px);transform:translateY(calc(100% - 52px));transition:transform .45s cubic-bezier(.3,1,.3,1)}
+.who:hover .info,.who:focus-visible .info,.who.open .info{transform:none}
+.info b{display:block;font-size:15.5px;line-height:1.3} .info span{display:block;font-size:13px;color:var(--acc)} .info p{font-size:13.5px;margin-top:8px;opacity:.85}
+@media (max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){.who,.info{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap"><h1>Eight people, one long table.</h1><p>Everyone here answers the phone, and everyone has burnt at least one tray of something.</p>
+<ul class="grid" id="grid">
+  <li class="who" tabindex="0" style="--h:24"><span class="in" aria-hidden="true">RA</span><div class="info"><b>Rosa Alvarado</b><span>Head baker</span><p>Starts at four. Refuses to share the brioche recipe, even with us.</p></div></li>
+  <li class="who" tabindex="0" style="--h:150"><span class="in" aria-hidden="true">DK</span><div class="info"><b>Dev Kapoor</b><span>Pastry</span><p>Laminates by hand and keeps a spreadsheet of butter temperatures.</p></div></li>
+  <li class="who" tabindex="0" style="--h:210"><span class="in" aria-hidden="true">HO</span><div class="info"><b>Hana Ozaki</b><span>Front of house</span><p>Knows your order, your dog's name and when you last had a day off.</p></div></li>
+  <li class="who" tabindex="0" style="--h:330"><span class="in" aria-hidden="true">LB</span><div class="info"><b>Leon Baptiste</b><span>Coffee</span><p>Roasts on Mondays. Will talk about water hardness if you let him.</p></div></li>
+  <li class="who" tabindex="0" style="--h:60"><span class="in" aria-hidden="true">MW</span><div class="info"><b>Maeve Walsh</b><span>Wholesale</span><p>Drives the van and gets forty cafés their bread before seven.</p></div></li>
+  <li class="who" tabindex="0" style="--h:275"><span class="in" aria-hidden="true">TN</span><div class="info"><b>Tunde Nwosu</b><span>Savoury</span><p>The sausage roll is his. So is the queue on Saturdays.</p></div></li>
+  <li class="who" tabindex="0" style="--h:180"><span class="in" aria-hidden="true">IS</span><div class="info"><b>Ines Sørensen</b><span>Cakes to order</span><p>Has made a wedding cake shaped like a tractor. Twice.</p></div></li>
+  <li class="who" tabindex="0" style="--h:5"><span class="in" aria-hidden="true">GP</span><div class="info"><b>Gil Petrov</b><span>Apprentice</span><p>Six months in and already trusted with the sourdough starter.</p></div></li>
+</ul></div>
+<script>
+const cards = [...document.querySelectorAll('.who')];
+cards.forEach(c => {
+  const tap = () => { const was = c.classList.contains('open'); cards.forEach(x => x.classList.remove('open')); c.classList.toggle('open', !was); };
+  c.addEventListener('click', tap); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); tap(); } });
+});
+addEventListener('pointerdown', e => { if (!e.target.closest('.who')) cards.forEach(x => x.classList.remove('open')); });
+</script>
+</body>
+</html>

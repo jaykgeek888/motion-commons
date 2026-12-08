@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scroll Area with Fading Edges · Motion Commons</title>
+<!-- Scroll Area with Fading Edges. Free to use (MIT). A scrolling panel with a slim custom scrollbar, edges that fade only on the sides where more content is hidden, and a line at the top showing how far you have read. A "back to top" button appears once you are past the first screen. The fades use scroll-driven CSS where available and a small script elsewhere. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef0f3;--card:#fff;--fg:#181b22;--mute:#6f7584;--line:#e3e6ec;--acc:#3b62e0}
+body{min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:15.5px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+.card{position:relative;width:min(440px,100%);border-radius:22px;background:var(--card);box-shadow:0 18px 46px rgba(20,25,45,.09);overflow:hidden}
+.head{padding:18px 22px 14px;border-bottom:1px solid var(--line)} h2{font-size:18px} .head p{color:var(--mute);font-size:14px}
+.bar{position:absolute;left:0;top:0;height:3px;width:100%;background:var(--acc);transform-origin:0 50%;transform:scaleX(var(--p,0));z-index:2}
+.area{height:320px;overflow-y:auto;padding:18px 22px;scrollbar-width:thin;scrollbar-color:#c5cad6 transparent;outline-offset:-3px;
+  -webkit-mask-image:linear-gradient(transparent,#000 calc(var(--top,0) * 44px),#000 calc(100% - var(--bot,1) * 44px),transparent);mask-image:linear-gradient(transparent,#000 calc(var(--top,0) * 44px),#000 calc(100% - var(--bot,1) * 44px),transparent)}
+.area::-webkit-scrollbar{width:8px} .area::-webkit-scrollbar-thumb{background:#c5cad6;border-radius:8px;border:2px solid var(--card)}
+.area h3{font-size:15.5px;margin:16px 0 4px} .area h3:first-child{margin-top:0} .area p{color:var(--mute)}
+.area:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 50%,transparent)}
+#top{position:absolute;right:16px;bottom:16px;width:40px;height:40px;border-radius:50%;border:0;background:var(--fg);color:#fff;font-size:16px;cursor:pointer;opacity:0;transform:translateY(10px) scale(.8);transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+#top.on{opacity:1;transform:none;pointer-events:auto} #top:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){#top{transition:none}}
+</style>
+</head>
+<body>
+<div class="card"><i class="bar" id="bar" aria-hidden="true"></i><div class="head"><h2>House rules for the shared kitchen</h2><p>Six short points. Scroll to read them all.</p></div>
+  <div class="area" id="area" tabindex="0" role="region" aria-label="House rules">
+    <h3>1. Label it or lose it</h3><p>Anything in the fridge without a name and a date is fair game on Friday afternoon, when the shelves are cleared.</p>
+    <h3>2. The dishwasher is not a cupboard</h3><p>If it is clean, empty it. If it is full, start it. If it is running, wash your mug by hand like it is 1975.</p>
+    <h3>3. Fish and the microwave</h3><p>We are not banning it. We are asking you to think about the nine people who sit within smelling distance.</p>
+    <h3>4. Milk is communal, oat milk is not</h3><p>The cow's milk is bought from the kitty. Everything else belongs to someone who will notice.</p>
+    <h3>5. Last one out</h3><p>Wipe the counter, switch off the grill, and check the back door. The cleaner comes on Tuesdays, not daily.</p>
+    <h3>6. Birthdays</h3><p>Cake goes on the middle table. Tell people it is there, or it will sit untouched until someone brave cuts the first slice.</p>
+  </div><button id="top" type="button" aria-label="Back to top">↑</button></div>
+<script>
+const area = document.getElementById('area'), bar = document.getElementById('bar'), up = document.getElementById('top'); let queued = false;
+function paint(){
+  queued = false; const max = area.scrollHeight - area.clientHeight, y = area.scrollTop;
+  area.style.setProperty('--top', Math.min(1, y / 40).toFixed(2)); area.style.setProperty('--bot', Math.min(1, (max - y) / 40).toFixed(2));   // each fade grows over the first 40px
+  bar.style.setProperty('--p', max > 0 ? (y / max).toFixed(3) : 0); up.classList.toggle('on', y > area.clientHeight * .6);
+}
+area.addEventListener('scroll', () => { if (!queued){ queued = true; requestAnimationFrame(paint); } }, { passive: true });
+up.onclick = () => { area.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); area.focus({ preventScroll: true }); };
+new ResizeObserver(paint).observe(area); paint();
+</script>
+</body>
+</html>

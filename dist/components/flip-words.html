@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flip Words · Motion Commons</title>
+<!-- Flip Words. Free to use (MIT). One word in a headline swaps on a timer: the old word lifts away, the new one rises in letter by letter, and the gap resizes to fit. Edit WORDS and EVERY. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#141210;--fg:#f6f1e8;--mute:#a59c8d;--acc:#ffb347}
+body{min-height:100vh;display:grid;place-content:center;justify-items:start;gap:18px;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:8vh 7vw}
+h1{font-size:clamp(32px,5.6vw,72px);line-height:1.12;letter-spacing:-.03em;font-weight:700;max-width:16ch}
+.slot{display:inline-grid;vertical-align:bottom;color:var(--acc);white-space:nowrap;transition:width .5s cubic-bezier(.3,1,.3,1);overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.w{grid-area:1/1;justify-self:start}
+.w i{display:inline-block;font-style:normal;animation:rise .55s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--i) * 28ms)}
+.w.out{animation:lift .35s ease-in forwards}
+p{color:var(--mute);max-width:42ch}
+a{font-weight:650;font-size:15px;padding:14px 22px;border-radius:999px;background:var(--acc);color:#231500;text-decoration:none}
+a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes rise{from{opacity:0;transform:translateY(.7em);filter:blur(6px)}}
+@keyframes lift{to{opacity:0;transform:translateY(-.6em);filter:blur(6px)}}
+@media (prefers-reduced-motion:reduce){.w i,.w.out{animation:none}.slot{transition:none}}
+</style>
+</head>
+<body>
+<h1 aria-label="Dinner for every kind of evening.">Dinner for <span class="slot" id="slot" aria-hidden="true"></span> evenings.</h1>
+<p>Supper Club sends four recipes a week and exactly the groceries to cook them.</p>
+<a href="#">See this week's menu</a>
+<script>
+const WORDS = ['lazy', 'celebratory', 'rainy', 'last-minute', 'show-off'], EVERY = 2400;
+const slot = document.getElementById('slot'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let at = 0;
+function show(word){
+  const el = document.createElement('span'); el.className = 'w';
+  el.innerHTML = [...word].map((c, n) => `<i style="--i:${n}">${c}</i>`).join('');
+  const old = slot.querySelector('.w:not(.out)');
+  if (old){ old.classList.add('out'); setTimeout(() => old.remove(), still ? 0 : 340); }
+  slot.append(el); slot.style.width = el.offsetWidth + 'px';                       // the gap animates to the new word's width
+}
+show(WORDS[0]); setInterval(() => show(WORDS[at = (at + 1) % WORDS.length]), still ? EVERY * 1.5 : EVERY);
+document.fonts?.ready.then(() => { const el = slot.querySelector('.w:not(.out)'); if (el) slot.style.width = el.offsetWidth + 'px'; });
+</script>
+</body>
+</html>

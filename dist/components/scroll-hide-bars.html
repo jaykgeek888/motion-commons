@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bars that Hide on Scroll · Motion Commons</title>
+<!-- Bars that Hide on Scroll. Free to use (MIT). Scrolling down pushes the header up and the tab bar down by exactly the distance scrolled, so the page gains room without a jump. Any upward scroll brings them back at the same rate. When scrolling stops halfway they finish the move on their own, and a thin line under the header shows how far through the article you are. Drawn inside a phone frame; delete .phone and keep .screen to use it in a real app. Works with touch, mouse and keyboard, and respects reduced motion. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#e7e3db;--scr:#fbfaf7;--fg:#201c16;--mute:#7d7566;--acc:#b4532a;--ink:#201c16}
+body{min-height:100vh;display:grid;place-items:center;align-content:center;gap:14px;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.phone{position:relative;width:300px;height:600px;flex:none;border-radius:46px;padding:9px;background:#0c0d10;box-shadow:inset 0 0 0 1.5px #2b2d34,0 34px 70px -28px rgba(0,0,0,.55)}
+.screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--scr);color:var(--fg);isolation:isolate}
+.status{position:absolute;inset:0 0 auto 0;height:42px;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:6px 22px 0;font-size:12.5px;font-weight:650;pointer-events:none}
+.status i{position:relative;width:22px;height:11px;border-radius:3.5px;box-shadow:inset 0 0 0 1.4px currentColor;opacity:.9}
+.status i::after{content:"";position:absolute;inset:2.5px 6px 2.5px 2.5px;border-radius:1.5px;background:currentColor}
+.tip{font-size:13.5px;color:var(--mute);text-align:center;max-width:300px}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.read{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:112px 20px 80px;scrollbar-width:none;touch-action:pan-y}
+.read::-webkit-scrollbar{display:none}
+.read h2{font-size:24px;line-height:1.15;letter-spacing:-.03em;margin-bottom:6px}
+.read small{color:var(--mute);font-size:13px}
+.read .art{height:130px;border-radius:16px;margin:14px 0;background:linear-gradient(170deg,#f2c57c 0 40%,#dd7230 40% 58%,#5a3a22 58%)}
+.read p{font-size:15px;line-height:1.55;margin-bottom:13px;color:#3a342b}
+.hd,.tabs{position:absolute;left:0;right:0;z-index:3;background:rgba(251,250,247,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);will-change:transform}
+.ease{transition:transform .22s ease-out}
+.hd{top:0;height:98px;padding:46px 16px 0;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e9e4d9}
+.hd b{font-size:16px}.hd button{border:0;background:none;color:var(--acc);font-weight:650;font-size:14px}
+.hd u{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--acc);transform-origin:0 50%;transform:scaleX(0)}
+.tabs{bottom:0;height:62px;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #e9e4d9;padding-bottom:6px}
+.tabs button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:11px;color:var(--mute);padding:4px 10px}
+.tabs svg{width:21px;height:21px}.tabs .on{color:var(--acc)}
+@media (prefers-reduced-motion:reduce){.ease{transition:none}}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen" id="screen">
+<div class="status"><span>10:08</span><i></i></div>
+<header class="hd" id="hd"><b>The Long Read</b><button type="button">Save</button><u id="line"></u></header>
+<div class="read" id="read" tabindex="0" aria-label="Article">
+  <h2>The last ferry keeper of Morven Sound</h2><small>By Aila Brandt, 9 minute read</small><div class="art"></div>
+  <p>At ten to six the tide turns in the Sound, and Calum Reith walks down to the slip with a thermos and a coil of blue rope, the way his mother did, and her father before that.</p>
+  <p>The crossing takes eleven minutes when the water is kind. There is room for two cars, or one car and a trailer of sheep, or on Thursdays the library van, which he says is the heaviest thing he carries.</p>
+  <p>A bridge has been promised since 1974. The drawings hang in the waiting room, yellowed, beside a tide table and a note asking people not to feed the seal.</p>
+  <p>He keeps a ledger of every crossing. Wind, cargo, anything said worth writing down. The entry for the day we met reads only: journalist, no wellies.</p>
+  <p>When the bridge comes, if it comes, the boat will go to a museum up the coast. He has already told them which way round the rope is coiled.</p>
+  <p>Until then the bell on the far side still works. You ring it twice and wait, and after a while a small boat starts across the water toward you.</p>
+</div>
+<nav class="tabs" id="tabs" aria-label="Sections"><button type="button" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>Today</button><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>Search</button><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg>Saved</button></nav>
+</div></div>
+<p class="tip">Scroll the article down, then nudge it back up</p>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const read = $('#read'), hd = $('#hd'), tabs = $('#tabs'), LIM = 64;
+let off = 0, last = 0, rest = 0;
+function place(ease){
+  [hd, tabs].forEach(b => b.classList.toggle('ease', ease));
+  hd.style.transform = `translateY(${-off * 98 / LIM}px)`; tabs.style.transform = `translateY(${off * 62 / LIM}px)`;
+}
+read.addEventListener('scroll', () => {
+  const y = read.scrollTop, max = read.scrollHeight - read.clientHeight;
+  off = y <= 0 ? 0 : Math.max(0, Math.min(LIM, off + y - last)); last = y; place(false);
+  $('#line').style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+  clearTimeout(rest); rest = setTimeout(() => { off = off > LIM / 2 && read.scrollTop > 20 ? LIM : 0; place(true); }, 140);
+}, { passive: true });
+$$('#tabs button').forEach(b => b.addEventListener('click', () => { $$('#tabs button').forEach(o => o.classList.toggle('on', o === b)); }));
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Leaderboard · Motion Commons</title>
+<!-- Live Leaderboard. Free to use (MIT). When scores change, rows slide past each other to their new rank instead of jumping. A small arrow shows who moved up or down, and the scores count to their new values. The top three get medal colours. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#12141b;--fg:#eef0f6;--mute:#8a90a2;--panel:#1b1e28;--acc:#f2c14e}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.card{width:min(440px,100%);padding:20px;border-radius:22px;background:var(--panel);box-shadow:inset 0 0 0 1px #282c39}
+.cap{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px} .cap b{font-size:18px;letter-spacing:-.01em} .cap button{font:650 14px/1 inherit;padding:10px 14px;border-radius:10px;border:0;background:var(--acc);color:#1b1608;cursor:pointer}
+.board{list-style:none;padding:0;display:grid;gap:6px}
+.board li{display:flex;align-items:center;gap:12px;padding:11px 14px 11px 11px;border-radius:14px;background:#232733;will-change:transform} .board li.move{transition:transform .6s cubic-bezier(.3,1.1,.3,1)}
+.rk{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:700 14px/1 system-ui;background:#303545;color:var(--mute);flex:none;font-variant-numeric:tabular-nums}
+li[data-r="1"] .rk{background:#f2c14e;color:#3a2a00} li[data-r="2"] .rk{background:#c9d0dc;color:#262b36} li[data-r="3"] .rk{background:#d99a6c;color:#3a1f08}
+.nm{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .nm small{display:block;color:var(--mute);font-weight:400;font-size:13.5px}
+.dir{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;opacity:0;transition:opacity .3s} .up .dir{border-bottom:7px solid #56d6a0;opacity:1} .down .dir{border-top:7px solid #f0695f;opacity:1}
+.sc{font:700 17px/1 system-ui;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+@media (prefers-reduced-motion:reduce){.board li.move{transition:none}}
+</style>
+</head>
+<body>
+<div class="card"><div class="cap"><b>Thursday quiz league</b><button type="button" id="go">Play a round</button></div><ol class="board" id="board"></ol></div>
+<p class="hint" id="out" role="status">Round 6 of 10.</p>
+<script>
+const teams = [['The Spare Ribs', 'The Anchor', 412], ['Quizzy Rascals', 'The Old Bell', 398], ['Les Quizerables', 'The Anchor', 371], ['Agatha Quiztie', 'Red Lion', 356], ['Trivia Newton-John', 'The Old Bell', 340], ['Norfolk and Chance', 'Red Lion', 322]].map((t, i) => ({ name: t[0], pub: t[1], score: t[2], shown: t[2], id: i }));
+const board = document.getElementById('board'), out = document.getElementById('out'), calm = matchMedia('(prefers-reduced-motion:reduce)'); let round = 6;
+teams.forEach(t => { const li = document.createElement('li'); li.innerHTML = '<span class="rk"></span><span class="nm">' + t.name + '<small>' + t.pub + '</small></span><i class="dir" aria-hidden="true"></i><span class="sc">' + t.score + '</span>'; t.el = li; board.append(li); });
+function rank(first){
+  const before = new Map(teams.map(t => [t, t.el.getBoundingClientRect().top])), old = new Map(teams.map(t => [t, +t.el.dataset.r || 0]));   // First: where every row is now
+  teams.sort((a, b) => b.score - a.score);
+  teams.forEach((t, i) => { board.append(t.el); t.el.dataset.r = i + 1; t.el.querySelector('.rk').textContent = i + 1; const was = old.get(t); t.el.classList.toggle('up', !first && was > i + 1); t.el.classList.toggle('down', !first && was && was < i + 1); });
+  if (first || calm.matches) return;
+  teams.forEach(t => { const d = before.get(t) - t.el.getBoundingClientRect().top; t.el.classList.remove('move'); t.el.style.transform = 'translateY(' + d + 'px)'; });   // Invert: put each row back where it was
+  requestAnimationFrame(() => requestAnimationFrame(() => teams.forEach(t => { t.el.classList.add('move'); t.el.style.transform = ''; })));                             // Play
+}
+function count(t){ const el = t.el.querySelector('.sc'), from = t.shown, t0 = performance.now(); (function step(now){ const k = Math.min(1, (now - t0) / 600); t.shown = Math.round(from + (t.score - from) * k); el.textContent = t.shown; if (k < 1) requestAnimationFrame(step); })(t0); }
+document.getElementById('go').addEventListener('click', () => {
+  const lead = teams[0]; teams.forEach(t => { t.score += Math.round(Math.random() * 40); count(t); }); rank(); round = round >= 10 ? 1 : round + 1;
+  out.textContent = 'Round ' + round + ' of 10. ' + (teams[0] !== lead ? teams[0].name + ' take the lead.' : teams[0].name + ' stay in front.');
+});
+rank(true);
+</script>
+</body>
+</html>

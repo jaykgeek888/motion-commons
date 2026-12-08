@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scratch-off Card · Motion Commons</title>
+<!-- Scratch-off Card. Free to use (MIT). A prize card covered by a silver panel you scratch off. Once a little over half is gone the rest clears itself. A button reveals it for anyone who cannot rub, and another deals a fresh card. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f0ebff;--fg:#221a40;--mute:#6f6890;--panel:#fff;--acc:#6a3fe0}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.card{width:min(360px,100%);padding:22px;border-radius:26px;background:var(--panel);box-shadow:0 18px 44px rgba(60,40,140,.16);display:grid;gap:16px;text-align:center}
+.card h2{font-size:20px;letter-spacing:-.015em}
+.zone{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#ffe9a8,#ffc0d6);display:grid;place-content:center;gap:2px}
+.zone strong{font-size:40px;letter-spacing:-.03em;line-height:1} .zone span{font-weight:600}
+.zone canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;transition:opacity .6s} .zone canvas.clear{opacity:0;pointer-events:none}
+.zone.won strong{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+.acts{display:flex;gap:8px;justify-content:center} .acts button{font:650 15px/1 inherit;padding:13px 18px;border-radius:999px;border:0;background:var(--fg);color:#fff;cursor:pointer} .acts button + button{background:#ece6fb;color:var(--fg)}
+@keyframes pop{from{transform:scale(.6)}}
+@media (prefers-reduced-motion:reduce){.zone canvas{transition:none}.zone.won strong{animation:none}}
+</style>
+</head>
+<body>
+<div class="card"><h2>Your loyalty card is full</h2>
+  <div class="zone" id="zone"><div id="prize" aria-hidden="true"><strong id="big"></strong><br><span id="small"></span></div><canvas id="cv" aria-label="Silver panel. Scratch it away, or use the Reveal button."></canvas></div>
+  <div class="acts"><button type="button" id="show">Reveal</button><button type="button" id="fresh">New card</button></div><p class="hint" id="out" role="status">Scratch the panel to see what you won.</p></div>
+<script>
+const zone = document.getElementById('zone'), cv = document.getElementById('cv'), g = cv.getContext('2d', { willReadFrequently: true }), out = document.getElementById('out'), prize = document.getElementById('prize');
+const prizes = [['Free flat white', 'on your next visit'], ['20% off', 'any bag of beans'], ['Two pastries', 'for the price of one'], ['A free refill', 'today only']]; let at = 0, down = false, lx = 0, ly = 0, open = false, W = 0, H = 0;
+function cover(){
+  const dpr = Math.min(2, devicePixelRatio || 1); W = zone.clientWidth; H = zone.clientHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.globalCompositeOperation = 'source-over'; const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#b9bcc9'); gr.addColorStop(.5, '#e4e6ee'); gr.addColorStop(1, '#a9adbb'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 260; i++) g.fillRect(Math.random() * W, Math.random() * H, 1.5, 1.5);
+  g.fillStyle = '#6a6f80'; g.font = '700 18px system-ui'; g.textAlign = 'center'; g.fillText('Scratch here', W / 2, H / 2 + 6);
+}
+function deal(){ const p = prizes[at++ % prizes.length]; document.getElementById('big').textContent = p[0]; document.getElementById('small').textContent = p[1]; open = false; cv.classList.remove('clear'); zone.classList.remove('won'); prize.setAttribute('aria-hidden', 'true'); out.textContent = 'Scratch the panel to see what you won.'; cover(); }
+function reveal(){ if (open) return; open = true; cv.classList.add('clear'); zone.classList.add('won'); prize.removeAttribute('aria-hidden'); out.textContent = 'You won: ' + document.getElementById('big').textContent + ', ' + document.getElementById('small').textContent + '.'; }
+function cleared(){ const d = g.getImageData(0, 0, cv.width, cv.height).data; let n = 0, t = 0; for (let i = 3; i < d.length; i += 4 * 40){ t++; if (d[i] < 40) n++; } return n / t; }   // sample every 40th pixel
+const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); down = true; [lx, ly] = pos(e); scratch(e); });
+function scratch(e){ if (!down) return; const [x, y] = pos(e); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 34; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(lx, ly); g.lineTo(x + .01, y); g.stroke(); lx = x; ly = y; }
+cv.addEventListener('pointermove', scratch);
+['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, () => { if (!down) return; down = false; if (cleared() > .55) reveal(); }));
+document.getElementById('show').addEventListener('click', reveal); document.getElementById('fresh').addEventListener('click', deal);
+addEventListener('resize', () => { if (!open) cover(); }); deal();
+</script>
+</body>
+</html>

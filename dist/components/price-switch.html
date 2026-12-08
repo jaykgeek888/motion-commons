@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pricing with Billing Switch · Motion Commons</title>
+<!-- Pricing with Billing Switch. Free to use (MIT). Three plans and a monthly or yearly switch: the thumb slides, prices roll to the new figure, and a "2 months free" tag pops in. The recommended plan is raised with a slowly turning highlight on its edge. Prices live in data-m and data-y. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f3f8;--card:#fff;--fg:#17152a;--mute:#756f8f;--line:#e4e1ee;--acc:#5b3df5}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:26px;background:var(--bg);color:var(--fg);font:15.5px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.03em;text-align:center}
+.sw{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:#e7e4f1}
+.sw::before{content:"";position:absolute;inset:4px 50% 4px 4px;border-radius:999px;background:#fff;box-shadow:0 2px 6px rgba(20,15,60,.14);transition:transform .4s cubic-bezier(.3,1.4,.4,1)}
+.sw.y::before{transform:translateX(100%)}
+.sw button{position:relative;font:650 14.5px/1 inherit;padding:11px 20px;border:0;border-radius:999px;background:none;color:var(--mute);cursor:pointer;transition:color .25s} .sw button[aria-pressed=true]{color:var(--fg)}
+.sw em{position:absolute;left:calc(100% + 10px);top:50%;translate:0 -50%;white-space:nowrap;font-style:normal;font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:999px;background:#e1f7e9;color:#15784a;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.8,.5,1)} .sw.y em{transform:none}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:min(860px,100%);align-items:center}
+.plan{position:relative;padding:26px 22px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.plan.best{padding-block:36px;border-color:transparent;box-shadow:0 24px 60px rgba(60,40,160,.16)}
+.plan.best::before{content:"";position:absolute;inset:-2px;z-index:-1;border-radius:24px;background:conic-gradient(from var(--a),var(--acc),#ff8ad4,#7ad7ff,var(--acc));animation:turn 6s linear infinite}
+.plan.best::after{content:"Most popular";position:absolute;top:-12px;left:22px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--acc);color:#fff}
+h2{font-size:17px} .plan > p{color:var(--mute);font-size:14px;min-height:3em}
+.price{display:flex;align-items:baseline;gap:4px;margin:10px 0 16px;font-size:40px;font-weight:750;letter-spacing:-.03em;line-height:1;overflow:hidden}
+.price .n{display:inline-block} .price .n.roll{animation:roll .45s cubic-bezier(.2,.9,.3,1)} .price small{font-size:14px;font-weight:500;color:var(--mute);letter-spacing:0}
+ul{list-style:none;padding:0;display:grid;gap:8px;margin-bottom:20px;font-size:14.5px} li::before{content:"✓";color:var(--acc);font-weight:700;margin-right:8px}
+.plan a{display:block;text-align:center;font-weight:650;padding:12px;border-radius:12px;background:#efedf7;color:var(--fg);text-decoration:none} .plan.best a{background:var(--acc);color:#fff}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 50%,transparent);outline-offset:2px}
+@keyframes turn{to{--a:360deg}} @keyframes roll{from{opacity:0;transform:translateY(calc(var(--dir,1) * 60%))}}
+@media (max-width:720px){.plans{grid-template-columns:1fr}.sw em{left:auto;right:0;top:calc(100% + 18px)}}
+@media (prefers-reduced-motion:reduce){.plan.best::before,.price .n.roll{animation:none}.sw::before,.sw em{transition:none}}
+</style>
+</head>
+<body>
+<h1>Pay for the team you have today.</h1>
+<div class="sw" id="sw" role="group" aria-label="Billing period"><button type="button" aria-pressed="true" data-p="m">Monthly</button><button type="button" aria-pressed="false" data-p="y">Yearly</button><em>2 months free</em></div>
+<div class="plans">
+  <article class="plan"><h2>Solo</h2><p>One person, unlimited clients.</p><div class="price">£<span class="n" data-m="9" data-y="90">9</span><small>/month</small></div><ul><li>Quotes and invoices</li><li>Card payments</li><li>Email support</li></ul><a href="#">Start with Solo</a></article>
+  <article class="plan best"><h2>Studio</h2><p>For teams of two to ten.</p><div class="price">£<span class="n" data-m="29" data-y="290">29</span><small>/month</small></div><ul><li>Everything in Solo</li><li>Shared projects and time tracking</li><li>Recurring invoices</li><li>Chat support</li></ul><a href="#">Start with Studio</a></article>
+  <article class="plan"><h2>Agency</h2><p>Larger teams and several brands.</p><div class="price">£<span class="n" data-m="79" data-y="790">79</span><small>/month</small></div><ul><li>Everything in Studio</li><li>Multiple brands</li><li>Named account manager</li></ul><a href="#">Start with Agency</a></article>
+</div>
+<script>
+const sw = document.getElementById('sw');
+sw.querySelectorAll('button').forEach(b => b.onclick = () => {
+  const yearly = b.dataset.p === 'y'; if (sw.classList.contains('y') === yearly) return;
+  sw.classList.toggle('y', yearly); sw.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  document.querySelectorAll('.price').forEach(p => { const n = p.querySelector('.n'); n.textContent = yearly ? n.dataset.y : n.dataset.m; p.querySelector('small').textContent = yearly ? '/year' : '/month';
+    n.style.setProperty('--dir', yearly ? 1 : -1); n.classList.remove('roll'); void n.offsetWidth; n.classList.add('roll'); });
+});
+</script>
+</body>
+</html>

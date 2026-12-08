@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zoom Lightbox · Motion Commons</title>
+<!-- Zoom Lightbox. Free to use (MIT). Click a thumbnail and the picture grows from exactly where it sat into a
+     full-screen view, then shrinks back to its place when closed. Arrow keys and the buttons move between pictures;
+     Esc, the close button or a click outside closes it. Built on <dialog>, so focus is trapped and returned.
+     Each thumbnail button holds one <img>; its alt text becomes the caption. -->
+<style>
+:root{--bg:#f1eee9;--fg:#1e1b17;--mute:#786f63;--veil:rgba(18,16,13,.86);--acc:#e2a13a}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:28px 20px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(760px,100%)}
+.grid button{aspect-ratio:1;padding:0;border:0;border-radius:16px;overflow:hidden;cursor:zoom-in;background:linear-gradient(150deg,#d8c5a8,#7f958f)}
+.grid button:nth-child(1){grid-column:span 2;grid-row:span 2}
+.grid img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.3,1)}
+.grid button:hover img{transform:scale(1.05)}
+.grid button.away img{visibility:hidden}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+dialog{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:#fff;overflow:hidden}
+dialog::backdrop{background:var(--veil);opacity:0;transition:opacity .35s}
+dialog.on::backdrop{opacity:1}
+#big{position:absolute;left:0;top:0;width:var(--w);height:var(--h);object-fit:cover;border-radius:var(--rad,10px);transform-origin:0 0;transform:translate(var(--x),var(--y)) scale(var(--k,1));transition:transform .5s cubic-bezier(.3,1,.3,1),border-radius .5s;cursor:zoom-out;will-change:transform}
+#big.snap{transition:none}
+.ui{position:absolute;inset:auto 0 0 0;display:flex;justify-content:center;align-items:center;gap:14px;padding:18px;opacity:0;transition:opacity .3s}
+dialog.on .ui{opacity:1;transition-delay:.25s}
+.ui button,.close{font:600 18px/1 inherit;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;backdrop-filter:blur(8px)}
+.ui button:hover,.close:hover{background:rgba(255,255,255,.3)}
+.ui span{min-width:16ch;text-align:center;font-size:15px}
+.close{position:absolute;right:18px;top:18px;opacity:0;transition:opacity .3s} dialog.on .close{opacity:1}
+@media (prefers-reduced-motion:reduce){#big,.grid img,dialog::backdrop{transition:none}}
+</style>
+</head>
+<body>
+<div class="grid" id="grid">
+  <button type="button"><img src="../../public/img/florist/p3.webp" alt="Spring table, week 14"></button>
+  <button type="button"><img src="../../public/img/florist/p4.webp" alt="Buttonholes for the Okoro wedding"></button>
+  <button type="button"><img src="../../public/img/florist/p5.webp" alt="Shop window, March"></button>
+  <button type="button"><img src="../../public/img/florist/p6.webp" alt="First tulips from the garden"></button>
+  <button type="button"><img src="../../public/img/florist/p7.webp" alt="Dried wreath workshop"></button>
+  <button type="button"><img src="../../public/img/florist/p0.webp" alt="Bucket of ranunculus"></button>
+</div>
+<dialog id="box" aria-label="Picture viewer">
+  <img id="big" alt="">
+  <button class="close" id="close" type="button" aria-label="Close">×</button>
+  <div class="ui"><button id="prev" type="button" aria-label="Previous picture">←</button><span id="cap" aria-live="polite"></span><button id="next" type="button" aria-label="Next picture">→</button></div>
+</dialog>
+<script>
+const thumbs = [...document.querySelectorAll('#grid button')], box = document.getElementById('box'), big = document.getElementById('big'), cap = document.getElementById('cap');
+let at = 0;
+const set = (el, o) => Object.entries(o).forEach(([k, v]) => el.style.setProperty(k, v));
+// the big image is laid out at its final size; "from" puts it over the thumbnail with a transform
+function target(img){
+  const r = (img.naturalWidth || 4) / (img.naturalHeight || 3), maxW = innerWidth * .92, maxH = innerHeight - 150;
+  const w = Math.min(maxW, maxH * r), h = w / r;
+  return { w, h, x: (innerWidth - w) / 2, y: (innerHeight - 70 - h) / 2 };
+}
+function place(i, toThumb){
+  const img = thumbs[i].firstElementChild, t = target(img), b = thumbs[i].getBoundingClientRect();
+  set(big, { '--w': t.w + 'px', '--h': t.h + 'px' });
+  if (toThumb){                                                        // cover-fit the thumbnail box
+    const k = Math.max(b.width / t.w, b.height / t.h);
+    set(big, { '--k': k, '--x': b.left + (b.width - t.w * k) / 2 + 'px', '--y': b.top + (b.height - t.h * k) / 2 + 'px', '--rad': 16 / k + 'px' });
+  } else set(big, { '--k': 1, '--x': t.x + 'px', '--y': t.y + 'px', '--rad': '10px' });
+}
+function show(i){ at = (i + thumbs.length) % thumbs.length; const img = thumbs[at].firstElementChild; big.src = img.currentSrc || img.src; big.alt = img.alt; cap.textContent = img.alt; }
+function open(i){
+  show(i); big.classList.add('snap'); place(at, true); box.showModal(); void big.offsetWidth;
+  big.classList.remove('snap'); thumbs[at].classList.add('away'); box.classList.add('on'); place(at, false);
+}
+function shut(){
+  box.classList.remove('on'); place(at, true);
+  const done = () => { thumbs.forEach(t => t.classList.remove('away')); box.close(); thumbs[at].focus(); };
+  matchMedia('(prefers-reduced-motion: reduce)').matches ? done() : setTimeout(done, 480);
+}
+function step(d){ thumbs[at].classList.remove('away'); show(at + d); thumbs[at].classList.add('away'); big.classList.add('snap'); place(at, false); void big.offsetWidth; big.classList.remove('snap'); }
+thumbs.forEach((t, i) => t.addEventListener('click', () => open(i)));
+document.getElementById('close').onclick = shut; big.onclick = shut;
+document.getElementById('prev').onclick = () => step(-1); document.getElementById('next').onclick = () => step(1);
+box.addEventListener('click', e => { if (e.target === box) shut(); });
+box.addEventListener('cancel', e => { e.preventDefault(); shut(); });      // Esc plays the closing animation too
+box.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+addEventListener('resize', () => { if (box.open){ big.classList.add('snap'); place(at, false); } });
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stretch Bars Loader · Motion Commons</title>
+<!-- Stretch Bars Loader. Free to use (MIT). A loading indicator: five upright bars, each of which stretches tall and settles, one after another so the motion travels across the set. Pure CSS; each item gets its delay from -d. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#fbf6e9;--fg:#22201a;--mute:#7a735f;--acc:#e0a100;--acc2:#d6336c;--soft:#f0e6c8}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.loader{position:relative;width:64px;height:48px}
+.p{position:absolute}
+.e{display:block;width:8px;height:32px;border-radius:4px;background:var(--acc);animation:m 1s ease-in-out infinite both;animation-delay:var(--d)}
+@keyframes m{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1.6)}}
+.card{display:grid;gap:18px;justify-items:center;padding:36px 44px;border-radius:20px;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+@media (prefers-reduced-motion:reduce){.e{animation-duration:3.0s}}
+</style>
+</head>
+<body>
+<div class="card"><div class="loader" role="status" aria-label="Loading"><i class="p" style="left:0px;top:8px;--d:0.000s"><b class="e"></b></i><i class="p" style="left:14px;top:8px;--d:0.200s"><b class="e"></b></i><i class="p" style="left:28px;top:8px;--d:0.400s"><b class="e"></b></i><i class="p" style="left:42px;top:8px;--d:0.600s"><b class="e"></b></i><i class="p" style="left:56px;top:8px;--d:0.800s"><b class="e"></b></i></div><p class="hint">Fetching your files…</p></div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Typing Bubble · Motion Commons</title>
+<!-- Typing Bubble. Free to use (MIT). A chat bubble with three dots that bob while someone types. Pure CSS (or a tiny inline SVG), no script. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef3f0;--fg:#14231c;--mute:#62756b;--acc:#1f9d6b;--acc2:#6a4cff;--soft:#d9e6de}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.l{display:flex;gap:6px;padding:16px 18px;border-radius:20px 20px 20px 6px;background:var(--soft);animation:s 2.4s ease-in-out infinite}.l i{width:9px;height:9px;border-radius:50%;background:var(--mute);animation:b 1.2s ease-in-out infinite}.l i:nth-child(2){animation-delay:.15s}.l i:nth-child(3){animation-delay:.3s}@keyframes b{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-6px);opacity:1}}@keyframes s{50%{transform:scale(1.04)}}
+.card{display:grid;gap:18px;justify-items:center;padding:36px 44px;border-radius:20px;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:4s!important}}
+</style>
+</head>
+<body>
+<div class="card"><div role="status" aria-label="Loading"><div class="l"><i></i><i></i><i></i></div></div><p class="hint">Just a moment…</p></div>
+</body>
+</html>

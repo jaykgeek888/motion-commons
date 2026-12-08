@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mood Feedback Picker · Motion Commons</title>
+<!-- Mood Feedback Picker. Free to use (MIT). Five drawn faces from unhappy to delighted. Hovering makes one bounce, choosing it enlarges it and tints the card, and a comment box slides open with a question that suits the score. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#fff8ee;--fg:#2a2118;--mute:#857663;--panel:#fff;--tone:#f2ece2}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+
+.card{width:min(420px,100%);padding:26px;border-radius:26px;background:color-mix(in srgb,var(--tone) 22%,#fff);box-shadow:0 18px 44px rgba(60,40,10,.1);transition:background .4s;display:grid;gap:16px;text-align:center}
+.card h2{font-size:20px;letter-spacing:-.015em}
+.faces{display:flex;justify-content:space-between;border:0;padding:0} .faces input{position:absolute;opacity:0}
+.faces label{cursor:pointer;display:grid;justify-items:center;gap:6px;font-size:12.5px;color:var(--mute);transition:transform .3s cubic-bezier(.3,1.6,.5,1),opacity .3s}
+.faces svg{width:52px;height:52px;fill:#ece5d9;stroke:#5c4f3f;stroke-width:2;stroke-linecap:round;transition:fill .3s} .faces svg .e{fill:#5c4f3f;stroke:none} .faces svg .m{fill:none}
+.faces label:hover{transform:translateY(-5px)} .faces:has(:checked) label{opacity:.5} .faces input:checked + label{opacity:1;transform:scale(1.28);color:var(--fg);font-weight:650} .faces input:checked + label svg{fill:var(--c);animation:wig .5s}
+.faces input:focus-visible + label{outline:3px solid #3b6cf0;outline-offset:6px;border-radius:12px}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.3,1.1,.4,1)} .more.on{grid-template-rows:1fr} .more > div{overflow:hidden;display:grid;gap:10px;text-align:left}
+.more label{font-weight:600;padding-top:6px} .more textarea{font:16px/1.45 inherit;padding:12px;border-radius:12px;border:1.5px solid #dcd2c2;min-height:84px;resize:vertical;color:var(--fg)} .more textarea:focus{outline:0;border-color:var(--fg)}
+.more button{justify-self:end;font:650 15px/1 inherit;padding:13px 20px;border:0;border-radius:999px;background:var(--fg);color:#fff;cursor:pointer} .more button:focus-visible{outline:3px solid #3b6cf0;outline-offset:3px}
+.thanks{font-weight:650;min-height:24px}
+@keyframes wig{30%{transform:rotate(-10deg)}60%{transform:rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.faces label,.more,.card{transition:none}.faces input:checked + label svg{animation:none}}
+</style>
+</head>
+<body>
+<form class="card" id="card" onsubmit="return false"><h2>How was your delivery today?</h2><fieldset class="faces" id="faces" aria-label="Rating"></fieldset>
+  <div class="more" id="more"><div><label for="why" id="ask"></label><textarea id="why"></textarea><button type="submit">Send feedback</button></div></div><p class="thanks" id="thanks" role="status"></p></form>
+<script>
+const moods = [['Awful', '#f08a7b', 'M17 36q9-9 18 0', 'What went wrong?'], ['Poor', '#f3b07a', 'M18 35q8-5 16 0', 'What could we have done better?'], ['Okay', '#f2d67c', 'M18 34h16', 'What would have made it good?'], ['Good', '#bfe08a', 'M18 32q8 6 16 0', 'What did you like?'], ['Great', '#8fdca8', 'M16 30q10 12 20 0', 'What made it great?']];
+const faces = document.getElementById('faces'), card = document.getElementById('card'), more = document.getElementById('more');
+moods.forEach((m, i) => faces.insertAdjacentHTML('beforeend', '<input type="radio" name="mood" id="m' + i + '" value="' + i + '"><label for="m' + i + '" style="--c:' + m[1] + '"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><circle class="e" cx="18" cy="21" r="2.600"/><circle class="e" cx="34" cy="21" r="2.600"/><path class="m" d="' + m[2] + '"/></svg>' + m[0] + '</label>'));
+faces.addEventListener('change', e => { const m = moods[+e.target.value]; card.style.setProperty('--tone', m[1]); document.getElementById('ask').textContent = m[3]; more.classList.add('on'); document.getElementById('thanks').textContent = ''; });
+card.addEventListener('submit', () => { if (!faces.querySelector(':checked')) return; more.classList.remove('on'); document.getElementById('thanks').textContent = 'Thank you. We read every one of these.'; document.getElementById('why').value = ''; });
+</script>
+</body>
+</html>

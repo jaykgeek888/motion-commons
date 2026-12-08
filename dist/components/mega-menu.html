@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morphing Mega Menu · Motion Commons</title>
+<!-- Morphing Mega Menu. Free to use (MIT). One dropdown panel serves every menu item: moving between items slides
+     the panel across, resizes it to fit, and cross-fades the contents instead of closing and reopening.
+     Opens on hover, click, Enter or the down arrow; Esc closes and returns focus. Each top button has
+     aria-controls pointing at its content block. On touch screens a tap opens and a second tap closes. -->
+<style>
+:root{--bg:#eef0f4;--bar:#fff;--fg:#141824;--mute:#677086;--line:#e2e5ec;--hit:#f3f5fa;--acc:#3b55e6}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:28px 16px}
+.nav{position:relative;width:max-content;max-width:100%;margin:0 auto;display:flex;align-items:center;gap:4px;padding:8px 10px 8px 18px;border-radius:16px;background:var(--bar);box-shadow:0 10px 30px rgba(20,25,45,.08)}
+.logo{font-weight:800;letter-spacing:-.03em;font-size:19px;margin-right:14px}
+.top{font:550 15px/1 inherit;padding:11px 13px;border-radius:10px;border:0;background:none;color:var(--mute);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:color .2s,background .2s}
+.top::after{content:"";width:6px;height:6px;border-right:1.6px solid;border-bottom:1.6px solid;transform:translateY(-2px) rotate(45deg);transition:transform .25s}
+.top:hover,.top[aria-expanded=true]{color:var(--fg);background:var(--hit)} .top[aria-expanded=true]::after{transform:translateY(1px) rotate(225deg)}
+.cta{margin-left:10px;font-weight:600;font-size:14px;padding:11px 16px;border-radius:10px;background:var(--fg);color:#fff;text-decoration:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* the single shared panel */
+.drop{position:absolute;left:0;top:calc(100% + 10px);width:var(--w,300px);height:var(--h,200px);border-radius:18px;background:var(--bar);box-shadow:0 24px 60px rgba(20,25,45,.18);overflow:hidden;
+  opacity:0;visibility:hidden;transform:translateX(var(--x,0px)) translateY(-8px) scale(.98);transform-origin:50% 0;
+  transition:transform .4s cubic-bezier(.3,1,.3,1),width .4s cubic-bezier(.3,1,.3,1),height .4s cubic-bezier(.3,1,.3,1),opacity .2s,visibility 0s .2s}
+.nav.open .drop{opacity:1;visibility:visible;transform:translateX(var(--x,0px));transition-delay:0s}
+.drop.snap{transition:opacity .2s}
+.pane{position:absolute;left:0;top:0;width:max-content;max-width:min(560px,calc(100vw - 32px));padding:14px;display:grid;gap:4px;opacity:0;visibility:hidden;transform:translateX(calc(var(--side,1) * 24px));transition:opacity .2s,transform .35s,visibility 0s .2s}
+.pane.on{opacity:1;visibility:visible;transform:none;transition-delay:.05s,0s,0s}
+.pane.two{grid-template-columns:1fr 1fr}
+.pane a{display:block;padding:11px 13px;border-radius:11px;text-decoration:none;color:var(--fg);min-width:200px}
+.pane a:hover,.pane a:focus-visible{background:var(--hit)} .pane a b{display:block;font-weight:600;font-size:15px} .pane a span{display:block;color:var(--mute);font-size:13.5px}
+main{max-width:520px;margin:34vh auto 0;text-align:center;color:var(--mute)}
+@media (max-width:600px){.logo{display:none}.cta{display:none}.pane.two{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.drop,.pane,.top::after{transition:none}}
+</style>
+</head>
+<body>
+<div class="nav" id="nav">
+  <span class="logo">Ledgerly</span>
+  <button class="top" type="button" aria-expanded="false" aria-controls="m-product">Product</button>
+  <button class="top" type="button" aria-expanded="false" aria-controls="m-teams">For teams</button>
+  <button class="top" type="button" aria-expanded="false" aria-controls="m-learn">Learn</button>
+  <a class="cta" href="#">Start free</a>
+  <div class="drop" id="drop">
+    <div class="pane two" id="m-product"><a href="#"><b>Invoices</b><span>Send, chase and get paid</span></a><a href="#"><b>Expenses</b><span>Snap a receipt, done</span></a><a href="#"><b>Bank feeds</b><span>2,400 banks connected</span></a><a href="#"><b>Tax estimates</b><span>Know what to set aside</span></a><a href="#"><b>Payroll</b><span>For teams up to fifty</span></a><a href="#"><b>Reports</b><span>Profit, cash and runway</span></a></div>
+    <div class="pane" id="m-teams"><a href="#"><b>Freelancers</b><span>One person, many clients</span></a><a href="#"><b>Studios and agencies</b><span>Projects, retainers, time</span></a><a href="#"><b>Accountants</b><span>All your clients in one login</span></a></div>
+    <div class="pane two" id="m-learn"><a href="#"><b>Guides</b><span>Plain-English money help</span></a><a href="#"><b>Templates</b><span>Invoices, quotes, contracts</span></a><a href="#"><b>Changelog</b><span>What shipped this month</span></a><a href="#"><b>Help centre</b><span>Answers and live chat</span></a></div>
+  </div>
+</div>
+<main><p>Move across Product, For teams and Learn: the panel follows and changes shape.</p></main>
+<script>
+const nav = document.getElementById('nav'), drop = document.getElementById('drop'), tops = [...nav.querySelectorAll('.top')];
+const panes = tops.map(t => document.getElementById(t.getAttribute('aria-controls')));
+let cur = -1, closing = 0, byHover = false;
+function open(i){
+  clearTimeout(closing);
+  const was = cur, first = was < 0; if (i === was) return; cur = i;
+  const pane = panes[i], w = pane.offsetWidth, h = pane.offsetHeight, top = tops[i];
+  const x = Math.max(0, Math.min(nav.offsetWidth - w, top.offsetLeft + top.offsetWidth / 2 - w / 2));   // centred under the button, kept inside the bar
+  drop.classList.toggle('snap', first);                                    // first open: appear in place, don't fly in
+  drop.style.setProperty('--w', w + 'px'); drop.style.setProperty('--h', h + 'px'); drop.style.setProperty('--x', x + 'px');
+  panes.forEach((p, n) => { p.style.setProperty('--side', n < i ? -1 : 1); p.classList.toggle('on', n === i); p.inert = n !== i; });
+  tops.forEach((t, n) => t.setAttribute('aria-expanded', n === i));
+  nav.classList.add('open');
+}
+function close(focusTop){
+  if (cur < 0) return; const i = cur; cur = -1;
+  nav.classList.remove('open'); tops.forEach(t => t.setAttribute('aria-expanded', false)); panes.forEach(p => { p.classList.remove('on'); p.inert = true; });
+  if (focusTop) tops[i].focus();
+}
+const later = () => { clearTimeout(closing); closing = setTimeout(() => close(), 180); };
+tops.forEach((t, i) => {
+  t.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse'){ byHover = true; open(i); } });
+  t.addEventListener('click', () => { cur === i && !byHover ? close() : open(i); byHover = false; });
+  t.addEventListener('keydown', e => { if (e.key === 'ArrowDown'){ e.preventDefault(); open(i); panes[i].querySelector('a').focus(); } });
+});
+nav.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') later(); });
+nav.addEventListener('pointerenter', () => clearTimeout(closing));
+nav.addEventListener('focusout', e => { if (!nav.contains(e.relatedTarget)) later(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') close(true); });
+addEventListener('pointerdown', e => { if (!nav.contains(e.target)) close(); });
+panes.forEach(p => { p.inert = true; });
+</script>
+</body>
+</html>

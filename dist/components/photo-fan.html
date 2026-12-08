@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fanning Photo Stack · Motion Commons</title>
+<!-- Fanning Photo Stack. Free to use (MIT). A neat stack of photo cards that fans out into an arc, like a hand of playing cards, when you hover or focus it. Each card then lifts and straightens under the pointer, and clicking one brings it to the front. Angles are computed from the number of cards, so add or remove <li> items freely. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f1ede6;--fg:#1f1b16;--mute:#7a7165;--acc:#2f6f5e;--spread:12deg}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:20px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:40px 16px;overflow-x:hidden;text-align:center}
+h1{font:600 clamp(28px,4vw,42px)/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.02em}
+p{color:var(--mute);max-width:40ch}
+.fan{position:relative;list-style:none;padding:0;width:min(220px,46vw);aspect-ratio:3/4;margin:30px 0 50px}
+.fan li{position:absolute;inset:0;transform-origin:50% 140%;transition:transform .6s cubic-bezier(.2,1.2,.3,1),box-shadow .3s;border-radius:14px;overflow:hidden;background:#ddd;box-shadow:0 8px 20px rgba(30,20,10,.18);transform:rotate(calc((var(--i) - var(--mid)) * 2deg)) translateY(calc(var(--i) * -1px))}
+.fan li button{all:unset;display:block;width:100%;height:100%;cursor:pointer}
+.fan img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.fan li span{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.92);font-size:12px;font-weight:650;padding:4px 9px;border-radius:999px}
+.fan.open li{transform:rotate(calc((var(--i) - var(--mid)) * var(--spread)))}
+.fan.open li:hover,.fan.open li:focus-within{transform:rotate(calc((var(--i) - var(--mid)) * var(--spread))) translateY(-34px) scale(1.06);box-shadow:0 22px 40px rgba(30,20,10,.28)}
+.fan li:focus-within{outline:3px solid var(--acc);outline-offset:3px}
+.fan li.front{z-index:50}
+@media (max-width:480px){:root{--spread:8deg}}
+@media (prefers-reduced-motion:reduce){.fan li{transition:none}}
+</style>
+</head>
+<body>
+<h1>This week's arrangements</h1>
+<p>Hover the stack to fan it out. Pick a bouquet to bring it to the front.</p>
+<ul class="fan" id="fan">
+  <li><button type="button"><img src="../../public/img/florist/p0.webp" alt="Tulips"><span>Tulips</span></button></li>
+  <li><button type="button"><img src="../../public/img/florist/p1.webp" alt="Wildflowers in a field"><span>Wildflowers</span></button></li>
+  <li><button type="button"><img src="../../public/img/florist/p2.webp" alt="Flowers in a vase"><span>Vase</span></button></li>
+  <li><button type="button"><img src="../../public/img/florist/p3.webp" alt="Eucalyptus leaves"><span>Eucalyptus</span></button></li>
+  <li><button type="button"><img src="../../public/img/florist/p4.webp" alt="A pink peony"><span>Peonies</span></button></li>
+</ul>
+<script>
+const fan = document.getElementById('fan'), items = [...fan.children];
+items.forEach((li, i) => { li.style.setProperty('--i', i); li.style.zIndex = i; });
+fan.style.setProperty('--mid', (items.length - 1) / 2);
+const open = v => fan.classList.toggle('open', v);
+fan.addEventListener('pointerenter', () => open(true));
+fan.addEventListener('pointerleave', () => { if (!fan.contains(document.activeElement)) open(false); });
+fan.addEventListener('focusin', () => open(true));
+fan.addEventListener('focusout', e => { if (!fan.contains(e.relatedTarget)) open(false); });
+items.forEach(li => li.querySelector('button').addEventListener('click', () => { items.forEach(o => o.classList.remove('front')); li.classList.add('front'); open(true); }));
+</script>
+</body>
+</html>

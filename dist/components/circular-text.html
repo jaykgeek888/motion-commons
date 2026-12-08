@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spinning Text Badge · Motion Commons</title>
+<!-- Spinning Text Badge. Free to use (MIT). A round badge with text running around its edge, turning slowly like a record. It speeds up while you hover and eases back when you leave. The middle is a real button, so the badge can be a call to action. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#efe9dc;--fg:#1f1c15;--mute:#7a7466;--acc:#d2451e}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn{font:650 15px/1 inherit;padding:13px 20px;border-radius:999px;border:0;background:var(--fg);color:var(--bg);cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.badge{position:relative;width:min(300px,70vw);aspect-ratio:1}
+.badge svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible} .badge text{font:700 15.5px/1 system-ui;letter-spacing:.02em;fill:var(--fg)}
+.go{position:absolute;inset:27%;border-radius:50%;border:0;background:var(--acc);color:#fff;cursor:pointer;display:grid;place-items:center;transition:transform .35s cubic-bezier(.3,1.5,.5,1)} .go:hover{transform:scale(1.07)}
+.go svg{position:static;width:38%;height:38%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s cubic-bezier(.3,1.5,.5,1)} .go:hover svg{transform:translate(3px,-3px)}
+.btn{background:#e2dbcb;color:var(--fg)}
+</style>
+</head>
+<body>
+<div class="badge" id="badge"><svg viewBox="0 0 200 200" id="spin" aria-hidden="true"><defs><path id="ring" d="M100 100m-82 0a82 82 0 1 1 164 0a82 82 0 1 1-164 0"/></defs><text><textPath href="#ring" textLength="508" lengthAdjust="spacing">Fresh bread from six each morning ✶ Still warm at seven ✶ </textPath></text></svg>
+  <button class="go" type="button" aria-label="See today’s bakes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6"/><path d="M9 6h9v9"/></svg></button></div>
+<button class="btn" id="pz" type="button" aria-pressed="false">Pause spinning</button>
+<script>
+const badge = document.getElementById('badge'), pz = document.getElementById('pz'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+const spin = document.getElementById('spin').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { duration: 24000, iterations: Infinity });
+let rate = 1, want = 1, raf = 0, held = calm.matches;
+function ease(){ rate += (want - rate) * .08; spin.updatePlaybackRate(rate); if (Math.abs(want - rate) > .01) raf = requestAnimationFrame(ease); }   // glide between speeds
+function speed(v){ want = v; cancelAnimationFrame(raf); raf = requestAnimationFrame(ease); }
+function hold(on){ held = on; on ? spin.pause() : spin.play(); pz.textContent = on ? 'Start spinning' : 'Pause spinning'; pz.setAttribute('aria-pressed', on); }
+['pointerenter', 'focusin'].forEach(t => badge.addEventListener(t, () => speed(4)));
+['pointerleave', 'focusout'].forEach(t => badge.addEventListener(t, () => speed(1)));
+pz.addEventListener('click', () => hold(!held));
+hold(held);
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Expanding Plan Picker · Motion Commons</title>
+<!-- Expanding Plan Picker. Free to use (MIT). Plans are a list of radio rows. The selected row grows to reveal its features and a note, the others stay compact, and a highlight outline glides to the chosen one. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f2f7;--fg:#1a1724;--mute:#6f6a80;--panel:#fff;--acc:#6a4df4}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+
+form{width:min(440px,100%);display:grid;gap:16px} form h2{font-size:22px;letter-spacing:-.02em}
+.list{position:relative;display:grid;gap:8px;border:0;padding:0}
+.ring{position:absolute;left:0;right:0;top:0;height:var(--h,0px);transform:translateY(var(--y,0px));border-radius:18px;box-shadow:0 0 0 2px var(--acc),0 14px 30px rgba(106,77,244,.16);transition:transform .45s cubic-bezier(.3,1.2,.4,1),height .45s cubic-bezier(.3,1.2,.4,1);pointer-events:none;z-index:1}
+.row{display:block;padding:16px 18px;border-radius:18px;background:var(--panel);cursor:pointer} .row input{position:absolute;opacity:0}
+.hd{display:flex;align-items:center;gap:12px} .hd i{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px #cbc6dc;transition:box-shadow .25s} .row input:checked ~ .hd i{box-shadow:inset 0 0 0 6px var(--acc)}
+.hd b{flex:1} .hd em{font-style:normal;font-size:12.5px;font-weight:650;padding:3px 9px;border-radius:999px;background:#ece8fd;color:var(--acc)} .hd span{font-weight:700;font-variant-numeric:tabular-nums}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.3,1.2,.4,1)} .more > div{overflow:hidden} .row input:checked ~ .more{grid-template-rows:1fr}
+.more ul{list-style:none;padding:12px 0 0 32px;display:grid;gap:5px;color:var(--mute);font-size:15px} .more li::before{content:"✓ ";color:var(--acc);font-weight:700} .more p{padding:8px 0 2px 32px;font-size:13.5px;color:var(--mute)}
+.row:has(input:focus-visible){outline:3px solid var(--fg);outline-offset:3px}
+form > button{font:650 16px/1 inherit;padding:17px;border-radius:14px;border:0;background:var(--fg);color:#fff;cursor:pointer} form > button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.ring,.more,.hd i{transition:none}}
+</style>
+</head>
+<body>
+<form onsubmit="return false"><h2>Choose your plan</h2><fieldset class="list" id="list" aria-label="Plan"><div class="ring" aria-hidden="true"></div></fieldset><button type="submit" id="go"></button></form>
+<script>
+const plans = [['Weekly box', '£32', '', ['Three recipes for two people', 'Skip any week', 'Free delivery over £30'], 'Billed each Thursday.'], ['Fortnightly box', '£34', 'Most flexible', ['Three recipes for two people', 'Pause for up to eight weeks', 'Swap recipes until Sunday'], 'Billed every other Thursday.'], ['Monthly feast', '£58', '', ['Six recipes for four people', 'One guest-chef menu', 'A bottle chosen to match'], 'Billed on the first of the month.']];
+const list = document.getElementById('list'), ring = list.querySelector('.ring'), go = document.getElementById('go');
+plans.forEach((p, i) => list.insertAdjacentHTML('beforeend', '<label class="row"><input type="radio" name="plan" value="' + i + '"' + (i === 1 ? ' checked' : '') + '><div class="hd"><i></i><b>' + p[0] + '</b>' + (p[2] ? '<em>' + p[2] + '</em>' : '') + '<span>' + p[1] + '</span></div><div class="more"><div><ul>' + p[3].map(f => '<li>' + f + '</li>').join('') + '</ul><p>' + p[4] + '</p></div></div></label>'));
+const rows = [...list.querySelectorAll('.row')];
+function place(){
+  const i = rows.findIndex(r => r.querySelector('input').checked), row = rows[i], open = row.querySelector('.more > div');
+  let y = 0; for (let k = 0; k < i; k++) y += rows[k].querySelector('.hd').offsetHeight + 32 + 8;            // collapsed rows: header + padding + gap
+  ring.style.setProperty('--y', y + 'px'); ring.style.setProperty('--h', row.querySelector('.hd').offsetHeight + 32 + open.scrollHeight + 'px');
+  go.textContent = 'Continue with ' + plans[i][0] + ', ' + plans[i][1];
+}
+list.addEventListener('change', place); addEventListener('resize', place); document.fonts?.ready.then(place); place();
+</script>
+</body>
+</html>

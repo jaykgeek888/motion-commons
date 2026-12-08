@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Priority Navigation · Motion Commons</title>
+<!-- Priority Navigation. Free to use (MIT). A row of links that never wraps and never scrolls. As the bar gets narrower, links move one by one from the right into a More menu, and they come back as it widens. Drag the slider to watch it happen. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f3f2ee;--fg:#1b1a17;--mute:#74716a;--panel:#fff;--hit:#f1efea;--acc:#a8501f}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.bar{position:relative;width:var(--w,100%);max-width:100%;display:flex;align-items:center;gap:4px;padding:8px;border-radius:16px;background:var(--panel);box-shadow:0 8px 24px rgba(40,30,15,.08)}
+.logo{font-weight:800;font-size:18px;letter-spacing:-.03em;padding:0 12px 0 10px;flex:none}
+.links{flex:1;min-width:0;display:flex;gap:2px;list-style:none;padding:0;overflow:hidden} .links li{flex:none}
+.bar a{display:block;padding:10px 13px;border-radius:10px;color:var(--mute);text-decoration:none;font-weight:550;font-size:15px;white-space:nowrap} .bar a:hover{background:var(--hit);color:var(--fg)} .bar a[aria-current]{color:var(--fg);background:var(--hit);font-weight:650}
+.more{flex:none;font:600 15px/1 inherit;padding:10px 13px;border-radius:10px;border:0;background:none;color:var(--fg);cursor:pointer;display:inline-flex;gap:7px;align-items:center} .more:hover,.more[aria-expanded=true]{background:var(--hit)} .more[hidden]{display:none}
+.more::after{content:"";width:6px;height:6px;border-right:1.8px solid;border-bottom:1.8px solid;transform:translateY(-2px) rotate(45deg);transition:transform .25s} .more[aria-expanded=true]::after{transform:translateY(1px) rotate(225deg)}
+.drop{position:absolute;right:8px;top:calc(100% + 8px);z-index:3;min-width:180px;list-style:none;padding:6px;border-radius:14px;background:var(--panel);box-shadow:0 18px 44px rgba(40,30,15,.2),0 0 0 1px rgba(40,30,15,.06);opacity:0;visibility:hidden;transform:translateY(-6px) scale(.96);transform-origin:100% 0;transition:opacity .15s,transform .22s cubic-bezier(.3,1.3,.5,1),visibility 0s .15s} .drop.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+label.ctl{display:flex;gap:10px;align-items:center;color:var(--mute);font-size:14px} label.ctl input{width:200px;accent-color:var(--acc)}
+@media (prefers-reduced-motion:reduce){.drop,.more::after{transition:none}}
+</style>
+</head>
+<body>
+<nav class="bar" id="bar" aria-label="Main"><span class="logo">Brine</span><ul class="links" id="links">
+  <li><a href="#" aria-current="page">Shop</a></li><li><a href="#">Pickling kits</a></li><li><a href="#">Recipes</a></li><li><a href="#">Workshops</a></li><li><a href="#">Wholesale</a></li><li><a href="#">Our story</a></li><li><a href="#">Journal</a></li><li><a href="#">Contact</a></li></ul>
+  <button class="more" id="more" type="button" aria-expanded="false" aria-controls="drop" hidden>More</button><ul class="drop" id="drop"></ul></nav>
+<label class="ctl">Bar width <input type="range" id="w" min="280" max="860" value="860"></label>
+<script>
+const bar = document.getElementById('bar'), links = document.getElementById('links'), more = document.getElementById('more'), drop = document.getElementById('drop'), all = [...links.children];
+function fit(){
+  show(false); links.replaceChildren(...all); drop.replaceChildren(); more.hidden = true;
+  let n = all.length;
+  while (n > 1 && links.scrollWidth > links.clientWidth + 1){ more.hidden = false; drop.prepend(all[--n]); }      // move links from the end until the rest fit
+}
+function show(on, refocus){ drop.classList.toggle('on', on); drop.inert = !on; more.setAttribute('aria-expanded', on); if (on) drop.querySelector('a')?.focus(); else if (refocus) more.focus(); }
+more.addEventListener('click', () => show(!drop.classList.contains('on')));
+bar.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); all.forEach(li => li.firstElementChild.removeAttribute('aria-current')); a.setAttribute('aria-current', 'page'); show(false); });
+bar.addEventListener('keydown', e => { if (e.key === 'Escape' && drop.classList.contains('on')) show(false, true); });
+addEventListener('pointerdown', e => { if (!drop.contains(e.target) && e.target !== more) show(false); });
+new ResizeObserver(fit).observe(bar); document.fonts?.ready.then(fit);
+document.getElementById('w').addEventListener('input', e => { bar.style.setProperty('--w', e.target.value + 'px'); fit(); });
+drop.inert = true; fit();
+</script>
+</body>
+</html>

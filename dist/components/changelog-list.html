@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filterable Changelog · Motion Commons</title>
+<!-- Filterable Changelog. Free to use (MIT). A page of release notes. The date and version stay pinned beside each release while you read it, every line is tagged as new, improved or fixed, and chips at the top show only one kind. Each release has a button that copies a link to it. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#101216;--fg:#eceef2;--mute:#8b91a0;--panel:#181b21;--acc:#7fb4ff}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.wrap{width:min(800px,100%);margin:0 auto;padding:clamp(36px,7vw,80px) 22px 30vh}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.04;letter-spacing:-.03em;margin-bottom:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px} .chips button{font:600 14.5px/1 inherit;padding:10px 15px;border-radius:999px;border:0;background:#22262e;color:var(--fg);cursor:pointer} .chips button[aria-pressed=true]{background:var(--fg);color:#101216}
+.count{color:var(--mute);font-size:14.5px;min-height:1.5em;margin-bottom:22px}
+.rel{display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px;padding:26px 0;border-top:1px solid #23272f;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .6s cubic-bezier(.3,1,.3,1)} .rel.in{opacity:1;transform:none} .rel[hidden]{display:none}
+.rel aside{position:sticky;top:20px;align-self:start;display:grid;gap:4px} .rel aside b{font:700 15px/1 ui-monospace,Menlo,monospace;color:var(--acc)} .rel aside time{color:var(--mute);font-size:14.5px}
+.rel h2{font-size:22px;letter-spacing:-.02em;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.cp{font:600 13px/1 inherit;padding:7px 10px;border-radius:8px;border:0;background:#22262e;color:var(--mute);cursor:pointer} .cp.ok{color:#7ddba3}
+.rel ul{list-style:none;padding:0;display:grid;gap:10px} .rel li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:baseline;font-size:16px;color:#cfd3db} .rel li[hidden]{display:none}
+.tg{justify-self:start;font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:7px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)} .tg.new{--c:#7ddba3} .tg.improved{--c:#7fb4ff} .tg.fixed{--c:#f0b36a}
+@media (max-width:600px){.rel{grid-template-columns:minmax(0,1fr);gap:8px}.rel aside{position:static;display:flex;gap:12px;align-items:baseline}}
+@media (prefers-reduced-motion:reduce){.rel{transition:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap"><h1>What changed</h1>
+  <div class="chips" id="chips" role="group" aria-label="Type of change"><button type="button" data-f="all" aria-pressed="true">All changes</button><button type="button" data-f="new" aria-pressed="false">New</button><button type="button" data-f="improved" aria-pressed="false">Improved</button><button type="button" data-f="fixed" aria-pressed="false">Fixed</button></div>
+  <p class="count" id="count" role="status"></p><div id="list"></div></div>
+<script>
+const rels = [['3.4', '2026-05-18', 'Shared playlists', [['new', 'Invite friends to add tracks to a playlist.'], ['new', 'See who added each track.'], ['improved', 'Playlists with thousands of tracks open instantly.'], ['fixed', 'Shuffle no longer repeats a track before the list has finished.']]], ['3.3', '2026-04-02', 'A quieter player', [['improved', 'The player bar is slimmer and hides while you scroll.'], ['improved', 'Lyrics follow along line by line.'], ['fixed', 'Bluetooth controls work again after a phone call.']]], ['3.2', '2026-02-20', 'Downloads', [['new', 'Download an album for flights and tunnels.'], ['fixed', 'Album art no longer flickers on slow connections.'], ['fixed', 'Search results keep their place when you come back.']]], ['3.1', '2026-01-09', 'Small things', [['improved', 'Volume now changes in finer steps.'], ['fixed', 'The sleep timer survives closing the app.']]]];
+const list = document.getElementById('list'), count = document.getElementById('count'), fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), kind = { new: 'New', improved: 'Improved', fixed: 'Fixed' };
+list.innerHTML = rels.map(r => '<article class="rel" id="v' + r[0].replace('.', '-') + '"><aside><b>v' + r[0] + '</b><time datetime="' + r[1] + '">' + fmt.format(new Date(r[1])) + '</time></aside><div><h2>' + r[2] + ' <button class="cp" type="button" aria-label="Copy link to version ' + r[0] + '">Copy link</button></h2><ul>' + r[3].map(c => '<li data-t="' + c[0] + '"><span class="tg ' + c[0] + '">' + kind[c[0]] + '</span><span>' + c[1] + '</span></li>').join('') + '</ul></div></article>').join('');
+const arts = [...list.children], io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' }); arts.forEach(a => io.observe(a));
+document.getElementById('chips').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const f = b.dataset.f; let n = 0;
+  document.querySelectorAll('#chips button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  arts.forEach(a => { let any = false; a.querySelectorAll('li').forEach(li => { const on = f === 'all' || li.dataset.t === f; li.hidden = !on; if (on){ any = true; n++; } }); a.hidden = !any; if (any) a.classList.add('in'); });
+  count.textContent = f === 'all' ? '' : n + (n === 1 ? ' change' : ' changes');
+});
+list.addEventListener('click', async e => {
+  const b = e.target.closest('.cp'); if (!b) return; const link = location.href.split('#')[0] + '#' + b.closest('article').id;
+  try { await navigator.clipboard.writeText(link); b.textContent = 'Copied ✓'; } catch (err) { b.textContent = 'Press Ctrl+C'; }
+  b.classList.add('ok'); setTimeout(() => { b.textContent = 'Copy link'; b.classList.remove('ok'); }, 1800);
+});
+</script>
+</body>
+</html>

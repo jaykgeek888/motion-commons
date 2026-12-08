@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weight Hover Headline · Motion Commons</title>
+<!-- Weight Hover Headline. Free to use (MIT). Each letter thickens as the pointer passes over it. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0f1115;--fg:#f2f3f5;--mute:#8d93a0;--acc:#7cc4ff;--acc2:#ffcf5a;--soft:#1d2129}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+h1{font-size:clamp(44px,10vw,110px);line-height:1;letter-spacing:-.03em;cursor:default;white-space:nowrap}
+h1 span{display:inline-block}
+h1 span{font-weight:300;transition:font-weight .3s,color .3s}h1 span:hover{font-weight:900;color:var(--acc)}h1 span:hover+span{font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<h1 data-t="Slow living" aria-label="Slow living"><span aria-hidden="true" style="display:contents"><span style="--i:0">S</span><span style="--i:1">l</span><span style="--i:2">o</span><span style="--i:3">w</span> <span style="--i:5">l</span><span style="--i:6">i</span><span style="--i:7">v</span><span style="--i:8">i</span><span style="--i:9">n</span><span style="--i:10">g</span></span></h1><p class="hint">Point at the headline.</p>
+</body>
+</html>

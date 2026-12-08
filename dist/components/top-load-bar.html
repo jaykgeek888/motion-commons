@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page Loading Bar · Motion Commons</title>
+<!-- Page Loading Bar. Free to use (MIT). Click a link and a bar starts at the top edge. It moves quickly at first, then trickles more and more slowly so it never looks stuck, and finishes with a quick run and a fade when the page arrives. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f6f7f9;--fg:#161a22;--mute:#69717f;--panel:#fff;--acc:#ff5a36}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.load{position:fixed;z-index:20;left:0;top:0;right:0;height:3px;pointer-events:none;opacity:0;transition:opacity .3s .2s} .load.on{opacity:1;transition-delay:0s}
+.load i{display:block;height:100%;background:var(--acc);transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform .3s cubic-bezier(.3,.7,.3,1);box-shadow:0 0 10px var(--acc)}
+nav{display:flex;gap:6px;padding:18px clamp(18px,5vw,48px);flex-wrap:wrap} nav a{padding:10px 16px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:600} nav a:hover{background:#e9ebf0;color:var(--fg)} nav a[aria-current]{background:var(--fg);color:#fff}
+nav a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:640px;margin:6vh auto;padding:32px;border-radius:22px;background:var(--panel);box-shadow:0 14px 40px rgba(25,30,50,.07);transition:opacity .25s} main[aria-busy=true]{opacity:.45}
+h1{font-size:clamp(28px,5vw,44px);letter-spacing:-.03em;line-height:1.1;margin-bottom:12px} main p{color:var(--mute)} main:focus{outline:0}
+@media (prefers-reduced-motion:reduce){.load i,main{transition:none}}
+</style>
+</head>
+<body>
+<div class="load" id="load" aria-hidden="true"><i></i></div>
+<nav id="nav" aria-label="Main"><a href="#" aria-current="page">Overview</a><a href="#">Timetable</a><a href="#">Tickets</a><a href="#">Stations</a></nav>
+<main id="main" tabindex="-1" aria-live="polite"><h1>Overview</h1><p>Click another link above and watch the top edge of the page.</p></main>
+<script>
+const bar = document.getElementById('load'); let p = 0, timer = 0;
+const loader = {
+  set(v){ p = Math.max(0, Math.min(1, v)); bar.style.setProperty('--p', p); },
+  start(){ clearInterval(timer); bar.classList.add('on'); this.set(.08); timer = setInterval(() => this.set(p + (.94 - p) * (.05 + Math.random() * .1)), 300); },   // each step covers part of what is left, so it slows but never stops
+  done(){ clearInterval(timer); this.set(1); setTimeout(() => { bar.classList.remove('on'); setTimeout(() => this.set(0), 500); }, 300); }
+};
+const pages = { Overview: 'Click another link above and watch the top edge of the page.', Timetable: 'Trains leave every twenty minutes until midnight.', Tickets: 'Day returns cost less after half past nine.', Stations: 'All nine stations have step-free access.' };
+const nav = document.getElementById('nav'), main = document.getElementById('main'); let job = 0;
+nav.addEventListener('click', async e => {
+  const a = e.target.closest('a'); if (!a) return; e.preventDefault(); const id = ++job;
+  nav.querySelectorAll('a').forEach(x => x === a ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
+  main.setAttribute('aria-busy', 'true'); loader.start();
+  await new Promise(r => setTimeout(r, 600 + Math.random() * 1800)); if (id !== job) return;      // a newer click wins
+  main.innerHTML = '<h1></h1><p></p>'; main.firstChild.textContent = a.textContent; main.lastChild.textContent = pages[a.textContent]; main.removeAttribute('aria-busy'); document.title = a.textContent + ' · Demo'; loader.done();
+});
+</script>
+</body>
+</html>

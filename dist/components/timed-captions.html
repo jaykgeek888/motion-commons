@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word-by-word Captions · Motion Commons</title>
+<!-- Word-by-word Captions. Free to use (MIT). Short-video style captions over a clip: two or three words at a time, the spoken word lifts on a coloured pill and the next group pops in. Timing comes from a CUES list of [start seconds, word], so you can paste timings from any transcript tool. Play, pause and scrub with a real range input; the clip here is a drawn placeholder you can swap for a video. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#e9e6f2;--fg:#17141f;--mute:#6d6880;--pill:#ffdd33;--ink:#111}
+body{min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+.player{width:min(360px,92vw);display:grid;gap:12px}
+.clip{position:relative;aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#3b2f63,#c2557a 60%,#f0a36b);box-shadow:0 30px 60px rgba(30,20,60,.3)}
+.clip::before{content:"";position:absolute;left:50%;top:22%;width:46%;aspect-ratio:1;margin-left:-23%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffd9c2,#d98b6b 70%);box-shadow:0 120px 0 40px #2b2346}
+.clip.on::before{animation:talk .5s ease-in-out infinite alternate}
+.cap{position:absolute;left:8%;right:8%;bottom:20%;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;font:900 clamp(26px,8vw,34px)/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;text-transform:uppercase;color:#fff;text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.5)}
+.cap span{padding:2px 8px;border-radius:10px;animation:pop .22s cubic-bezier(.3,1.6,.5,1) both;transition:background .12s,color .12s,transform .12s}
+.cap span.now{background:var(--pill);color:var(--ink);text-shadow:none;transform:scale(1.08) rotate(-2deg)}
+.bar{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+button{width:44px;height:44px;border-radius:50%;border:0;background:var(--fg);color:#fff;font-size:16px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #6a4cff;outline-offset:3px}
+input[type=range]{width:100%;accent-color:var(--fg)}
+time{font:13px ui-monospace,Menlo,monospace;color:var(--mute)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+@keyframes talk{to{transform:translateY(-3px) scale(1.01)}}
+@media (prefers-reduced-motion:reduce){.cap span,.clip.on::before{animation:none}}
+</style>
+</head>
+<body>
+<div class="player">
+  <div class="clip" id="clip"><div class="cap" id="cap" aria-hidden="true"></div></div>
+  <div class="bar">
+    <button type="button" id="play" aria-label="Pause">❚❚</button>
+    <input type="range" id="seek" min="0" step=".01" value="0" aria-label="Position in clip">
+    <time id="time">0:00</time>
+  </div>
+  <p class="sr" id="full" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+</div>
+<script>
+const CUES = [[0,'Three'],[.32,'things'],[.6,'I'],[.72,'wish'],[.98,'I'],[1.08,'knew'],[1.4,'before'],[1.7,'opening'],[2.1,'a'],[2.2,'bakery.'],[3,'One:'],[3.5,'the'],[3.62,'ovens'],[3.95,'run'],[4.2,'your'],[4.36,'life.'],[5.1,'Two:'],[5.6,'regulars'],[6.05,'are'],[6.2,'everything.'],[7.1,'Three:'],[7.6,'always'],[7.95,'bake'],[8.2,'extra.']], GROUP = 3, LENGTH = 9.2;
+const cap = document.getElementById('cap'), seek = document.getElementById('seek'), btn = document.getElementById('play'), clip = document.getElementById('clip'), time = document.getElementById('time');
+document.getElementById('full').textContent = 'Captions: ' + CUES.map(c => c[1]).join(' ');
+seek.max = LENGTH;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let t = 0, playing = !still, last = performance.now(), shown = -1;
+function render(){
+  const idx = CUES.findLastIndex(c => c[0] <= t), g = Math.floor(Math.max(0, idx) / GROUP);
+  if (g !== shown){ shown = g; cap.textContent = ''; CUES.slice(g * GROUP, g * GROUP + GROUP).forEach(c => { const s = document.createElement('span'); s.textContent = c[1]; cap.append(s); }); }
+  [...cap.children].forEach((s, i) => s.classList.toggle('now', g * GROUP + i === idx));
+  seek.value = t; time.textContent = `0:${String(Math.floor(t)).padStart(2, '0')}`;
+}
+function frame(now){
+  if (playing){ t += (now - last) / 1000; if (t > LENGTH) t = 0; }
+  last = now; render(); requestAnimationFrame(frame);
+}
+function setPlay(p){ playing = p; btn.textContent = p ? '❚❚' : '▶'; btn.setAttribute('aria-label', p ? 'Pause' : 'Play'); clip.classList.toggle('on', p); }
+btn.addEventListener('click', () => setPlay(!playing));
+seek.addEventListener('input', () => { t = +seek.value; shown = -1; });
+setPlay(playing); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Running Border Card · Motion Commons</title>
+<!-- Running Border Card. Free to use (MIT). A light runs around the border of the card, and when you move over the card a soft glow follows the pointer across its surface. Good for a featured plan or a highlighted feature. The moving border is a single animated angle. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#08090d;--fg:#eef0f6;--mute:#8d93a5;--panel:#12141b;--acc:#fff}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@property --turn{syntax:"<angle>";inherits:false;initial-value:0deg}
+.set{display:grid;grid-template-columns:repeat(3,minmax(0,250px));gap:16px;justify-content:center;width:100%}
+.gc{position:relative;padding:26px 22px;border-radius:22px;background:var(--panel);display:grid;gap:10px;align-content:start;isolation:isolate}
+.gc::before{content:"";position:absolute;inset:-1.5px;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--turn),#262a37 0 62%,var(--h) 78%,#fff 84%,var(--h) 90%,#262a37 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:run 5s linear infinite;z-index:-1}
+.gc::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--h) 22%,transparent),transparent 70%);opacity:0;transition:opacity .35s;z-index:-1} .gc:hover::after{opacity:1}
+.gc:nth-child(2)::before{animation-delay:-1.7s} .gc:nth-child(3)::before{animation-delay:-3.3s}
+.gc small{justify-self:start;font-size:13px;font-weight:650;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--h) 18%,transparent);color:var(--h)}
+.gc h3{font-size:21px;letter-spacing:-.015em} .gc p{color:var(--mute);font-size:15px} .gc strong{font-size:30px;letter-spacing:-.03em;margin-top:6px} .gc strong span{font-size:15px;color:var(--mute);font-weight:500;letter-spacing:0}
+.gc a{margin-top:6px;text-align:center;font-weight:650;font-size:15px;padding:12px;border-radius:12px;background:#1e212b;color:var(--fg);text-decoration:none} .gc.top a{background:var(--h);color:#0a0b10}
+@keyframes run{to{--turn:360deg}}
+@media (max-width:760px){.set{grid-template-columns:minmax(0,320px)}}
+@media (prefers-reduced-motion:reduce){.gc::before{animation:none}}
+</style>
+</head>
+<body>
+<div class="set" id="set">
+  <article class="gc" style="--h:#5fd4ff"><small>Solo</small><h3>One maker</h3><p>A shop page, ten products and card payments.</p><strong>£0 <span>a month</span></strong><a href="#">Open a shop</a></article>
+  <article class="gc top" style="--h:#c9a2ff"><small>Most chosen</small><h3>Small studio</h3><p>Unlimited products, your own web address and gift cards.</p><strong>£12 <span>a month</span></strong><a href="#">Start a free month</a></article>
+  <article class="gc" style="--h:#ffc46b"><small>Workshop</small><h3>Up to ten makers</h3><p>Shared stock, wholesale prices and staff logins.</p><strong>£30 <span>a month</span></strong><a href="#">Talk to us</a></article>
+</div>
+<script>
+document.getElementById('set').addEventListener('pointermove', e => {
+  const c = e.target.closest('.gc'); if (!c) return; const r = c.getBoundingClientRect();
+  c.style.setProperty('--mx', e.clientX - r.left + 'px'); c.style.setProperty('--my', e.clientY - r.top + 'px');
+});
+</script>
+</body>
+</html>

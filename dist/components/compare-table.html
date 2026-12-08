@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan Comparison Table · Motion Commons</title>
+<!-- Plan Comparison Table. Free to use (MIT). A feature-by-feature comparison with a highlighted column that slides to whichever plan you point at or pick. Ticks draw in as rows scroll into view, the header row sticks while you scroll, and on phones it turns into one plan at a time with a switcher. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f5f2;--card:#fff;--fg:#181b17;--mute:#70756c;--line:#e6e8e2;--acc:#1f7a4c;--hi:#edf6f0}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:15.5px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:7vh 16px 20vh}
+.card{position:relative;max-width:760px;margin:auto;border-radius:22px;background:var(--card);box-shadow:0 16px 44px rgba(25,35,20,.08)}
+.hi{position:absolute;top:0;bottom:0;left:0;width:var(--w,0px);border-radius:18px;background:var(--hi);box-shadow:inset 0 0 0 2px var(--acc);transform:translateX(var(--x,0px));transition:transform .4s cubic-bezier(.3,1.2,.4,1);pointer-events:none}
+table{position:relative;width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{padding:15px 12px;text-align:center} th:first-child,td:first-child{text-align:left;padding-left:22px;width:34%}
+thead th{position:sticky;top:0;z-index:2;padding-top:22px;vertical-align:bottom} thead th::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--card) 80%,transparent);border-radius:22px 22px 0 0}
+thead button{font:inherit;border:0;background:none;cursor:pointer;color:inherit;padding:4px 8px;border-radius:10px} thead b{display:block;font-size:17px} thead span{color:var(--mute);font-size:13.5px}
+tbody th{font-weight:500} tbody tr{border-top:1px solid var(--line)}
+td svg{width:20px;height:20px;fill:none;stroke:var(--acc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle} td svg path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .45s} tr.on td svg path{stroke-dashoffset:0} tr.on td:nth-child(3) path{transition-delay:.08s} tr.on td:nth-child(4) path{transition-delay:.16s}
+td.no{color:#c3c7bd} td small{color:var(--mute);font-size:13.5px}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 50%,transparent);outline-offset:2px}
+@media (max-width:600px){th:first-child,td:first-child{width:52%;padding-left:16px}table[data-show="1"] :is(th,td):is(:nth-child(3),:nth-child(4)),table[data-show="2"] :is(th,td):is(:nth-child(2),:nth-child(4)),table[data-show="3"] :is(th,td):is(:nth-child(2),:nth-child(3)){display:none}.hi{display:none}
+  .pick{display:flex!important}}
+.pick{display:none;gap:6px;padding:14px 14px 0} .pick button{flex:1;font:650 14px/1 inherit;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--mute)} .pick button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:var(--hi)}
+@media (prefers-reduced-motion:reduce){.hi,td svg path{transition:none}}
+</style>
+</head>
+<body>
+<div class="card" id="card"><div class="pick" id="pick" role="group" aria-label="Plan to show"><button type="button" aria-pressed="false">Seedling</button><button type="button" aria-pressed="true">Grower</button><button type="button" aria-pressed="false">Market</button></div>
+<i class="hi" aria-hidden="true"></i>
+<table id="t" data-show="2"><caption style="position:absolute;clip-path:inset(50%)">What each plan includes</caption>
+<thead><tr><th scope="col"></th><th scope="col"><button type="button"><b>Seedling</b><span>Free</span></button></th><th scope="col"><button type="button"><b>Grower</b><span>£6 a month</span></button></th><th scope="col"><button type="button"><b>Market</b><span>£18 a month</span></button></th></tr></thead>
+<tbody>
+<tr><th scope="row">Garden beds</th><td><small>Up to 4</small></td><td><small>Up to 20</small></td><td><small>Unlimited</small></td></tr>
+<tr><th scope="row">Sowing calendar</th><td>Y</td><td>Y</td><td>Y</td></tr>
+<tr><th scope="row">Frost alerts for your postcode</th><td>N</td><td>Y</td><td>Y</td></tr>
+<tr><th scope="row">Crop rotation planner</th><td>N</td><td>Y</td><td>Y</td></tr>
+<tr><th scope="row">Harvest log and yields</th><td>N</td><td>Y</td><td>Y</td></tr>
+<tr><th scope="row">Stall sales and stock</th><td>N</td><td>N</td><td>Y</td></tr>
+<tr><th scope="row">Shared with helpers</th><td>N</td><td><small>2 people</small></td><td><small>10 people</small></td></tr>
+</tbody></table></div>
+<script>
+const card = document.getElementById('card'), table = document.getElementById('t'), hi = card.querySelector('.hi'), heads = [...table.querySelectorAll('thead th')].slice(1), picks = [...document.querySelectorAll('#pick button')];
+table.querySelectorAll('td').forEach(td => { const t = td.textContent.trim();
+  if (t === 'Y') td.innerHTML = '<svg viewBox="0 0 24 24" role="img" aria-label="Included"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7"/></svg>'; else if (t === 'N'){ td.className = 'no'; td.innerHTML = '<span role="img" aria-label="Not included">–</span>'; } });
+let chosen = 1;
+function move(i){ const th = heads[i]; hi.style.setProperty('--x', th.offsetLeft + 4 + 'px'); hi.style.setProperty('--w', th.offsetWidth - 8 + 'px'); }
+function choose(i){ chosen = i; table.dataset.show = i + 1; picks.forEach((p, n) => p.setAttribute('aria-pressed', n === i)); heads.forEach((h, n) => h.querySelector('button').setAttribute('aria-pressed', n === i)); move(i); }
+heads.forEach((th, i) => { th.addEventListener('pointerenter', () => move(i)); th.querySelector('button').onclick = () => choose(i); });
+table.addEventListener('pointerleave', () => move(chosen)); picks.forEach((p, i) => p.onclick = () => choose(i));
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .6 }); table.querySelectorAll('tbody tr').forEach(r => io.observe(r));
+addEventListener('resize', () => move(chosen)); choose(1);
+</script>
+</body>
+</html>

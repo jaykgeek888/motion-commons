@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Prompt Box · Motion Commons</title>
+<!-- AI Prompt Box. Free to use (MIT). A chat input that grows with the text, with toggle chips, a send button that
+     wakes up when there is something to send, a shimmering "thinking" line and a typed-out reply.
+     The reply here is canned: replace reply() with a call to your own backend. Enter sends, Shift+Enter adds a line. -->
+<style>
+:root{--bg:#f5f4ef;--panel:#fff;--fg:#1d1c19;--mute:#77746b;--line:#dedbd0;--acc:#5b4bff}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:14px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 20px 6vh}
+.thread{width:min(640px,100%);display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:12px 16px;border-radius:18px;animation:pop .35s cubic-bezier(.2,.9,.3,1.2) both;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:var(--fg);color:#fff;border-bottom-right-radius:6px}
+.msg.ai{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:6px}
+.think{font-weight:600;color:transparent;background:linear-gradient(90deg,var(--mute) 30%,var(--fg) 50%,var(--mute) 70%) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;animation:pop .35s both,shine 1.3s linear infinite}
+.box{width:min(640px,100%);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:14px 14px 12px;box-shadow:0 12px 40px rgba(30,28,20,.08);transition:border-color .2s,box-shadow .2s}
+.box:focus-within{border-color:var(--acc);box-shadow:0 12px 40px rgba(91,75,255,.16)}
+textarea{display:block;width:100%;font:inherit;font-size:17px;border:0;outline:0;resize:none;background:none;color:var(--fg);padding:4px 6px;max-height:180px;overflow-y:auto}
+textarea::placeholder{color:var(--mute)}
+.tools{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chip{font:500 14px/1 inherit;padding:9px 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.chip[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 12%,#fff);border-color:var(--acc);color:var(--acc)}
+.send{margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:var(--line);color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .25s,transform .25s}
+.send svg{width:18px;height:18px;transition:transform .25s}
+.send:not(:disabled){background:var(--acc)} .send:not(:disabled):hover{transform:scale(1.08)} .send:not(:disabled):hover svg{transform:translateY(-2px)}
+.send:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px} textarea:focus-visible{outline:0}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}}
+@keyframes shine{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.msg,.think{animation:none}.think{color:var(--mute)}}
+</style>
+</head>
+<body>
+<div class="thread" id="thread" aria-live="polite"></div>
+<form class="box" id="box">
+  <textarea id="ta" rows="1" placeholder="Ask about your trip to Lisbon" aria-label="Message"></textarea>
+  <div class="tools">
+    <button class="chip" type="button" aria-pressed="false">Search the web</button>
+    <button class="chip" type="button" aria-pressed="true">Use my calendar</button>
+    <button class="send" id="send" disabled aria-label="Send message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  </div>
+</form>
+<script>
+const ta = document.getElementById('ta'), send = document.getElementById('send'), thread = document.getElementById('thread'), box = document.getElementById('box');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let busy = false;
+const fit = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; send.disabled = busy || !ta.value.trim(); };
+const add = (cls, text) => { const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; thread.append(d); while (thread.children.length > 4) thread.firstChild.remove(); return d; };
+// Demo only. Swap this for your own request; return the answer as a string.
+const reply = async text => { await new Promise(r => setTimeout(r, 1300)); return `Here's a start for "${text.slice(0, 40)}": two mornings in Alfama, one day trip to Sintra, and dinner booked for Friday at eight.`; };
+async function submit(){
+  const text = ta.value.trim(); if (!text || busy) return;
+  busy = true; add('me', text); ta.value = ''; fit();
+  const ai = add('ai think', 'Thinking');
+  const answer = await reply(text);
+  ai.classList.remove('think'); ai.textContent = '';
+  if (still) ai.textContent = answer;
+  else for (const word of answer.split(' ')){ ai.textContent += (ai.textContent ? ' ' : '') + word; await new Promise(r => setTimeout(r, 38)); }   // types word by word
+  busy = false; fit();
+}
+ta.addEventListener('input', fit);
+ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); submit(); } });
+box.addEventListener('submit', e => { e.preventDefault(); submit(); });
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true'));
+fit();
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tilt with Tag Caption · Motion Commons</title>
+<!-- Tilt with Tag Caption. Free to use (MIT). Photo cards where, on hover or focus, the photo turns and zooms a touch and a tag pops into the corner and the title slides across. CSS only. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#fbf6e9;--fg:#22201a;--mute:#7a735f;--acc:#e0a100;--acc2:#d6336c;--soft:#f0e6c8}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,280px));gap:18px}@media (max-width:620px){.cards{grid-template-columns:minmax(0,320px)}}
+.card{position:relative;display:block;border-radius:18px;overflow:hidden;color:#fff;text-decoration:none;aspect-ratio:4/5;background:#222;isolation:isolate;text-align:left}
+.media{position:absolute;inset:0;overflow:hidden}.media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.8,.2,1),filter .6s,clip-path .7s cubic-bezier(.6,0,.2,1)}
+.cap{position:absolute;left:16px;right:16px;bottom:14px;z-index:2;display:grid;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}.cap b{font-size:20px;letter-spacing:-.01em}.cap span{font-size:13px;opacity:.85}
+.card::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 50%,rgba(0,0,0,.6));pointer-events:none;transition:opacity .5s}
+@media (prefers-reduced-motion:reduce){.card *,.card::after,.card::before{transition:none!important;animation:none!important}}
+.card:is(:hover,:focus-visible) img{transform:scale(1.15) rotate(3deg)}
+.cap b{transform:translateX(-20px);opacity:0;transition:.5s cubic-bezier(.2,.8,.2,1)}.cap span{position:absolute;right:-2px;top:-340%;background:var(--acc);color:#fff;padding:5px 10px;border-radius:999px;transform:scale(0);transition:transform .4s cubic-bezier(.3,1.6,.5,1);opacity:1}.card:is(:hover,:focus-visible) .cap b{transform:none;opacity:1}.card:is(:hover,:focus-visible) .cap span{transform:none}
+</style>
+</head>
+<body>
+<div class="cards"><a class="card" href="#"><span class="media"><img src="../../public/img/fashion/p3.webp" alt="A tan leather handbag"></span><span class="cap"><b>Tan tote</b><span>Full-grain leather</span></span></a><a class="card" href="#"><span class="media"><img src="../../public/img/music/p0.webp" alt="A vinyl record on a turntable"></span><span class="cap"><b>Vinyl night</b><span>Thursdays</span></span></a></div><p class="hint">Hover or tab to a card.</p>
+</body>
+</html>

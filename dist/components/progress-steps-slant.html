@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stepped Slanted Progress · Motion Commons</title>
+<!-- Stepped Slanted Progress. Free to use (MIT). A slanted, skewed bar with jumps forward in chunks like a download. A short script feeds it a rising value; replace tick() with your own progress. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef3f0;--fg:#14231c;--mute:#62756b;--acc:#1f9d6b;--acc2:#6a4cff;--soft:#d9e6de}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.track{width:min(360px,80vw);height:20px;border-radius:3px;transform:skewX(-20deg)}
+.track{position:relative;background:var(--soft);overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;transition:width .5s cubic-bezier(.3,.9,.3,1)}
+.fill{background:var(--acc);transition:width .25s steps(3)}
+#lab{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.fill,.fill::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="track" id="bar" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100"><div class="fill" id="fill"></div></div><p id="lab">Uploading photos…</p>
+<script>
+const fill = document.getElementById('fill'), bar = document.getElementById('bar'), pct = document.getElementById('pct');
+let v = 0;
+function tick(){ v = v >= 100 ? 0 : Math.min(100, v + 4 + Math.random() * 14); fill.style.width = v + '%'; bar.setAttribute('aria-valuenow', Math.round(v)); if (pct) pct.textContent = Math.round(v) + '%'; document.getElementById('lab').textContent = v >= 100 ? 'Done' : 'Uploading photos… ' + Math.round(v) + '%'; }
+tick(); setInterval(tick, 700);
+</script>
+</body>
+</html>

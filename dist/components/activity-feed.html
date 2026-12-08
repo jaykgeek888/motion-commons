@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Activity Feed · Motion Commons</title>
+<!-- Activity Feed. Free to use (MIT). A vertical feed of who did what. Each entry has an icon dot on a connecting line, a sentence and a time. New entries unfold at the top and glow briefly so the eye catches them. Times are written relative to now and update themselves. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f0f3f7;--fg:#161a22;--mute:#6a7182;--panel:#fff;--acc:#2f6fe0}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.card{width:min(460px,100%);padding:20px 20px 12px;border-radius:22px;background:var(--panel);box-shadow:0 12px 34px rgba(30,40,70,.09)}
+.cap{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px} .cap b{font-size:18px;letter-spacing:-.01em} .cap button{font:650 14px/1 inherit;padding:10px 13px;border-radius:10px;border:0;background:var(--fg);color:#fff;cursor:pointer}
+.feed{list-style:none;padding:0}
+.feed li{display:grid;grid-template-rows:1fr} .feed li.add{animation:unfold .45s cubic-bezier(.3,1,.3,1)}
+.feed li > div{overflow:hidden;min-height:0}
+.ev{position:relative;display:flex;gap:12px;padding:8px 8px 14px;border-radius:12px;transition:background 1.2s} li.fresh .ev{background:#eaf2ff;transition:none}
+.ev::before{content:"";position:absolute;left:23px;top:44px;bottom:-2px;width:2px;border-radius:2px;background:#e4e8ef} .feed li:last-child .ev::before{display:none}
+.ic{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,#fff);color:var(--c)} .ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ev p{font-size:15px;line-height:1.4} .ev time{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
+@keyframes unfold{from{grid-template-rows:0fr;opacity:0}}
+@media (prefers-reduced-motion:reduce){.feed li.add{animation:none}.ev{transition:none}}
+</style>
+</head>
+<body>
+<div class="card"><div class="cap"><b>Recent activity</b><button type="button" id="add">Add an event</button></div><ul class="feed" id="feed" aria-live="polite" aria-relevant="additions"></ul></div>
+<script>
+const icons = { edit: '<path d="M3 13l1-3.500L11 2.500l2.500 2.500L6.500 12z"/>', file: '<path d="M4 2h5l3 3v9H4z"/><path d="M9 2v3h3"/>', chat: '<path d="M2.500 3.500h11v7.500h-6l-3 2.500v-2.500h-2z"/>', tick: '<path d="M3 8.500 6.500 12 13 4.500"/>' };
+const hue = { edit: '#2f6fe0', file: '#8a4fd6', chat: '#d2762f', tick: '#1f9463' }, feed = document.getElementById('feed'), now = Date.now();
+const start = [['Noor', 'approved the print proof', 'tick', 4], ['Elias', 'commented on “Cover, version 3”', 'chat', 37], ['Noor', 'uploaded endpapers.pdf', 'file', 190], ['Saoirse', 'renamed the project to “Tide Tables”', 'edit', 1500]];
+const more = [['Elias', 'replaced the back cover photo', 'file'], ['Saoirse', 'replied: “Yes, send it to print.”', 'chat'], ['Noor', 'fixed a typo on page 12', 'edit'], ['Elias', 'marked “Spine text” as done', 'tick']]; let n = 0;
+function ago(ms){ const m = Math.round((Date.now() - ms) / 6e4); return m < 1 ? 'Just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
+function make(who, what, kind, at, isNew){
+  const li = document.createElement('li'); if (isNew) li.className = 'add fresh';
+  li.innerHTML = '<div><div class="ev"><span class="ic" style="--c:' + hue[kind] + '" aria-hidden="true"><svg viewBox="0 0 16 16">' + icons[kind] + '</svg></span><p><b>' + who + '</b> ' + what + '<time data-at="' + at + '">' + ago(at) + '</time></p></div></div>'; return li;
+}
+start.forEach(s => feed.append(make(s[0], s[1], s[2], now - s[3] * 6e4)));
+document.getElementById('add').addEventListener('click', () => { const m = more[n++ % more.length], li = make(m[0], m[1], m[2], Date.now(), true); feed.prepend(li); setTimeout(() => li.classList.remove('fresh'), 1200); });
+setInterval(() => feed.querySelectorAll('time').forEach(t => { t.textContent = ago(+t.dataset.at); }), 30000);
+</script>
+</body>
+</html>

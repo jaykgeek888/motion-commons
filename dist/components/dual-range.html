@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two-handle Range Slider · Motion Commons</title>
+<!-- Two-handle Range Slider. Free to use (MIT). Two handles share one track. The filled part sits between them, each handle carries a value bubble that appears while you move it, and they cannot cross. Keyboard arrows move the focused handle. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef1f6;--fg:#151a26;--mute:#667089;--panel:#fff;--acc:#3b55e6}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+
+.card{width:min(440px,100%);padding:26px;border-radius:22px;background:var(--panel);box-shadow:0 18px 44px rgba(30,35,80,.09);display:grid;gap:14px} .card h2{font-size:18px}
+.hist{display:flex;align-items:flex-end;gap:3px;height:56px;padding:0 13px} .hist i{flex:1;border-radius:3px 3px 0 0;background:var(--acc);height:calc(var(--h) * 1%);opacity:.9;transition:opacity .25s,background .25s} .hist i.off{background:#cfd5e4;opacity:.7}
+.dual{position:relative;height:28px;margin-top:-14px}
+.dual::before{content:"";position:absolute;left:13px;right:13px;top:11px;height:6px;border-radius:6px;background:#e1e5f0}
+.dual::after{content:"";position:absolute;top:11px;height:6px;border-radius:6px;background:var(--acc);left:calc(13px + (100% - 26px) * var(--a));right:calc(13px + (100% - 26px) * (1 - var(--b)))}
+.dual input{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:28px;margin:0;background:none;pointer-events:none;z-index:1}
+.dual input::-webkit-slider-runnable-track{background:none;height:28px} .dual input::-moz-range-track{background:none}
+.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:26px;height:26px;margin-top:1px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px var(--acc),0 3px 10px rgba(59,85,230,.3);cursor:grab;transition:transform .15s}
+.dual input::-moz-range-thumb{pointer-events:auto;width:26px;height:26px;border:2px solid var(--acc);border-radius:50%;background:#fff;cursor:grab;box-sizing:border-box}
+.dual input:active::-webkit-slider-thumb{transform:scale(1.15);cursor:grabbing} .dual input:focus-visible::-webkit-slider-thumb{box-shadow:inset 0 0 0 2px var(--acc),0 0 0 5px rgba(59,85,230,.25)} .dual input:focus-visible{outline:0}
+.bub{position:absolute;bottom:34px;padding:4px 8px;border-radius:7px;background:var(--fg);color:#fff;font-size:12.5px;font-weight:650;font-variant-numeric:tabular-nums;translate:-50%;transform:scale(0);transform-origin:50% 100%;transition:transform .2s cubic-bezier(.3,1.5,.5,1);pointer-events:none;z-index:2}
+.bub.a{left:calc(13px + (100% - 26px) * var(--a))} .bub.b{left:calc(13px + (100% - 26px) * var(--b))} .dual:has(#lo:focus) .bub.a,.dual:has(#lo:active) .bub.a,.dual:has(#hi:focus) .bub.b,.dual:has(#hi:active) .bub.b{transform:scale(1)}
+.nums{display:flex;align-items:center;gap:10px;color:var(--mute)} .nums label{flex:1;display:grid;gap:4px;font-size:13px} .nums input{font:600 16px/1 inherit;padding:11px 12px;border-radius:10px;border:1.5px solid #d6dbe8;color:var(--fg);width:100%;font-variant-numeric:tabular-nums} .nums input:focus{outline:0;border-color:var(--acc)}
+.out{color:var(--mute);font-size:14.5px}
+@media (prefers-reduced-motion:reduce){.bub,.hist i{transition:none}}
+</style>
+</head>
+<body>
+<section class="card"><h2>Price per night</h2><div class="hist" id="hist" aria-hidden="true"></div>
+  <div class="dual" id="dual"><input type="range" id="lo" min="20" max="400" step="5" value="80" aria-label="Minimum price"><input type="range" id="hi" min="20" max="400" step="5" value="240" aria-label="Maximum price"><span class="bub a" aria-hidden="true"></span><span class="bub b" aria-hidden="true"></span></div>
+  <div class="nums"><label>From (£)<input id="nlo" type="number" min="20" max="400" step="5"></label><span>to</span><label>To (£)<input id="nhi" type="number" min="20" max="400" step="5"></label></div>
+  <p class="out" id="out" role="status"></p></section>
+<script>
+const lo = document.getElementById('lo'), hi = document.getElementById('hi'), dual = document.getElementById('dual'), nlo = document.getElementById('nlo'), nhi = document.getElementById('nhi'), hist = document.getElementById('hist');
+const MIN = 20, MAX = 400, GAP = 20, heights = [8, 14, 26, 40, 62, 84, 100, 92, 78, 60, 48, 36, 28, 20, 14, 10, 7, 5, 4];
+heights.forEach(h => { const i = document.createElement('i'); i.style.setProperty('--h', h); hist.append(i); });
+function sync(who){
+  let a = +lo.value, b = +hi.value;
+  if (b - a < GAP){ if (who === lo) a = b - GAP; else b = a + GAP; }                                // handles keep a minimum gap
+  a = Math.max(MIN, Math.min(MAX - GAP, a)); b = Math.max(MIN + GAP, Math.min(MAX, b)); lo.value = a; hi.value = b; nlo.value = a; nhi.value = b;
+  const pa = (a - MIN) / (MAX - MIN), pb = (b - MIN) / (MAX - MIN); dual.style.setProperty('--a', pa); dual.style.setProperty('--b', pb);
+  dual.querySelector('.a').textContent = '£' + a; dual.querySelector('.b').textContent = '£' + b; lo.setAttribute('aria-valuetext', a + ' pounds'); hi.setAttribute('aria-valuetext', b + ' pounds');
+  let stays = 0; [...hist.children].forEach((bar, i) => { const x = (i + .5) / heights.length, off = x < pa || x > pb; bar.classList.toggle('off', off); if (!off) stays += heights[i]; });
+  document.getElementById('out').textContent = Math.round(stays * 1.7) + ' places between £' + a + ' and £' + b;
+}
+lo.addEventListener('input', () => sync(lo)); hi.addEventListener('input', () => sync(hi));
+nlo.addEventListener('change', () => { lo.value = nlo.value; sync(lo); }); nhi.addEventListener('change', () => { hi.value = nhi.value; sync(hi); });
+sync();
+</script>
+</body>
+</html>

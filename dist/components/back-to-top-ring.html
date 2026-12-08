@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Back-to-top Progress Ring · Motion Commons</title>
+<!-- Back-to-top Progress Ring. Free to use (MIT). After you scroll a little, a round button slides into the corner. The ring around it shows how far through the page you are, so it doubles as a reading meter. Pressing it glides back to the top and puts keyboard focus there too. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f6f4ef;--fg:#1d1c18;--mute:#75726a;--acc:#b5472a}
+
+body{background:var(--bg);color:var(--fg);font:18px/1.7 Georgia,"Iowan Old Style",serif}
+article{max-width:640px;margin:0 auto;padding:9vh 24px 20vh}
+h1{font-size:clamp(34px,5.4vw,56px);line-height:1.05;letter-spacing:-.02em;font-weight:400;margin-bottom:8px} h1:focus{outline:0}
+.lede{font:16px/1.5 system-ui,sans-serif;color:var(--mute);margin-bottom:34px} article p{margin-bottom:20px} h2{font-size:27px;font-weight:400;margin:34px 0 10px}
+.up{position:fixed;right:22px;bottom:22px;width:56px;height:56px;border-radius:50%;border:0;background:var(--fg);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 10px 26px rgba(30,25,10,.28);opacity:0;visibility:hidden;transform:translateY(20px) scale(.8);transition:opacity .2s,transform .4s cubic-bezier(.3,1.5,.5,1),visibility 0s .2s}
+.up.on{opacity:1;visibility:visible;transform:none;transition-delay:0s} .up:hover .arrow{transform:translateY(-2px)}
+.up svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)} .up circle{fill:none;stroke-width:3} .up .tr{stroke:rgba(255,255,255,.18)} .up .pr{stroke:#f2b84b;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0))}
+.arrow{position:relative;width:12px;height:12px;border-left:2.5px solid;border-top:2.5px solid;transform:translateY(3px) rotate(45deg);transition:transform .2s} .up:hover .arrow{transform:translateY(0) rotate(45deg)}
+.up:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.up,.arrow{transition:none}}
+</style>
+</head>
+<body>
+<article><h1 id="h" tabindex="-1">How to read a tide table</h1><p class="lede">Scroll down. The button arrives in the corner and its ring fills as you go.</p>
+  <p>A tide table looks like a wall of numbers, but it only ever tells you two things: when the water turns, and how high or low it will be when it does. Everything else is arithmetic you can do on your fingers.</p>
+  <h2>The four turns</h2><p>Most coasts get two high waters and two low waters in a little under twenty-five hours. That is why the times creep later by about fifty minutes each day, and why a beach that was wide at lunchtime on Monday is under water at lunchtime on Thursday.</p><p>Find today’s date, read across, and you will see four times with a height beside each. The big numbers are the highs.</p>
+  <h2>Springs and neaps</h2><p>Around full and new moon the highs are higher and the lows are lower: spring tides, which have nothing to do with the season. A week later the range shrinks to neaps, and the sea barely seems to move.</p><p>If you want to walk out to the far rocks, you want a spring low. If you want to launch a dinghy without dragging it across mud, you want a neap.</p>
+  <h2>The rule of twelfths</h2><p>The water does not rise evenly. In the first hour after low it comes up one twelfth of the range, in the second hour two twelfths, in the third and fourth three twelfths each, then two, then one. Half of the whole tide arrives in the middle two hours.</p><p>That is the part that catches people. The sand you crossed slowly on the way out can be gone in twenty minutes on the way back.</p>
+  <h2>Chart datum</h2><p>Heights are measured above chart datum, roughly the lowest the tide ever falls. A height of 0.4 metres does not mean ankle-deep water where you are standing; it means 0.4 metres above that reference. Add it to the depth printed on the chart and you have the real depth.</p>
+  <h2>Local quirks</h2><p>Narrow channels run late. Wide bays fill early. A strong onshore wind can hold a tide up half a metre, and high pressure can press it down. The table is the plan; the sea has the last word.</p><p>Read the table the night before, look at the water in the morning, and believe the water.</p></article>
+<button class="up" id="up" type="button"><svg viewBox="0 0 56 56" aria-hidden="true"><circle class="tr" cx="28" cy="28" r="25" /><circle class="pr" cx="28" cy="28" r="25" pathLength="100"/></svg><span class="arrow" aria-hidden="true"></span></button>
+<script>
+const up = document.getElementById('up'), root = document.documentElement; let queued = false;
+function update(){
+  queued = false; const max = root.scrollHeight - innerHeight, p = max > 0 ? Math.min(1, scrollY / max) : 0, on = scrollY > 300;
+  up.style.setProperty('--p', (p * 100).toFixed(1)); up.classList.toggle('on', on); up.inert = !on;
+  up.setAttribute('aria-label', 'Back to top. You are ' + Math.round(p * 100) + '% through the page.');
+}
+addEventListener('scroll', () => { if (!queued){ queued = true; requestAnimationFrame(update); } }, { passive: true });
+addEventListener('resize', update);
+up.addEventListener('click', () => { scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); document.getElementById('h').focus({ preventScroll: true }); });
+update();
+</script>
+</body>
+</html>

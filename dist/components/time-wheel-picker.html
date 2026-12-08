@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Time Wheel Picker · Motion Commons</title>
+<!-- Time Wheel Picker. Free to use (MIT). Flick the wheels like a phone alarm clock. Each wheel snaps to the nearest value, the chosen row sits in a highlighted band, and numbers further away fade and shrink. The arrow keys work too. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#15161b;--fg:#f3f4f8;--mute:#8b90a3;--panel:#1f2129;--band:#2c2f3b;--acc:#ffb347}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.card{width:min(340px,100%);border-radius:26px;background:var(--panel);padding:22px;display:grid;gap:16px;justify-items:center}
+.read{font-size:44px;font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums} .read small{font-size:18px;color:var(--mute);font-weight:600;margin-left:6px}
+.wheels{position:relative;display:flex;align-items:center;gap:6px;height:200px;width:100%;justify-content:center}
+.wheels::before{content:"";position:absolute;left:0;right:0;top:80px;height:40px;border-radius:12px;background:var(--band)}
+.wh{position:relative;height:200px;width:76px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:80px 0;border-radius:12px;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)} .wh::-webkit-scrollbar{display:none}
+.wh div{height:40px;line-height:40px;text-align:center;scroll-snap-align:center;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--mute);cursor:pointer;opacity:calc(1 - var(--d,1) * .28);transform:scale(calc(1 - var(--d,1) * .09))} .wh div.sel{color:var(--fg)}
+.sep{position:relative;font-size:26px;font-weight:700;color:var(--mute)}
+.ap{position:relative;display:grid;gap:6px;margin-left:10px} .ap button{font:700 14px/1 inherit;padding:10px 12px;border-radius:10px;border:0;background:none;color:var(--mute);cursor:pointer} .ap button[aria-checked=true]{background:var(--acc);color:#2a1a00}
+@media (prefers-reduced-motion:reduce){.wh{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="card"><div class="read" id="read" aria-hidden="true"></div>
+  <div class="wheels"><div class="wh" id="h" tabindex="0" role="spinbutton" aria-label="Hour"></div><span class="sep" aria-hidden="true">:</span><div class="wh" id="m" tabindex="0" role="spinbutton" aria-label="Minute"></div>
+    <div class="ap" role="radiogroup" aria-label="Morning or afternoon" id="ap"><button type="button" role="radio" aria-checked="true">AM</button><button type="button" role="radio" aria-checked="false">PM</button></div></div>
+  <p class="hint" id="out" role="status"></p></div>
+<script>
+const H = 40, calm = matchMedia('(prefers-reduced-motion:reduce)'), read = document.getElementById('read'), out = document.getElementById('out'), ap = [...document.querySelectorAll('#ap button')];
+const val = { h: 7, m: 6 }; let half = 'AM';
+function wheel(id, values, start){
+  const el = document.getElementById(id); el.innerHTML = values.map(v => '<div>' + v + '</div>').join(''); const rows = [...el.children];
+  const go = (i, smooth) => { i = Math.max(0, Math.min(rows.length - 1, i)); el.scrollTo({ top: i * H, behavior: smooth && !calm.matches ? 'smooth' : 'auto' }); mark(i); };
+  function mark(i){ rows.forEach((r, n) => { r.style.setProperty('--d', Math.min(3, Math.abs(n - i))); r.classList.toggle('sel', n === i); }); val[id] = i; el.setAttribute('aria-valuenow', values[i]); el.setAttribute('aria-valuetext', values[i] + (id === 'h' ? ' o\'clock' : ' minutes')); show(); }
+  el.setAttribute('aria-valuemin', values[0]); el.setAttribute('aria-valuemax', values[values.length - 1]);
+  el.addEventListener('scroll', () => mark(Math.max(0, Math.min(rows.length - 1, Math.round(el.scrollTop / H)))), { passive: true });
+  el.addEventListener('click', e => { const i = rows.indexOf(e.target); if (i >= 0) go(i, true); });
+  el.addEventListener('keydown', e => { const to = { ArrowDown: val[id] + 1, ArrowUp: val[id] - 1, PageDown: val[id] + 3, PageUp: val[id] - 3, Home: 0, End: rows.length - 1 }[e.key]; if (to === undefined) return; e.preventDefault(); go(to, true); });
+  go(start, false);
+}
+const hours = Array.from({ length: 12 }, (_, i) => i + 1), mins = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
+function show(){ const t = hours[val.h] + ':' + mins[val.m]; read.innerHTML = t + '<small>' + half + '</small>'; out.textContent = 'Alarm set for ' + t + ' ' + half + '.'; }
+ap.forEach(b => b.addEventListener('click', () => { ap.forEach(x => x.setAttribute('aria-checked', x === b)); half = b.textContent; show(); }));
+document.getElementById('ap').addEventListener('keydown', e => { if (!/^Arrow/.test(e.key)) return; e.preventDefault(); const n = ap[half === 'AM' ? 1 : 0]; n.focus(); n.click(); });
+wheel('h', hours, 6); wheel('m', mins, 6);
+</script>
+</body>
+</html>

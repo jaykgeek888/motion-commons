@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo Reveal Intro · Motion Commons</title>
+<!-- Logo Reveal Intro. Free to use (MIT). A brand intro in four beats: the mark's outline draws itself, its shapes fill with colour and settle with a small bounce, the wordmark slides out from behind the mark letter by letter, and the tagline fades in under it. The mark is inline SVG using stroke-dasharray; the rest is CSS keyframes with delays. Replay runs it again. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0e1a17;--fg:#eef7f2;--mute:#8fb3a5;--c1:#3ddc97;--c2:#f9c74f;--c3:#4cc9f0}
+html,body{height:100%}
+body{display:grid;place-content:center;justify-items:center;gap:30px;background:radial-gradient(circle at 50% 40%,#16302a,var(--bg) 60%);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+.lockup{display:flex;align-items:center;gap:clamp(10px,2vw,20px)}
+svg{width:clamp(64px,12vw,110px);height:auto;overflow:visible;flex:none;position:relative;z-index:1}
+svg path{fill:transparent;stroke:var(--fg);stroke-width:3;stroke-linejoin:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}
+.go svg path{animation:draw .9s cubic-bezier(.6,0,.3,1) forwards,fill .5s ease-out forwards;animation-delay:calc(var(--i) * .15s),calc(.9s + var(--i) * .1s)}
+.go svg{animation:settle .6s cubic-bezier(.3,1.6,.5,1) 1.25s}
+.word{overflow:hidden;font-size:clamp(40px,8vw,88px);font-weight:800;letter-spacing:-.05em;line-height:1;padding:.05em 0}
+.word span{display:inline-block;transform:translateX(-120%);opacity:0}
+.go .word span{animation:out .6s cubic-bezier(.2,.9,.3,1) forwards;animation-delay:calc(1.4s + var(--i) * 45ms)}
+.tag{color:var(--mute);letter-spacing:.2em;text-transform:uppercase;font-size:13px;opacity:0}
+.go .tag{animation:fade .8s ease 2.1s forwards}
+button{font:650 14px/1 inherit;padding:11px 18px;border-radius:999px;border:1px solid rgba(238,247,242,.3);background:none;color:var(--fg);cursor:pointer}
+button:focus-visible{outline:3px solid var(--c1);outline-offset:3px}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fill{to{fill:var(--c);stroke:transparent}}
+@keyframes settle{40%{transform:scale(.88)}100%{transform:scale(1)}}
+@keyframes out{to{transform:none;opacity:1}}
+@keyframes fade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.go svg path,.go svg,.go .word span,.go .tag{animation:none}svg path{fill:var(--c);stroke:transparent}.word span{transform:none;opacity:1}.tag{opacity:1}}
+</style>
+</head>
+<body>
+<div id="stage" role="img" aria-label="Leafline: grow something good">
+  <div class="lockup" aria-hidden="true">
+    <svg viewBox="0 0 100 100">
+      <path style="--c:var(--c1)" d="M50 92C20 80 10 52 22 22c26 2 44 22 40 52-2 8-6 14-12 18z"/>
+      <path style="--c:var(--c3)" d="M54 90c2-26 16-42 38-46 4 22-12 42-38 46z"/>
+      <path style="--c:var(--c2)" d="M60 30a10 10 0 1 1 20 0 10 10 0 1 1-20 0z"/>
+    </svg>
+    <div class="word" id="word">Leafline</div>
+  </div>
+</div>
+<p class="tag" aria-hidden="true">Grow something good</p>
+<button type="button" id="again">Replay</button>
+<script>
+const body = document.body, word = document.getElementById('word');
+document.querySelectorAll('svg path').forEach((p, i) => { p.style.setProperty('--len', Math.ceil(p.getTotalLength())); p.style.setProperty('--i', i); });
+word.innerHTML = [...word.textContent].map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join('');
+const play = () => { body.classList.remove('go'); void body.offsetWidth; body.classList.add('go'); };
+document.getElementById('again').addEventListener('click', play);
+play();
+</script>
+</body>
+</html>

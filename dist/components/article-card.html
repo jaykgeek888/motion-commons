@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Article Preview Card · Motion Commons</title>
+<!-- Article Preview Card. Free to use (MIT). Hovering anywhere on the card zooms the art slowly and draws an underline through the title. The whole card is one link, with a separate bookmark button on top. CSS does the motion; a few lines of script toggle the bookmark. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f1efe9;--fg:#191815;--mute:#75726a;--panel:#fff;--acc:#b8432e}
+
+body{min-height:100vh;display:grid;place-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,300px));gap:20px}
+.card{position:relative;border-radius:22px;background:var(--panel);overflow:hidden;box-shadow:0 2px 12px rgba(40,35,20,.06);transition:box-shadow .3s,transform .3s}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(40,35,20,.12)}
+.cover{aspect-ratio:16/10;overflow:hidden} .cover div{width:100%;height:100%;background:var(--art);transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.card:hover .cover div,.card:focus-within .cover div{transform:scale(1.1) rotate(1.5deg)}
+.txt{padding:18px 20px 20px;display:grid;gap:10px}
+.kick{display:flex;gap:10px;font-size:13px;color:var(--mute)} .kick b{color:var(--acc);font-weight:650}
+h2{font-size:21px;line-height:1.25;letter-spacing:-.015em;font-weight:700}
+h2 a{color:inherit;text-decoration:none;background:linear-gradient(var(--fg),var(--fg)) 0 100%/0 2px no-repeat;transition:background-size .5s cubic-bezier(.3,1,.3,1)}
+h2 a::after{content:"";position:absolute;inset:0}
+.card:hover h2 a,h2 a:focus-visible{background-size:100% 2px}
+h2 a:focus-visible{outline:0} .card:has(h2 a:focus-visible){outline:3px solid #3b6cf0;outline-offset:3px}
+.by{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)} .by i{width:28px;height:28px;border-radius:50%;background:var(--av)}
+.mark{position:absolute;z-index:1;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);cursor:pointer;display:grid;place-items:center}
+.mark svg{width:18px;fill:none;stroke:var(--fg);stroke-width:1.8;stroke-linejoin:round;transition:fill .2s} .mark[aria-pressed=true] svg{fill:var(--fg);animation:drop .4s cubic-bezier(.3,1.7,.5,1)}
+.mark:focus-visible{outline:3px solid #3b6cf0;outline-offset:2px}
+@keyframes drop{0%{transform:translateY(-8px) scale(.8)}}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,360px)}}
+@media (prefers-reduced-motion:reduce){.card,.cover div,h2 a{transition:none}.card:hover{transform:none}.card:hover .cover div{transform:none}.mark svg{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="grid">
+  <article class="card"><div class="cover"><div style="--art:radial-gradient(circle at 25% 30%,#ffe29a 0 12%,transparent 13%),linear-gradient(160deg,#f7b267,#f25c54)"></div></div><button class="mark" type="button" aria-pressed="false" aria-label="Save for later"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4.500 2.500h9v13L9 12l-4.500 3.500z"/></svg></button>
+    <div class="txt"><p class="kick"><b>Field notes</b><span>6 min read</span></p><h2><a href="#">What a year of growing tomatoes on a balcony taught me</a></h2><p class="by"><i style="--av:#f25c54"></i>Ines Okafor</p></div></article>
+  <article class="card"><div class="cover"><div style="--art:repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 12px,transparent 12px 24px),linear-gradient(160deg,#2a9d8f,#264653)"></div></div><button class="mark" type="button" aria-pressed="false" aria-label="Save for later"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4.500 2.500h9v13L9 12l-4.500 3.500z"/></svg></button>
+    <div class="txt"><p class="kick"><b>How to</b><span>4 min read</span></p><h2><a href="#">Sharpen a kitchen knife without ruining it</a></h2><p class="by"><i style="--av:#2a9d8f"></i>Tomas Brandt</p></div></article>
+  <article class="card"><div class="cover"><div style="--art:radial-gradient(circle at 75% 70%,#cdb4ff 0 22%,transparent 23%),linear-gradient(160deg,#3a3f8f,#151734)"></div></div><button class="mark" type="button" aria-pressed="false" aria-label="Save for later"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4.500 2.500h9v13L9 12l-4.500 3.500z"/></svg></button>
+    <div class="txt"><p class="kick"><b>Opinion</b><span>9 min read</span></p><h2><a href="#">The case for slower trains and longer lunches</a></h2><p class="by"><i style="--av:#6c63d9"></i>Mirela Voss</p></div></article>
+</div>
+<script>
+document.querySelectorAll('.mark').forEach(b => b.addEventListener('click', () => {
+  const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Saved. Remove from saved' : 'Save for later');
+}));
+</script>
+</body>
+</html>

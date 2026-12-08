@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flow Field Trails · Motion Commons</title>
+<!-- Flow Field Trails. Free to use (MIT). Hundreds of points follow an invisible, slowly changing current and leave
+     fading trails, like wind on a weather map. The pointer stirs the current. COUNT sets the number of points;
+     change the two trail colours in :root. -->
+<style>
+:root{--bg:#f7f3ea;--fg:#1d2433;--mute:#667086;--t1:#2a5bd7;--t2:#e2573b}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:8vh 7vw;max-width:780px}
+main > *{position:relative}
+h1{font-size:clamp(38px,6.4vw,84px);line-height:1;letter-spacing:-.03em;font-weight:720;text-wrap:balance}
+h1,p{text-shadow:0 0 18px var(--bg),0 0 18px var(--bg),0 0 6px var(--bg)}
+p{color:var(--mute);max-width:44ch}
+a{align-self:flex-start;margin-top:8px;font-weight:650;font-size:15px;padding:14px 22px;border-radius:12px;background:var(--fg);color:#fff;text-decoration:none;transition:background .2s}
+a:hover{background:var(--t1)} a:focus-visible{outline:3px solid var(--t1);outline-offset:3px}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main>
+  <h1>Tomorrow's wind, street by street.</h1>
+  <p>Gust gives cyclists, sailors and kite-flyers an hour-by-hour forecast for the exact place they'll be standing.</p>
+  <a href="#">Check your route</a>
+</main>
+<script>
+const COUNT = 700;
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const BG = css('--bg'), COL = [css('--t1'), css('--t2')];
+let W, H, pts = [], px = -9999, py = -9999, last = 0;
+const fresh = p => { p.x = Math.random() * W; p.y = Math.random() * H; p.life = 2 + Math.random() * 5; return p; };
+function size(){ const k = Math.min(devicePixelRatio, 2); W = innerWidth; H = innerHeight; cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = BG; g.fillRect(0, 0, W, H); }
+// direction of the current at a point, in radians
+const angle = (x, y, t) => Math.sin(x * .0031 + t * .11) * 1.7 + Math.cos(y * .0042 - t * .09) * 1.7 + Math.sin((x + y) * .0016 + t * .05) * 1.2;
+function step(dt, t){
+  g.globalAlpha = .045; g.fillStyle = BG; g.fillRect(0, 0, W, H);           // old trails fade into the background
+  g.lineWidth = 1.15; g.lineCap = 'round';
+  for (let c = 0; c < 2; c++){
+    g.globalAlpha = .5; g.strokeStyle = COL[c]; g.beginPath();
+    for (let i = c; i < pts.length; i += 2){
+      const p = pts[i]; let a = angle(p.x, p.y, t);
+      const dx = p.x - px, dy = p.y - py, d2 = dx * dx + dy * dy;
+      if (d2 < 32000) a += Math.atan2(dy, dx) - a > 0 ? .9 * (1 - d2 / 32000) : -.9 * (1 - d2 / 32000);   // swirl around the pointer
+      const nx = p.x + Math.cos(a) * 70 * dt, ny = p.y + Math.sin(a) * 70 * dt;
+      g.moveTo(p.x, p.y); g.lineTo(nx, ny); p.x = nx; p.y = ny; p.life -= dt;
+      if (p.life < 0 || nx < -10 || nx > W + 10 || ny < -10 || ny > H + 10) fresh(p);
+    }
+    g.stroke();
+  }
+}
+function loop(now){ const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt, now / 1000); requestAnimationFrame(loop); }
+addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; });
+const start = () => { size(); pts = Array.from({ length: COUNT }, () => fresh({})); if (still) for (let i = 0; i < 160; i++) step(.03, i * .03); };   // reduced motion: one finished drawing
+start(); addEventListener('resize', start);
+if (!still) requestAnimationFrame(t => { last = t; loop(t); });
+</script>
+</body>
+</html>

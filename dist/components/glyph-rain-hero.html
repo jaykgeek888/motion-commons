@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Falling Glyphs Hero · Motion Commons</title>
+<!-- Falling Glyphs Hero. Free to use (MIT). Each column drops a stream of random characters at its own speed. The newest character is bright and the trail fades behind it. The effect is drawn on a canvas and dimmed behind the text. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#06100c;--fg:#eafff4;--mute:#8fb8a4;--acc:#5dffa9}
+
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+.hero{position:relative;min-height:100vh;display:grid;place-items:center;padding:clamp(24px,6vw,80px);overflow:hidden;isolation:isolate}
+.copy{position:relative;max-width:760px;text-align:center;display:grid;gap:18px;justify-items:center}
+h1{font-size:clamp(38px,7vw,84px);line-height:1;letter-spacing:-.035em;font-weight:750;text-wrap:balance}
+.copy p{color:var(--mute);max-width:46ch;font-size:clamp(16px,1.6vw,19px)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:6px}
+.cta a{padding:15px 26px;border-radius:999px;font-weight:650;text-decoration:none;background:var(--fg);color:var(--bg);transition:transform .2s}
+.cta a + a{background:none;color:var(--fg);box-shadow:inset 0 0 0 1.5px currentColor}
+.cta a:hover{transform:translateY(-2px)} .cta a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+canvas.bgc{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 50%,rgba(6,16,12,.92) 0,rgba(6,16,12,.6) 40%,transparent 75%)}
+canvas.bgc{z-index:-2}
+.cta a{background:var(--acc);color:#04130b}
+</style>
+</head>
+<body>
+<section class="hero"><canvas class="bgc" id="bg" aria-hidden="true"></canvas><div class="copy"><h1>Find the leak before someone else does</h1><p>Continuous scanning for exposed keys and secrets across every repository you own.</p><div class="cta"><a href="#">Scan a repository</a><a href="#">What we look for</a></div></div></section>
+<script>
+const cv = document.getElementById('bg'), ctx = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+let W = 0, H = 0, raf = 0;
+function size(){ const d = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); if (typeof setup === 'function') setup(); if (calm.matches) draw(performance.now()); }
+function loop(now){ draw(now); raf = requestAnimationFrame(loop); }
+function start(){ cancelAnimationFrame(raf); if (!calm.matches && !document.hidden) raf = requestAnimationFrame(loop); }
+addEventListener('resize', size); document.addEventListener('visibilitychange', start); calm.addEventListener('change', () => { size(); start(); });
+
+const CELL = 18, CHARS = '0123456789ABCDEFGHJKLMNPQRSTUVWXYZ$#%&*+=<>/{}[]'; let cols = [], acc = 0, last = performance.now();
+function setup(){ cols = Array.from({ length: Math.ceil(W / CELL) }, () => ({ y: Math.random() * -H / CELL, v: .5 + Math.random() * .9 })); ctx.fillStyle = '#06100c'; ctx.fillRect(0, 0, W, H); }
+function stepOnce(){
+  ctx.fillStyle = 'rgba(6,16,12,.09)'; ctx.fillRect(0, 0, W, H);                       // fade what was drawn before
+  ctx.font = '15px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center';
+  cols.forEach((c, i) => {
+    const y = Math.floor(c.y) * CELL;
+    if (y > 0){ ctx.fillStyle = Math.random() < .08 ? '#eafff4' : '#5dffa9'; ctx.fillText(CHARS[Math.floor(Math.random() * CHARS.length)], i * CELL + CELL / 2, y); }
+    c.y += c.v; if (c.y * CELL > H + 40) c.y = -Math.random() * 30;
+  });
+}
+function draw(now){
+  if (calm.matches){ for (let i = 0; i < 90; i++) stepOnce(); return; }
+  acc += Math.min(200, now - last); last = now;
+  while (acc >= 50){ stepOnce(); acc -= 50; }
+}
+size(); start();
+</script>
+</body>
+</html>

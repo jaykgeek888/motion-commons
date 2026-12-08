@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spinner Collection · Motion Commons</title>
+<!-- Spinner Collection. Free to use (MIT). A grid of eight spinners: ring, dual arc, dots that chase, bars, a pulsing circle, an orbit, a flipping square and a drawn stroke. Each takes its colour and size from two custom properties. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f5f8;--fg:#171a26;--mute:#6b7186;--panel:#fff;--c:#4353ff;--s:40px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+body{min-height:100vh;display:grid;place-content:center;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,150px));gap:12px}
+.cell{display:grid;justify-items:center;gap:16px;padding:26px 10px 16px;border-radius:18px;background:var(--panel);box-shadow:0 2px 10px rgba(30,35,70,.05);color:var(--mute);font-size:13.5px}
+.cell > div:first-child{width:var(--s);height:var(--s);position:relative}
+.ring{border-radius:50%;border:4px solid color-mix(in srgb,var(--c) 18%,transparent);border-top-color:var(--c);animation:turn .8s linear infinite}
+.duo{border-radius:50%;border:4px solid transparent;border-top-color:var(--c);border-bottom-color:var(--c);animation:turn 1.1s linear infinite} .duo::after{content:"";position:absolute;inset:5px;border-radius:50%;border:4px solid transparent;border-left-color:color-mix(in srgb,var(--c) 50%,transparent);border-right-color:color-mix(in srgb,var(--c) 50%,transparent);animation:turn .7s linear infinite reverse}
+.dots{display:flex;align-items:center;justify-content:space-between} .dots i{width:26%;aspect-ratio:1;border-radius:50%;background:var(--c);animation:beat .9s ease-in-out infinite} .dots i:nth-child(2){animation-delay:.15s} .dots i:nth-child(3){animation-delay:.3s}
+.bars{display:flex;align-items:center;justify-content:space-between} .bars i{width:13%;height:100%;border-radius:3px;background:var(--c);animation:stretch 1s ease-in-out infinite;animation-delay:calc(var(--n) * .1s)}
+.pulse::before,.pulse::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--c);animation:ping 1.6s ease-out infinite} .pulse::after{animation-delay:.8s}
+.orbit{border-radius:50%;box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent);animation:turn 1.2s cubic-bezier(.5,.1,.5,.9) infinite} .orbit::after{content:"";position:absolute;left:50%;top:-3px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--c)}
+.flip{background:var(--c);border-radius:6px;animation:flip 1.4s ease-in-out infinite}
+.draw svg{width:100%;height:100%;animation:turn 1.6s linear infinite} .draw circle{fill:none;stroke:var(--c);stroke-width:4;stroke-linecap:round;stroke-dasharray:1 120;animation:dash 1.4s ease-in-out infinite}
+@keyframes turn{to{transform:rotate(1turn)}} @keyframes beat{0%,80%,100%{transform:scale(.4);opacity:.4}40%{transform:scale(1);opacity:1}} @keyframes stretch{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@keyframes ping{from{transform:scale(.2);opacity:.9}to{transform:scale(1);opacity:0}} @keyframes flip{0%{transform:perspective(120px) rotateX(0) rotateY(0)}50%{transform:perspective(120px) rotateX(-180deg) rotateY(0)}100%{transform:perspective(120px) rotateX(-180deg) rotateY(-180deg)}}
+@keyframes dash{0%{stroke-dasharray:1 120;stroke-dashoffset:0}50%{stroke-dasharray:80 120;stroke-dashoffset:-20}100%{stroke-dasharray:80 120;stroke-dashoffset:-110}}
+@media (max-width:660px){.grid{grid-template-columns:repeat(2,minmax(0,150px))}}
+@media (prefers-reduced-motion:reduce){.cell *,.cell *::before,.cell *::after{animation-duration:3s!important}}
+</style>
+</head>
+<body>
+<div class="grid">
+  <div class="cell"><div class="ring" role="status"><span class="sr">Loading</span></div>Ring</div>
+  <div class="cell"><div class="duo" role="status"><span class="sr">Loading</span></div>Double arc</div>
+  <div class="cell"><div class="dots" role="status"><i></i><i></i><i></i><span class="sr">Loading</span></div>Dots</div>
+  <div class="cell"><div class="bars" role="status"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><span class="sr">Loading</span></div>Bars</div>
+  <div class="cell"><div class="pulse" role="status"><span class="sr">Loading</span></div>Pulse</div>
+  <div class="cell"><div class="orbit" role="status"><span class="sr">Loading</span></div>Orbit</div>
+  <div class="cell"><div class="flip" role="status"><span class="sr">Loading</span></div>Flip</div>
+  <div class="cell"><div class="draw" role="status"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18"/></svg><span class="sr">Loading</span></div>Drawn arc</div>
+</div>
+</body>
+</html>

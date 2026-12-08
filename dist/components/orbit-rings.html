@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit Rings Hero · Motion Commons</title>
+<!-- Orbit Rings Hero. Free to use (MIT). Labelled chips circle a centre mark on three rings that turn at different
+     speeds; the chips stay upright. CSS only. Point at the rings to pause them.
+     Each chip sets --a (its starting angle); each ring sets --r (radius) and --t (seconds per lap). -->
+<style>
+:root{--bg:#101820;--fg:#f2f6f4;--mute:#93a4ad;--ring:#2b3b47;--chip:#182630;--acc:#59e0b5}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+main{padding:8vh 0 8vh 7vw;display:grid;gap:18px;justify-items:start;position:relative;z-index:1}
+h1{font-size:clamp(34px,5vw,72px);line-height:1.02;letter-spacing:-.03em;font-weight:700;text-wrap:balance}
+p{color:var(--mute);max-width:40ch}
+a{margin-top:6px;font-weight:650;font-size:15px;padding:14px 22px;border-radius:12px;background:var(--acc);color:#05241b;text-decoration:none}
+a:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.sky{position:relative;height:100vh;display:grid;place-items:center;font-size:min(1vw,1.25vh)}   /* 1em here scales the whole system */
+.ring{position:absolute;width:calc(var(--r) * 2em);height:calc(var(--r) * 2em);border-radius:50%;border:1px solid var(--ring);animation:turn calc(var(--t) * 1s) linear infinite}
+.ring.back{animation-direction:reverse}
+.sky:hover .ring,.sky:hover .chip span{animation-play-state:paused}
+.chip{position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(var(--a)) translateX(calc(var(--r) * 1em)) rotate(calc(var(--a) * -1))}
+/* counter-spin keeps the label level while its ring turns */
+.chip span{position:absolute;translate:-50% -50%;white-space:nowrap;font-size:max(12px,1.5em);font-weight:600;padding:.55em .9em;border-radius:999px;background:var(--chip);border:1px solid var(--ring);
+  animation:turn calc(var(--t) * 1s) linear infinite reverse}
+.ring.back .chip span{animation-direction:normal}
+.chip.hot span{background:var(--acc);border-color:var(--acc);color:#05241b}
+.core{width:11em;height:11em;border-radius:30%;background:var(--acc);color:#05241b;display:grid;place-items:center;font-weight:800;font-size:1em;box-shadow:0 0 0 2em rgba(89,224,181,.08),0 0 8em rgba(89,224,181,.35)}
+.core b{font-size:max(15px,2.6em);letter-spacing:-.03em}
+@keyframes turn{to{rotate:360deg}}
+@media (max-width:760px){body{grid-template-columns:1fr;grid-template-rows:auto 1fr}main{padding:7vh 7vw 0}.sky{height:56vh;font-size:min(1.5vw,.9vh)}}
+@media (prefers-reduced-motion:reduce){.ring,.chip span{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>One sign-in for every tool your team uses.</h1>
+  <p>Keyring connects in an afternoon and removes a leaver's access everywhere with one click.</p>
+  <a href="#">See the 60 integrations</a>
+</main>
+<div class="sky" aria-hidden="true">
+  <div class="ring" style="--r:14;--t:38"><div class="chip" style="--a:20deg"><span>Mail</span></div><div class="chip hot" style="--a:200deg"><span>Payroll</span></div></div>
+  <div class="ring back" style="--r:24;--t:56"><div class="chip" style="--a:70deg"><span>Design files</span></div><div class="chip" style="--a:190deg"><span>Chat</span></div><div class="chip" style="--a:310deg"><span>Code</span></div></div>
+  <div class="ring" style="--r:34;--t:80"><div class="chip" style="--a:0deg"><span>CRM</span></div><div class="chip" style="--a:95deg"><span>Docs</span></div><div class="chip hot" style="--a:170deg"><span>Support desk</span></div><div class="chip" style="--a:260deg"><span>Analytics</span></div></div>
+  <div class="core"><b>Key</b></div>
+</div>
+</body>
+</html>

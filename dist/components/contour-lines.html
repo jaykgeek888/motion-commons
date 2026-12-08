@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contour Lines Background · Motion Commons</title>
+<!-- Contour Lines Background. Free to use (MIT). Canvas lines that roll like a map of hills and bulge away from the pointer.
+     Change the colours in :root. LINES and STEP below set the density. -->
+<style>
+:root{--bg:#0f2a22;--fg:#eef5ea;--mute:#a9c2b4;--line:#7fd6a8;--acc:#f2c14e}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:8vh 7vw;gap:18px;
+  background:linear-gradient(to top,rgba(15,42,34,.92) 10%,rgba(15,42,34,0) 62%)}
+h1{font-size:clamp(38px,6.6vw,88px);line-height:1;letter-spacing:-.025em;font-weight:700;max-width:14ch;text-wrap:balance}
+p{color:var(--mute);max-width:46ch}
+a{align-self:flex-start;margin-top:8px;font-weight:650;font-size:15px;padding:14px 22px;border-radius:10px;background:var(--acc);color:#1d1a08;text-decoration:none;transition:transform .2s}
+a:hover{transform:translateY(-2px)} a:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main>
+  <h1>Trail maps for the places signal can't reach.</h1>
+  <p>Ridgeline saves every route to your phone, so the map still works three days from the nearest tower.</p>
+  <a href="#">Plan a route</a>
+</main>
+<script>
+const LINES = 34, STEP = 14;                       // how many lines, and pixels between points on a line
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const line = getComputedStyle(document.documentElement).getPropertyValue('--line').trim();
+let W, H, px = -999, py = -999, sx = -999, sy = -999;
+const size = () => { const k = Math.min(devicePixelRatio, 2); W = innerWidth; H = innerHeight; cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0); };
+// smooth hills made of a few sine waves
+const hill = (x, y, t) => Math.sin(x * .0042 + t * .2 + y * .003) * 38 + Math.sin(x * .011 - t * .15 + y * .017) * 16 + Math.sin(x * .0019 + y * .008 + t * .1) * 44;
+function draw(now){
+  const t = now / 1000;
+  sx += (px - sx) * .08; sy += (py - sy) * .08;
+  g.clearRect(0, 0, W, H); g.strokeStyle = line; g.lineWidth = 1.1;
+  for (let i = 0; i < LINES; i++){
+    const base = (i + .5) / LINES * (H + 160) - 80;
+    g.globalAlpha = .16 + .5 * (i / LINES);
+    g.beginPath();
+    for (let x = -STEP; x <= W + STEP; x += STEP){
+      let y = base + hill(x, base, t);
+      const dx = x - sx, dy = y - sy, d2 = dx * dx + dy * dy;
+      y += dy / (Math.sqrt(d2) + 1) * 70 * Math.exp(-d2 / 26000);   // lines bow away from the pointer
+      x === -STEP ? g.moveTo(x, y) : g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+  if (!still) requestAnimationFrame(draw);
+}
+addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; });
+addEventListener('pointerleave', () => { px = py = -999; });
+size(); addEventListener('resize', () => { size(); if (still) draw(0); });
+still ? draw(0) : requestAnimationFrame(draw);
+</script>
+</body>
+</html>

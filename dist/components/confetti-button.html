@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Confetti Button · Motion Commons</title>
+<!-- Confetti Button. Free to use (MIT). About thirty small pieces launch upward from the button, spin, fall under gravity and fade. Each piece is a plain element animated with the Web Animations API and removed when it lands. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#fff6ec;--fg:#2a1b12;--mute:#8a7566;--acc:#ff5d3b}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+
+.hint{color:var(--mute);font-size:14px}
+.btn{position:relative;font:700 18px/1 inherit;padding:20px 34px;border:0;border-radius:999px;background:var(--acc);color:#fff;cursor:pointer;box-shadow:0 10px 24px rgba(255,93,59,.35);-webkit-tap-highlight-color:transparent}
+.btn.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.btn:focus-visible{outline:3px solid var(--fg);outline-offset:4px}
+.bit{position:fixed;left:0;top:0;pointer-events:none;z-index:9;will-change:transform}
+@keyframes pop{0%{transform:scale(1)}30%{transform:scale(.92,.88)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.btn.pop{animation:none}}
+</style>
+</head>
+<body>
+<button class="btn" id="go" type="button">Claim your spot</button>
+<p class="hint" id="out" role="status">Click it. Click it again.</p>
+<script>
+const go = document.getElementById('go'), out = document.getElementById('out');
+const colours = ['#ff5d3b', '#ffc93c', '#2ec4b6', '#5b6cff', '#ff8fb1'], calm = matchMedia('(prefers-reduced-motion: reduce)');
+let n = 0;
+go.addEventListener('click', () => {
+  out.textContent = ++n === 1 ? 'You are in!' : 'Still in. ' + n + ' bursts so far.';
+  go.classList.remove('pop'); void go.offsetWidth; go.classList.add('pop');
+  if (calm.matches) return;
+  const r = go.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < 30; i++){
+    const b = document.createElement('i'); b.className = 'bit';
+    const w = 6 + Math.random() * 7, strip = Math.random() < .4, dot = !strip && Math.random() < .3;
+    b.style.cssText = `width:${w}px;height:${strip ? w * .4 : w}px;background:${colours[i % colours.length]};border-radius:${dot ? '50%' : '2px'}`;
+    document.body.append(b);
+    const ang = -Math.PI / 2 + (Math.random() - .5) * 2.2, v = 380 + Math.random() * 420, vx = Math.cos(ang) * v, vy = Math.sin(ang) * v, spin = (Math.random() - .5) * 1400, g = 1500, T = 1.1;
+    const frames = []; for (let k = 0; k <= 10; k++){ const t = T * k / 10; frames.push({ transform: `translate(${cx + vx * t}px,${cy + vy * t + g * t * t / 2}px) rotate(${spin * t}deg)`, opacity: k < 7 ? 1 : 1 - (k - 7) / 3 }); }
+    b.animate(frames, { duration: T * 1000, easing: 'linear' }).onfinish = () => b.remove();
+  }
+});
+</script>
+</body>
+</html>

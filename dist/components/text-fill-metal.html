@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chrome Headline · Motion Commons</title>
+<!-- Chrome Headline. Free to use (MIT). A cool chrome bevel with a slow moving reflection. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0f1115;--fg:#f2f3f5;--mute:#8d93a0;--acc:#7cc4ff;--acc2:#ffcf5a;--soft:#1d2129}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+h1{font-size:clamp(48px,11vw,130px);line-height:1.05;letter-spacing:-.035em;font-weight:900;background:linear-gradient(180deg,#fff 0%,#9aa3ad 45%,#3d444c 50%,#c7ced6 55%,#fff 100%) 0 var(--y)/100% 200%;animation:a 4s ease-in-out infinite alternate;-webkit-background-clip:text;background-clip:text;color:transparent}
+
+@property --y{syntax:"<percentage>";inherits:false;initial-value:0%}@keyframes a{to{--y:100%}}
+@media (prefers-reduced-motion:reduce){h1,h1 *{animation:none!important}}
+</style>
+</head>
+<body>
+<h1>Night swim</h1><p class="hint">A cool chrome bevel with a slow moving reflection.</p>
+</body>
+</html>

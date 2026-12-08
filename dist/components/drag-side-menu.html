@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pull-aside Menu · Motion Commons</title>
+<!-- Pull-aside Menu. Free to use (MIT). The menu lives behind the app rather than over it. Dragging from the left, or pressing the menu button, slides the whole screen aside and shrinks it into a rounded card, while the menu items drift in one after another. Tapping the card brings the app back. Drawn inside a phone frame; delete .phone and keep .screen to use it in a real app. Works with touch, mouse and keyboard, and respects reduced motion. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#dfe3ea;--scr:#1c2030;--fg:#161a28;--mute:#6d7388;--acc:#4263eb;--ink:#161a28}
+body{min-height:100vh;display:grid;place-items:center;align-content:center;gap:14px;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.phone{position:relative;width:300px;height:600px;flex:none;border-radius:46px;padding:9px;background:#0c0d10;box-shadow:inset 0 0 0 1.5px #2b2d34,0 34px 70px -28px rgba(0,0,0,.55)}
+.screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--scr);color:var(--fg);isolation:isolate}
+.status{position:absolute;inset:0 0 auto 0;height:42px;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:6px 22px 0;font-size:12.5px;font-weight:650;pointer-events:none}
+.status i{position:relative;width:22px;height:11px;border-radius:3.5px;box-shadow:inset 0 0 0 1.4px currentColor;opacity:.9}
+.status i::after{content:"";position:absolute;inset:2.5px 6px 2.5px 2.5px;border-radius:1.5px;background:currentColor}
+.tip{font-size:13.5px;color:var(--mute);text-align:center;max-width:300px}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.menu{position:absolute;inset:0;padding:86px 0 0 22px;color:#fff}
+.menu h3{font-size:13px;color:#8e95b3;font-weight:600;margin-bottom:10px}
+.menu button{display:flex;align-items:center;gap:12px;height:44px;border:0;background:none;color:#d7dbee;font-size:16px;font-weight:600;padding:0 10px 0 0;will-change:transform,opacity}
+.menu button i{width:8px;height:8px;border-radius:50%;background:#4a5173}
+.menu [aria-current=page]{color:#fff}.menu [aria-current=page] i{background:#8fa6ff}
+.me{position:absolute;left:22px;bottom:30px;display:flex;gap:10px;align-items:center;font-size:13px;color:#b9bfd8}
+.me i{width:34px;height:34px;border-radius:50%;background:linear-gradient(140deg,#ffa94d,#e8590c)}
+.app{position:absolute;inset:0;background:#f6f7fb;color:var(--fg);transform-origin:0 50%;will-change:transform;overflow:hidden;touch-action:pan-y;padding:46px 16px 0}
+.bar{display:flex;align-items:center;gap:10px;height:44px}
+.bar button{width:38px;height:38px;border-radius:12px;border:0;background:#e9ecf5;display:grid;place-items:center}
+.bar svg{width:19px;height:19px}.bar h2{font-size:20px;letter-spacing:-.03em}
+.proj{margin-top:10px;display:grid;gap:8px}
+.proj div{padding:13px 14px;border-radius:16px;background:#fff}
+.proj b{display:block;font-size:14.5px}.proj span{font-size:12.5px;color:var(--mute)}
+.proj u{display:block;height:5px;border-radius:3px;background:#e9ecf5;margin-top:9px;position:relative;overflow:hidden}
+.proj u::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:3px;background:var(--acc)}
+.cover{position:absolute;inset:0;border:0;background:none;display:none;cursor:pointer}
+.open .cover{display:block}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen" id="screen">
+<div class="status"><span>10:08</span><i></i></div>
+<nav class="menu" id="menu" aria-label="Main" inert><h3>Workspace</h3><div id="items"></div><div class="me"><i></i><div><b>Marit Voss</b><br>Studio plan</div></div></nav>
+<div class="app" id="app"><div class="bar"><button type="button" id="burger" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><h2 id="title">Projects</h2></div>
+  <div class="proj"><div><b>Harbour Bakes rebrand</b><span>Due Friday, 6 of 9 tasks</span><u style="--w:66%"></u></div><div><b>Tide table app</b><span>In review, 11 of 12 tasks</span><u style="--w:92%"></u></div><div><b>Allotment newsletter</b><span>Drafting, 2 of 8 tasks</span><u style="--w:25%"></u></div><div><b>Workshop signage</b><span>Not started</span><u style="--w:4%"></u></div></div>
+  <button type="button" class="cover" id="cover" aria-label="Close menu"></button></div>
+</div></div>
+<p class="tip">Drag the screen to the right, or press the menu button</p>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// a small spring: moves a value from a to b and calls draw(value) every frame
+function spring(a, b, draw, done, k = 190, d = 24){
+  if (calm){ draw(b); done && done(); return; }
+  let x = a, v = 0, last = performance.now();
+  (function step(now){
+    const dt = Math.min(.032, (now - last) / 1000); last = now;
+    v += (-k * (x - b) - d * v) * dt; x += v * dt;
+    if (Math.abs(x - b) < .3 && Math.abs(v) < .3){ draw(b); done && done(); return; }
+    draw(x); requestAnimationFrame(step);
+  })(last);
+}
+const scr = $('#screen'), app = $('#app'), menu = $('#menu'), burger = $('#burger'), PAGES = ['Projects', 'Inbox', 'Calendar', 'Files', 'People', 'Settings'];
+$('#items').innerHTML = PAGES.map((n, i) => `<button type="button"${i ? '' : ' aria-current="page"'}><i></i>${n}</button>`).join('');
+const items = $$('#items button'); let p = 0, run = 0, isOpen = false;
+function draw(v){
+  p = v; const c = Math.max(0, Math.min(1.05, v)), W = scr.clientWidth;
+  app.style.transform = `translateX(${c * W * .62}px) scale(${1 - c * .16})`; app.style.borderRadius = `${c * 26}px`; app.style.boxShadow = `-18px 0 40px -14px rgba(0,0,0,${c * .6})`;
+  items.forEach((b, i) => { const k = Math.max(0, Math.min(1, c * 1.6 - i * .1)); b.style.opacity = k; b.style.transform = `translateX(${(k - 1) * 24}px)`; });
+}
+function go(on, focus){
+  isOpen = on; const mine = ++run; spring(p, on ? 1 : 0, v => { if (mine === run) draw(v); }, null, 230, 26);
+  scr.classList.toggle('open', on); menu.inert = !on; burger.setAttribute('aria-expanded', on); burger.setAttribute('aria-label', on ? 'Close menu' : 'Open menu');
+  if (focus !== false) (on ? $('[aria-current]', menu) : burger).focus({ preventScroll: true });
+}
+burger.onclick = () => go(!isOpen);
+$('#cover').addEventListener('click', () => { if (app.dataset.dragged){ delete app.dataset.dragged; return; } go(false); });
+$('#items').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; items.forEach(o => o.removeAttribute('aria-current')); b.setAttribute('aria-current', 'page'); $('#title').textContent = b.textContent; go(false); });
+let drag = null;
+app.addEventListener('pointerdown', e => { if (e.target.closest('#burger')) return; drag = { x: e.clientX, y: e.clientY, s: p, lx: e.clientX, lt: e.timeStamp, v: 0, live: false }; });
+app.addEventListener('pointermove', e => {
+  if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.live){ if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)){ drag = null; return; } if (Math.abs(dx) < 6) return; drag.live = true; run++; app.setPointerCapture(e.pointerId); }
+  drag.v = (e.clientX - drag.lx) / Math.max(1, e.timeStamp - drag.lt); drag.lx = e.clientX; drag.lt = e.timeStamp; const v = drag.s + dx / 190; draw(v < 0 ? v / 6 : v > 1 ? 1 + (v - 1) / 6 : v);
+});
+const drop = () => { if (!drag) return; const d = drag; drag = null; if (!d.live) return; app.dataset.dragged = 1; setTimeout(() => { delete app.dataset.dragged; }, 50); go(d.v > .5 ? true : d.v < -.5 ? false : p > .4, false); };
+app.addEventListener('pointerup', drop); app.addEventListener('pointercancel', drop);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen) go(false); });
+addEventListener('resize', () => draw(p)); draw(0);
+</script>
+</body>
+</html>

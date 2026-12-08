@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stretch and Collapse Header · Motion Commons</title>
+<!-- Stretch and Collapse Header. Free to use (MIT). Scrolling up shrinks the tall header into a compact bar while the name and picture scale down into it; pulling down past the top stretches the header like elastic and lets it spring back. The scrolling is hand-rolled so the same motion works with touch, a mouse wheel and the arrow keys. Drawn inside a phone frame; delete .phone and keep .screen to use it in a real app. Works with touch, mouse and keyboard, and respects reduced motion. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#e9e2da;--scr:#fbf8f4;--fg:#241a12;--mute:#7a6b5d;--acc:#b5531c;--ink:#241a12;--line:#ece4da}
+body{min-height:100vh;display:grid;place-items:center;align-content:center;gap:14px;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.phone{position:relative;width:300px;height:600px;flex:none;border-radius:46px;padding:9px;background:#0c0d10;box-shadow:inset 0 0 0 1.5px #2b2d34,0 34px 70px -28px rgba(0,0,0,.55)}
+.screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--scr);color:var(--fg);isolation:isolate}
+.status{position:absolute;inset:0 0 auto 0;height:42px;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:6px 22px 0;font-size:12.5px;font-weight:650;pointer-events:none}
+.status i{position:relative;width:22px;height:11px;border-radius:3.5px;box-shadow:inset 0 0 0 1.4px currentColor;opacity:.9}
+.status i::after{content:"";position:absolute;inset:2.5px 6px 2.5px 2.5px;border-radius:1.5px;background:currentColor}
+.tip{font-size:13.5px;color:var(--mute);text-align:center;max-width:300px}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.screen{touch-action:none;cursor:grab;outline-offset:-3px}
+.head{position:absolute;inset:0 0 auto 0;height:230px;z-index:3;overflow:hidden;color:#fff}
+.pic{position:absolute;inset:0;transform-origin:50% 30%;background:radial-gradient(60% 50% at 76% 22%,#ffd9a0 0 14%,transparent 15%),conic-gradient(from 200deg at 30% 100%,#6b3a1f 0 70deg,transparent 70deg),conic-gradient(from 215deg at 72% 100%,#8a4a24 0 80deg,transparent 80deg),linear-gradient(#e98a4b,#f7c58a 60%,#b5531c)}
+.scrim{position:absolute;inset:0;background:#1a0f08;opacity:.15}
+.who{position:absolute;left:18px;bottom:14px;display:grid;grid-template-columns:52px auto;gap:0 12px;align-items:center;transform-origin:0 100%}
+.who i{grid-row:1/3;width:52px;height:52px;border-radius:50%;background:#fff3e2;color:var(--acc);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:20px}
+.who b{font-size:22px;letter-spacing:-.03em;align-self:end;line-height:1.1}
+.who span{font-size:13px;opacity:.9;align-self:start}
+.body{position:absolute;inset:230px 0 auto 0;padding:6px 0 30px;z-index:1}
+.body li{list-style:none;display:flex;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.body b{font-size:15px}.body span{color:var(--mute);font-size:13px;display:block}
+.body em{font-style:normal;font-weight:650;color:var(--acc);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen" id="screen">
+<div class="status"><span>10:08</span><i></i></div>
+<header class="head" id="head"><div class="pic" id="pic"></div><div class="scrim" id="scrim"></div>
+  <div class="who" id="who"><i>MV</i><b>Marit Voss</b><span id="sub">214 km ridden this month</span></div></header>
+<ul class="body" id="body"></ul>
+</div></div>
+<p class="tip">Scroll the screen up, then pull it down past the top</p>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// a small spring: moves a value from a to b and calls draw(value) every frame
+function spring(a, b, draw, done, k = 190, d = 24){
+  if (calm){ draw(b); done && done(); return; }
+  let x = a, v = 0, last = performance.now();
+  (function step(now){
+    const dt = Math.min(.032, (now - last) / 1000); last = now;
+    v += (-k * (x - b) - d * v) * dt; x += v * dt;
+    if (Math.abs(x - b) < .3 && Math.abs(v) < .3){ draw(b); done && done(); return; }
+    draw(x); requestAnimationFrame(step);
+  })(last);
+}
+const RIDES = [['Dawn loop', 'Sun, 38 km', '1:42'], ['Canal towpath', 'Sat, 24 km', '1:05'], ['Quarry climb', 'Thu, 19 km', '1:12'], ['Coffee run', 'Wed, 12 km', '0:34'], ['Reservoir lap', 'Tue, 41 km', '1:55'], ['Night commute', 'Mon, 9 km', '0:26'], ['Orchard lanes', 'Sun, 33 km', '1:31'], ['Hill repeats', 'Fri, 16 km', '1:02'], ['Ferry and back', 'Thu, 22 km', '0:58']];
+const screen = $('#screen'), body = $('#body'), head = $('#head');
+body.innerHTML = RIDES.map(r => `<li><div><b>${r[0]}</b><span>${r[1]}</span></div><em>${r[2]}</em></li>`).join('');
+screen.tabIndex = 0; screen.setAttribute('aria-label', 'Profile, scrollable');
+let pos = 0, max = 0, vel = 0, raf = 0;
+const limit = () => { max = Math.max(0, body.offsetHeight + 230 - screen.clientHeight); };
+function draw(){
+  const y = pos < 0 ? pos * .45 : pos > max ? max + (pos - max) * .45 : pos, p = Math.min(1, Math.max(0, y / 150)), pull = Math.max(0, -y);
+  head.style.height = 230 - 150 * p + pull + 'px';
+  $('#pic').style.transform = `scale(${1 + pull / 260})`;
+  $('#scrim').style.opacity = .15 + .45 * p;
+  $('#who').style.transform = `scale(${1 - .32 * p})`;
+  $('#sub').style.opacity = Math.max(0, 1 - p * 2);
+  body.style.transform = `translateY(${-y}px)`;
+}
+const settle = () => { cancelAnimationFrame(raf); if (pos < 0) spring(pos, 0, v => { pos = v; draw(); }); else if (pos > max) spring(pos, max, v => { pos = v; draw(); }); };
+function glide(){
+  cancelAnimationFrame(raf);
+  (function step(){ pos += vel; vel *= .95; draw(); if (pos < 0 || pos > max || Math.abs(vel) < .2) return settle(); raf = requestAnimationFrame(step); })();
+}
+let lastY = null;
+screen.addEventListener('pointerdown', e => { cancelAnimationFrame(raf); lastY = e.clientY; vel = 0; screen.setPointerCapture(e.pointerId); });
+screen.addEventListener('pointermove', e => { if (lastY === null) return; vel = lastY - e.clientY; pos += vel; lastY = e.clientY; draw(); });
+const up = () => { if (lastY === null) return; lastY = null; calm ? settle() : glide(); };
+screen.addEventListener('pointerup', up); screen.addEventListener('pointercancel', up);
+const jump = to => { cancelAnimationFrame(raf); pos = Math.min(max, Math.max(0, to)); draw(); };
+screen.addEventListener('wheel', e => { e.preventDefault(); jump(pos + e.deltaY); }, { passive: false });
+screen.addEventListener('keydown', e => { const k = { ArrowDown: 48, ArrowUp: -48, PageDown: 300, PageUp: -300, Home: -1e5, End: 1e5 }[e.key]; if (k){ e.preventDefault(); jump(pos + k); } });
+limit(); draw(); addEventListener('resize', () => { limit(); draw(); });
+</script>
+</body>
+</html>

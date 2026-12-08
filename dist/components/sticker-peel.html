@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peeling Stickers · Motion Commons</title>
+<!-- Peeling Stickers. Free to use (MIT). Die-cut stickers on a sheet. Hover or focus one and its corner peels back, showing the paper backing and a soft lifted shadow; click it to peel it off the sheet and stick it down somewhere else on the page at a slight angle. The peel is a clip-path on the sticker plus a folded triangle, both driven by one CSS variable. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#e9e4da;--fg:#1f1c18;--mute:#766e62;--sheet:#fbfaf6;--back:#d9d4c8}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:22px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:40px 16px;text-align:center}
+h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.03em}
+p{color:var(--mute)}
+.sheet{display:grid;grid-template-columns:repeat(3,auto);gap:clamp(14px,3vw,28px);padding:clamp(18px,4vw,36px);background:var(--sheet);border-radius:18px;box-shadow:0 2px 0 #d6d0c4,0 20px 40px rgba(40,30,10,.12)}
+.st{--p:0;position:relative;width:clamp(86px,20vw,140px);aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;border-radius:22px;transition:--p .35s}
+@property --p{syntax:"<number>";inherits:true;initial-value:0}
+.st:hover,.st:focus-visible{--p:.34}
+.st:focus-visible{outline:3px solid var(--fg);outline-offset:6px}
+.face{position:absolute;inset:0;border-radius:22px;display:grid;place-items:center;font:900 clamp(15px,3vw,21px)/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.01em;color:#fff;box-shadow:inset 0 0 0 5px #fff,0 calc(var(--p) * 30px) calc(var(--p) * 40px) rgba(0,0,0,.25);clip-path:polygon(0 0,calc(100% - var(--p) * 100%) 0,100% calc(var(--p) * 100%),100% 100%,0 100%)}
+.fold{position:absolute;top:0;right:0;width:calc(var(--p) * 100%);height:calc(var(--p) * 100%);background:linear-gradient(225deg,var(--back) 45%,#bdb6a8);clip-path:polygon(0 0,0 100%,100% 100%);border-radius:0 0 0 6px;filter:drop-shadow(-3px 3px 3px rgba(0,0,0,.2))}
+.st.round .face{border-radius:50%} .st.round{border-radius:50%}
+.board{position:fixed;inset:0;pointer-events:none}
+.placed{position:absolute;pointer-events:none;animation:stick .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes stick{from{transform:translate(var(--fx),var(--fy)) scale(1.25) rotate(0);filter:drop-shadow(0 20px 20px rgba(0,0,0,.3))}to{transform:rotate(var(--r));filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}}
+.st.gone{visibility:hidden}
+button.reset{font:650 14px/1 inherit;padding:11px 18px;border-radius:999px;border:0;background:var(--fg);color:#fff;cursor:pointer}
+button.reset:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.st{transition:none}.placed{animation:none;transform:rotate(var(--r))}}
+</style>
+</head>
+<body>
+<h1>Free sticker sheet with every order</h1>
+<p>Hover to lift a corner. Click to peel one off and stick it on the page.</p>
+<div class="sheet" id="sheet">
+  <button class="st" type="button"><span class="face" style="background:#ff6b4a">Hello!</span><span class="fold"></span></button>
+  <button class="st round" type="button"><span class="face" style="background:#3a7bff">Stay<br>weird</span><span class="fold"></span></button>
+  <button class="st" type="button"><span class="face" style="background:#22a06b">Plant<br>more</span><span class="fold"></span></button>
+  <button class="st round" type="button"><span class="face" style="background:#9b5cff">10/10</span><span class="fold"></span></button>
+  <button class="st" type="button"><span class="face" style="background:#f2b705;color:#1f1c18">Made<br>here</span><span class="fold"></span></button>
+  <button class="st" type="button"><span class="face" style="background:#1f1c18">Ship<br>it</span><span class="fold"></span></button>
+</div>
+<button class="reset" type="button" id="reset">Put them back</button>
+<div class="board" id="board" aria-hidden="true"></div>
+<script>
+const board = document.getElementById('board');
+document.querySelectorAll('.st').forEach(st => st.addEventListener('click', () => {
+  const r = st.getBoundingClientRect(), face = st.querySelector('.face').cloneNode(true);
+  const tx = 20 + Math.random() * (innerWidth - r.width - 40), ty = 20 + Math.random() * (innerHeight - r.height - 40);
+  const el = document.createElement('div'); el.className = 'placed' + (st.classList.contains('round') ? ' round' : '');
+  el.style.cssText = `left:${tx}px;top:${ty}px;width:${r.width}px;height:${r.height}px;--fx:${r.left - tx}px;--fy:${r.top - ty}px;--r:${(Math.random() - .5) * 30}deg`;
+  face.style.setProperty('--p', 0); face.style.position = 'absolute'; face.style.inset = 0; if (st.classList.contains('round')) face.style.borderRadius = '50%';
+  el.append(face); board.append(el); st.classList.add('gone'); st.blur();
+}));
+document.getElementById('reset').addEventListener('click', () => { board.textContent = ''; document.querySelectorAll('.st').forEach(s => s.classList.remove('gone')); });
+</script>
+</body>
+</html>

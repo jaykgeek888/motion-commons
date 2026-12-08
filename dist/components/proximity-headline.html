@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proximity Headline · Motion Commons</title>
+<!-- Proximity Headline. Free to use (MIT). Letters near the pointer stretch taller and take the accent colour, with a
+     soft falloff to each side, like running a hand along a fence. With no pointer, a slow wave passes through instead.
+     Put your text in data-text; the script splits it into letters and keeps the real sentence for screen readers. -->
+<style>
+:root{--bg:#f0e9dc;--fg:#231a12;--mute:#7b6c5c;--acc:#d2452a}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-content:center;gap:28px;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:6vh 6vw;overflow:hidden}
+h1{font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;font-size:clamp(44px,11.5vw,170px);line-height:1.05;letter-spacing:-.01em;cursor:default}
+h1 .line{display:block;white-space:nowrap}
+h1 .ch{display:inline-block;transform-origin:50% 100%;transform:scaleY(calc(1 + var(--k,0) * .55));color:color-mix(in srgb,var(--acc) calc(var(--k,0) * 100%),var(--fg));will-change:transform}
+p{color:var(--mute);max-width:46ch}
+a{color:var(--fg);font-weight:650;text-underline-offset:5px} a:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:4px}
+</style>
+</head>
+<body>
+<h1 id="h" data-text="Louder|by design" aria-label="Louder by design"></h1>
+<p>Halfstack builds guitar amplifiers by hand in a railway arch. Twelve a month, each one signed inside the chassis. <a href="#">See what's on the bench</a></p>
+<script>
+const h = document.getElementById('h'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+h.innerHTML = h.dataset.text.split('|').map(line => `<span class="line" aria-hidden="true">${[...line].map(c => c === ' ' ? ' ' : `<span class="ch">${c}</span>`).join('')}</span>`).join('');
+const letters = [...h.querySelectorAll('.ch')].map(el => ({ el, k: 0, t: 0 }));
+let px = null, py = null, last = performance.now();
+function tick(now){
+  const ease = 1 - Math.exp(-(now - last) / 90); last = now;
+  for (const [i, l] of letters.entries()){
+    if (px === null) l.t = Math.max(0, Math.sin(now / 900 - i * .45)) ** 6 * .7;                    // idle: a wave rolls along the letters
+    else { const b = l.el.getBoundingClientRect(), d = Math.hypot(px - (b.left + b.width / 2), (py - (b.top + b.height / 2)) * .6); l.t = Math.exp(-d * d / 16000); }
+    l.k += (l.t - l.k) * ease;
+    l.el.style.setProperty('--k', l.k.toFixed(3));
+  }
+  requestAnimationFrame(tick);
+}
+if (!still){
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse'){ px = e.clientX; py = e.clientY; } });
+  document.addEventListener('pointerleave', () => { px = py = null; });
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

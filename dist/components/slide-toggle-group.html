@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sliding Segmented Control · Motion Commons</title>
+<!-- Sliding Segmented Control. Free to use (MIT). Built from real radio inputs, so arrow keys and forms work with no extra code. The highlight is measured from the chosen label and stretches slightly mid-move. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eceff3;--fg:#131722;--mute:#687082;--track:#dde2ea;--thumb:#fff;--acc:#131722}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+
+.hint{color:var(--mute);font-size:14px}
+.seg{position:relative;display:inline-flex;padding:5px;border-radius:999px;background:var(--track);border:0;max-width:100%}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;font-weight:600;font-size:15px;color:var(--mute);cursor:pointer;white-space:nowrap;transition:color .25s;-webkit-tap-highlight-color:transparent}
+.seg input:checked + label{color:var(--fg)} .seg.dark input:checked + label{color:#fff}
+.seg input:focus-visible + label{outline:3px solid #3b6cf0;outline-offset:2px}
+.seg i{position:absolute;left:0;top:5px;bottom:5px;width:var(--w,0px);border-radius:999px;background:var(--thumb);box-shadow:0 2px 8px rgba(20,25,45,.14);transform:translateX(var(--x,0px));transition:transform .45s cubic-bezier(.3,1.35,.5,1),width .45s cubic-bezier(.3,1.35,.5,1)}
+.seg.dark i{background:var(--acc)} .seg i.snap{transition:none}
+.seg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:420px){.seg label{padding:11px 13px}}
+@media (prefers-reduced-motion:reduce){.seg i,.seg label{transition:none}}
+</style>
+</head>
+<body>
+<fieldset class="seg" aria-label="Billing period"><i aria-hidden="true"></i>
+  <input type="radio" name="bill" id="b1" value="Monthly" checked><label for="b1">Monthly</label>
+  <input type="radio" name="bill" id="b2" value="Quarterly"><label for="b2">Quarterly</label>
+  <input type="radio" name="bill" id="b3" value="Yearly, two months free"><label for="b3">Yearly</label>
+</fieldset>
+<fieldset class="seg dark" aria-label="Layout"><i aria-hidden="true"></i>
+  <input type="radio" name="view" id="v1" value="List view" checked><label for="v1"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h12"/></svg>List</label>
+  <input type="radio" name="view" id="v2" value="Grid view"><label for="v2"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="10" y="3" width="5" height="5" rx="1"/><rect x="3" y="10" width="5" height="5" rx="1"/><rect x="10" y="10" width="5" height="5" rx="1"/></svg>Grid</label>
+  <input type="radio" name="view" id="v3" value="Map view"><label for="v3"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 16s5-4.5 5-8.5a5 5 0 0 0-10 0C4 11.500 9 16 9 16z"/><circle cx="9" cy="7.500" r="1.800"/></svg>Map</label>
+</fieldset>
+<p class="hint" id="out" role="status">Monthly</p>
+<script>
+const segs = [...document.querySelectorAll('.seg')], out = document.getElementById('out');
+function place(seg, snap){
+  const lab = seg.querySelector('input:checked + label'), thumb = seg.querySelector('i');
+  thumb.classList.toggle('snap', !!snap); thumb.style.setProperty('--x', lab.offsetLeft + 'px'); thumb.style.setProperty('--w', lab.offsetWidth + 'px');
+}
+segs.forEach(seg => { seg.addEventListener('change', e => { place(seg); out.textContent = e.target.value; }); place(seg, true); });
+const again = () => segs.forEach(s => place(s, true));
+addEventListener('resize', again); document.fonts?.ready.then(again);
+</script>
+</body>
+</html>

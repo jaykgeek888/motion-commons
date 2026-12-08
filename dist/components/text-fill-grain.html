@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Noisy Gradient Headline · Motion Commons</title>
+<!-- Noisy Gradient Headline. Free to use (MIT). A grainy two-colour gradient gives the word a printed feel. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#15121f;--fg:#f4f0ff;--mute:#9e95b8;--acc:#b38cff;--acc2:#5ef2c9;--soft:#251f36}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+h1{font-size:clamp(48px,11vw,130px);line-height:1.05;letter-spacing:-.035em;font-weight:900;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(135deg,var(--acc),var(--acc2));animation:a .4s steps(3) infinite;-webkit-background-clip:text;background-clip:text;color:transparent}
+
+@keyframes a{33%{background-position:30px 10px,0 0}66%{background-position:-20px 40px,0 0}}
+@media (prefers-reduced-motion:reduce){h1,h1 *{animation:none!important}}
+</style>
+</head>
+<body>
+<h1>Paper moon</h1><p class="hint">A grainy two-colour gradient gives the word a printed feel.</p>
+</body>
+</html>

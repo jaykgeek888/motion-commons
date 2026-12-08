@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check Off and Sink · Motion Commons</title>
+<!-- Check Off and Sink. Free to use (MIT). A packing list in two parts. Ticking an item draws the tick and a line through the words, and a beat later the row glides down into the packed section while the rows it left close the gap. Unticking sends it back. A bar across the top fills with each one and turns green when everything is packed. Drawn inside a phone frame; delete .phone and keep .screen to use it in a real app. Works with touch, mouse and keyboard, and respects reduced motion. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#e9e4ee;--scr:#faf8fc;--fg:#1d1727;--mute:#766c88;--acc:#7048e8;--ink:#1d1727}
+body{min-height:100vh;display:grid;place-items:center;align-content:center;gap:14px;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.phone{position:relative;width:300px;height:600px;flex:none;border-radius:46px;padding:9px;background:#0c0d10;box-shadow:inset 0 0 0 1.5px #2b2d34,0 34px 70px -28px rgba(0,0,0,.55)}
+.screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--scr);color:var(--fg);isolation:isolate}
+.status{position:absolute;inset:0 0 auto 0;height:42px;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:6px 22px 0;font-size:12.5px;font-weight:650;pointer-events:none}
+.status i{position:relative;width:22px;height:11px;border-radius:3.5px;box-shadow:inset 0 0 0 1.4px currentColor;opacity:.9}
+.status i::after{content:"";position:absolute;inset:2.5px 6px 2.5px 2.5px;border-radius:1.5px;background:currentColor}
+.tip{font-size:13.5px;color:var(--mute);text-align:center;max-width:300px}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hd{position:absolute;inset:50px 18px auto}
+.hd h2{font-size:22px;letter-spacing:-.03em}
+.hd small{color:var(--mute);font-size:13px}
+.prog{height:6px;border-radius:3px;background:#e9e3f3;margin-top:10px;overflow:hidden}
+.prog u{display:block;height:100%;border-radius:3px;background:var(--acc);transform-origin:0 50%;transform:scaleX(0);transition:transform .45s cubic-bezier(.2,.9,.3,1),background .3s}
+.all .prog u{background:#2f9e44}
+.cols{position:absolute;inset:132px 14px 0;overflow:hidden}
+.cols h3{font-size:12.5px;color:var(--mute);font-weight:650;padding:8px 6px 4px;display:flex;justify-content:space-between}
+.cols ul{list-style:none;padding:0;display:grid;gap:6px;min-height:6px}
+.it{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:0;border-radius:14px;background:#fff;font-size:14.5px;text-align:left;will-change:transform}
+.it.glide{transition:transform .42s cubic-bezier(.2,.9,.25,1)}
+.it svg{width:22px;height:22px;flex:none}
+.it circle{fill:none;stroke:#cfc6df;stroke-width:2;transition:fill .2s,stroke .2s}
+.it path{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .25s .05s}
+.it span{position:relative;transition:color .3s}
+.it span::after{content:"";position:absolute;left:-2px;right:-2px;top:52%;height:1.5px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .3s}
+.it[aria-pressed=true] circle{fill:var(--acc);stroke:var(--acc)}.it[aria-pressed=true] path{stroke-dashoffset:0}
+.it[aria-pressed=true] span{color:var(--mute)}.it[aria-pressed=true] span::after{transform:scaleX(1)}
+.none{font-size:13.5px;color:var(--mute);padding:6px;display:none}
+.all .none{display:block}
+@media (prefers-reduced-motion:reduce){.it.glide,.it path,.it span::after,.prog u{transition:none}}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen" id="screen">
+<div class="status"><span>10:08</span><i></i></div>
+<div class="hd"><h2 id="title">Weekend bag</h2><small id="sub"></small><div class="prog"><u id="bar"></u></div></div>
+<div class="cols"><h3>To pack <span id="n0"></span></h3><ul id="todo"></ul><p class="none">Nothing left. Zip it up.</p><h3>Packed <span id="n1"></span></h3><ul id="done"></ul></div>
+<p class="sr" id="say" aria-live="polite"></p>
+</div></div>
+<p class="tip">Tick things off and watch them sink into the packed pile</p>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const scr = $('#screen'), todo = $('#todo'), done = $('#done');
+const row = (t, on) => `<li><button type="button" class="it" aria-pressed="${on}"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9"/><path d="M6.5 11.5l3 3 6-6.5"/></svg><span>${t}</span></button></li>`;
+todo.innerHTML = ['Walking boots', 'Phone charger', 'Waterproof', 'Paperback', 'Swimming things'].map(t => row(t, false)).join('');
+done.innerHTML = ['Toothbrush', 'Train tickets'].map(t => row(t, true)).join('');
+function count(){
+  const a = todo.children.length, b = done.children.length; $('#n0').textContent = a; $('#n1').textContent = b; $('#bar').style.transform = `scaleX(${b / (a + b)})`;
+  scr.classList.toggle('all', !a); $('#title').textContent = a ? 'Weekend bag' : 'All packed'; $('#sub').textContent = a ? `${b} of ${a + b} packed` : 'Ready to go';
+}
+function shift(li, into, first){
+  const items = $$('.it'), before = new Map(items.map(el => [el, el.getBoundingClientRect().top])), had = document.activeElement === $('.it', li);
+  first ? into.prepend(li) : into.append(li); count(); if (had) $('.it', li).focus({ preventScroll: true });
+  if (calm) return;
+  items.forEach(el => { const dy = before.get(el) - el.getBoundingClientRect().top; if (!dy) return; el.classList.remove('glide'); el.style.transform = `translateY(${dy}px)`; void el.offsetWidth; el.classList.add('glide'); el.style.transform = ''; });
+}
+$('.cols').addEventListener('click', e => {
+  const b = e.target.closest('.it'); if (!b || b.busy) return; const on = b.getAttribute('aria-pressed') !== 'true', li = b.parentNode;
+  b.setAttribute('aria-pressed', on); b.busy = true; $('#say').textContent = `${$('span', b).textContent} ${on ? 'packed' : 'back on the list'}`;
+  setTimeout(() => { b.busy = false; shift(li, on ? done : todo, on); }, calm ? 0 : 380);
+});
+count();
+</script>
+</body>
+</html>

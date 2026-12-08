@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stacked Card Modals · Motion Commons</title>
+<!-- Stacked Card Modals. Free to use (MIT). Opening a form pushes the screen behind it back: it shrinks, rounds its corners and dims while a card rises over it. A second card stacks on top and pushes the first back in the same way. Either card can be dragged down by its header, and the layers behind grow back in step with the drag. Drawn inside a phone frame; delete .phone and keep .screen to use it in a real app. Works with touch, mouse and keyboard, and respects reduced motion. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#dcdfe8;--scr:#000;--fg:#141829;--mute:#6c7189;--acc:#3b5bdb;--ink:#141829}
+body{min-height:100vh;display:grid;place-items:center;align-content:center;gap:14px;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.phone{position:relative;width:300px;height:600px;flex:none;border-radius:46px;padding:9px;background:#0c0d10;box-shadow:inset 0 0 0 1.5px #2b2d34,0 34px 70px -28px rgba(0,0,0,.55)}
+.screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--scr);color:var(--fg);isolation:isolate}
+.status{position:absolute;inset:0 0 auto 0;height:42px;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:6px 22px 0;font-size:12.5px;font-weight:650;pointer-events:none}
+.status i{position:relative;width:22px;height:11px;border-radius:3.5px;box-shadow:inset 0 0 0 1.4px currentColor;opacity:.9}
+.status i::after{content:"";position:absolute;inset:2.5px 6px 2.5px 2.5px;border-radius:1.5px;background:currentColor}
+.tip{font-size:13.5px;color:var(--mute);text-align:center;max-width:300px}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.base{position:absolute;inset:0;background:#f5f6fa;padding:50px 18px 0;transform-origin:50% 0;overflow:hidden;will-change:transform}
+.base h2{font-size:22px;letter-spacing:-.03em;margin-bottom:12px}
+.trip{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:#fff;margin-bottom:8px}
+.trip i{width:46px;height:46px;border-radius:12px;background:var(--g);flex:none}
+.trip b{display:block;font-size:14.5px}.trip span{font-size:12.5px;color:var(--mute)}
+.new{position:absolute;left:18px;right:18px;bottom:30px;height:50px;border:0;border-radius:25px;background:var(--acc);color:#fff;font-weight:700;font-size:15px}
+.shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;transform:translateY(100%);transform-origin:50% 0;will-change:transform;overflow:hidden}
+#s1{top:56px}#s2{top:74px}
+.grab{padding:8px 18px 10px;touch-action:none;cursor:grab;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.grab::before{content:"";flex:0 0 100%;height:5px;margin-bottom:10px;background:radial-gradient(#c9cede,#c9cede) center/38px 5px no-repeat;border-radius:3px}
+.grab h3{font-size:17px}
+.grab button{border:0;background:none;color:var(--acc);font-weight:650;font-size:14px;padding:4px}
+.body{padding:4px 18px}
+.field{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 0;border:0;border-bottom:1px solid #eceef5;background:none;font-size:14.5px;text-align:left}
+.field span{color:var(--mute)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.days button{aspect-ratio:1;border:0;border-radius:50%;background:none;font-size:13.5px;font-variant-numeric:tabular-nums}
+.days [aria-pressed=true]{background:var(--acc);color:#fff}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen" id="screen">
+<div class="status"><span>10:08</span><i></i></div>
+<div class="base" id="base"><h2>Trips</h2>
+  <div class="trip"><i style="--g:linear-gradient(140deg,#ffd8a8,#e8590c)"></i><div><b>Lisbon, four nights</b><span>12 to 16 June</span></div></div>
+  <div class="trip"><i style="--g:linear-gradient(140deg,#a5d8ff,#1c7ed6)"></i><div><b>Isle of Arran</b><span>2 to 5 August</span></div></div>
+  <div class="trip"><i style="--g:linear-gradient(140deg,#b2f2bb,#2f9e44)"></i><div><b>Black Forest by rail</b><span>Dates not set</span></div></div>
+  <button type="button" class="new" id="open1">New trip</button><span class="shade" id="sh0"></span></div>
+<section class="sheet" id="s1" role="dialog" aria-label="New trip" inert><div class="grab" data-s="1"><h3>New trip</h3><button type="button" data-close="1">Cancel</button></div>
+  <div class="body"><button type="button" class="field"><b>Where</b><span>Trieste</span></button><button type="button" class="field" id="open2"><b>Dates</b><span id="when">Choose dates</span></button><button type="button" class="field"><b>Travellers</b><span>Two</span></button></div><span class="shade" id="sh1"></span></section>
+<section class="sheet" id="s2" role="dialog" aria-label="Choose dates" inert><div class="grab" data-s="2"><h3>September</h3><button type="button" data-close="2">Done</button></div><div class="body"><div class="days" id="days"></div></div></section>
+</div></div>
+<p class="tip">Press New trip, then Dates. Drag a card down by its header to close it</p>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// a small spring: moves a value from a to b and calls draw(value) every frame
+function spring(a, b, draw, done, k = 190, d = 24){
+  if (calm){ draw(b); done && done(); return; }
+  let x = a, v = 0, last = performance.now();
+  (function step(now){
+    const dt = Math.min(.032, (now - last) / 1000); last = now;
+    v += (-k * (x - b) - d * v) * dt; x += v * dt;
+    if (Math.abs(x - b) < .3 && Math.abs(v) < .3){ draw(b); done && done(); return; }
+    draw(x); requestAnimationFrame(step);
+  })(last);
+}
+const base = $('#base'), s1 = $('#s1'), s2 = $('#s2'), p = [0, 0, 0], goal = [0, 0, 0], runs = [0, 0, 0];
+$('#days').innerHTML = Array.from({ length: 30 }, (_, i) => `<button type="button" aria-pressed="${i === 8}">${i + 1}</button>`).join('');
+function draw(){
+  const a = Math.max(0, Math.min(1, p[1])), b = Math.max(0, Math.min(1, p[2]));
+  base.style.transform = `translateY(${a * 10}px) scale(${1 - a * .08 - b * .04})`; base.style.borderRadius = `${a * 22}px`; $('#sh0').style.opacity = a * .35 + b * .15;
+  s1.style.transform = `translateY(${(1 - p[1]) * 100}%) translateY(${-b * 10}px) scale(${1 - b * .05})`; $('#sh1').style.opacity = b * .3;
+  s2.style.transform = `translateY(${(1 - p[2]) * 100}%)`;
+}
+function sync(){ const lvl = goal[2] ? 2 : goal[1] ? 1 : 0; base.inert = lvl > 0; s1.inert = lvl !== 1; s2.inert = lvl !== 2; return lvl; }
+function move(n, to, focus){
+  const mine = ++runs[n]; goal[n] = to; sync();
+  spring(p[n], to, v => { if (mine === runs[n]){ p[n] = v; draw(); } }, null, 220, 26);
+  if (focus) focus.focus({ preventScroll: true });
+}
+$('#open1').onclick = () => move(1, 1, $('[data-close="1"]'));
+$('#open2').onclick = () => move(2, 1, $('[data-close="2"]'));
+const shut = n => move(n, 0, n === 1 ? $('#open1') : $('#open2'));
+$$('[data-close]').forEach(b => b.addEventListener('click', () => shut(+b.dataset.close)));
+$('#days').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#days button').forEach(o => o.setAttribute('aria-pressed', o === b)); $('#when').textContent = `${b.textContent} September`; });
+$$('.grab').forEach(g => {
+  const n = +g.dataset.s, el = n === 1 ? s1 : s2; let d = null;
+  g.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; runs[n]++; g.setPointerCapture(e.pointerId); d = { y: e.clientY, ly: e.clientY, lt: e.timeStamp, v: 0 }; });
+  g.addEventListener('pointermove', e => { if (!d) return; const dy = e.clientY - d.y; d.v = (e.clientY - d.ly) / Math.max(1, e.timeStamp - d.lt); d.ly = e.clientY; d.lt = e.timeStamp; p[n] = 1 - Math.max(-.04, dy / el.offsetHeight); draw(); });
+  const drop = () => { if (!d) return; const v = d.v; d = null; p[n] < .6 || v > .7 ? shut(n) : move(n, 1); };
+  g.addEventListener('pointerup', drop); g.addEventListener('pointercancel', drop);
+});
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const lvl = sync(); if (lvl) shut(lvl); });
+draw();
+</script>
+</body>
+</html>

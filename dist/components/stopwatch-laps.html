@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stopwatch with Laps · Motion Commons</title>
+<!-- Stopwatch with Laps. Free to use (MIT). A stopwatch with a sweeping hand and a large readout. The main button changes colour, label and shape between start and stop instead of swapping. Each lap drops into the top of the list and pushes the others down, and the fastest and slowest laps are tagged as soon as there are two. Drawn inside a phone frame; delete .phone and keep .screen to use it in a real app. Works with touch, mouse and keyboard, and respects reduced motion. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#e6e9e4;--scr:#f7f8f5;--fg:#171b16;--mute:#70786c;--acc:#2f9e44;--ink:#171b16}
+body{min-height:100vh;display:grid;place-items:center;align-content:center;gap:14px;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.phone{position:relative;width:300px;height:600px;flex:none;border-radius:46px;padding:9px;background:#0c0d10;box-shadow:inset 0 0 0 1.5px #2b2d34,0 34px 70px -28px rgba(0,0,0,.55)}
+.screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--scr);color:var(--fg);isolation:isolate}
+.status{position:absolute;inset:0 0 auto 0;height:42px;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:6px 22px 0;font-size:12.5px;font-weight:650;pointer-events:none}
+.status i{position:relative;width:22px;height:11px;border-radius:3.5px;box-shadow:inset 0 0 0 1.4px currentColor;opacity:.9}
+.status i::after{content:"";position:absolute;inset:2.5px 6px 2.5px 2.5px;border-radius:1.5px;background:currentColor}
+.tip{font-size:13.5px;color:var(--mute);text-align:center;max-width:300px}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.dial{position:absolute;left:0;right:0;top:58px;margin:auto;width:168px;height:168px}
+.dial svg{width:100%;height:100%}
+.hand{transform-origin:84px 84px}
+.read{position:absolute;left:0;right:0;top:238px;text-align:center;font-size:40px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.btns{position:absolute;left:20px;right:20px;top:300px;display:flex;justify-content:space-between;align-items:center}
+.btns button{height:48px;border:0;border-radius:24px;font-weight:700;font-size:15px;transition:width .35s cubic-bezier(.3,1.3,.5,1),background .3s,color .3s,opacity .2s}
+#lap{width:96px;background:#e3e7df}#lap:disabled{opacity:.45;cursor:default}
+#go{width:128px;background:var(--acc);color:#fff}
+.on #go{width:108px;background:#e03131}
+.laps{position:absolute;inset:366px 20px 0;overflow:hidden;list-style:none;padding:0}
+.laps li{display:flex;justify-content:space-between;align-items:center;height:40px;border-bottom:1px solid #e4e8e0;font-size:14.5px;font-variant-numeric:tabular-nums;overflow:hidden;animation:drop .3s cubic-bezier(.2,.9,.3,1)}
+@keyframes drop{from{height:0;opacity:0}}
+.laps span{color:var(--mute)}
+.laps em{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:8px;margin-left:8px;display:none}
+.laps .best em{display:inline;background:#d3f0d9;color:#1f7a34}.laps .worst em{display:inline;background:#fbdcdc;color:#b42323}
+@media (prefers-reduced-motion:reduce){.btns button{transition:none}.laps li{animation:none}}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen" id="screen">
+<div class="status"><span>10:08</span><i></i></div>
+<div class="dial" aria-hidden="true"><svg viewBox="0 0 168 168"><circle cx="84" cy="84" r="78" fill="#fff" stroke="#dfe4da" stroke-width="2"/><g id="marks" stroke="#9aa394" stroke-width="2" stroke-linecap="round"></g><g class="hand" id="hand"><path d="M84 96V18" stroke="#e8590c" stroke-width="3" stroke-linecap="round"/><circle cx="84" cy="84" r="5" fill="#e8590c"/></g></svg></div>
+<div class="read" id="read" role="timer" aria-label="Elapsed time">00:00.00</div>
+<div class="btns"><button type="button" id="lap" disabled>Lap</button><button type="button" id="go">Start</button></div>
+<ol class="laps" id="laps" aria-label="Laps"></ol>
+<p class="sr" id="say" aria-live="polite"></p>
+</div></div>
+<p class="tip">Start it, record a few laps, then stop and reset</p>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const scr = $('#screen'), go = $('#go'), lap = $('#lap'), list = $('#laps');
+$('#marks').innerHTML = Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, c = Math.sin(a), s = -Math.cos(a); return `<path d="M${84 + c * 66} ${84 + s * 66}L${84 + c * 72} ${84 + s * 72}"/>`; }).join('');
+let on = false, base = 0, since = 0, laps = [], mark = 0;
+const now = () => base + (on ? performance.now() - since : 0);
+const fmt = ms => { const h = Math.floor(ms / 10); return `${String(Math.floor(h / 6000)).padStart(2, '0')}:${String(Math.floor(h / 100) % 60).padStart(2, '0')}.${String(h % 100).padStart(2, '0')}`; };
+function draw(){ const t = now(); $('#read').textContent = fmt(t); $('#hand').style.transform = `rotate(${t / 60000 * 360}deg)`; }
+function loop(){ draw(); if (on) requestAnimationFrame(loop); }
+function sync(){ scr.classList.toggle('on', on); go.textContent = on ? 'Stop' : 'Start'; lap.textContent = on || !now() ? 'Lap' : 'Reset'; lap.disabled = !on && !now(); }
+function toggle(){ if (on){ base = now(); on = false; } else { since = performance.now(); on = true; requestAnimationFrame(loop); } draw(); sync(); $('#say').textContent = on ? 'Started' : `Stopped at ${fmt(now())}`; }
+function tag(){
+  const rows = $$('li', list), times = laps.slice().reverse(); rows.forEach(r => r.classList.remove('best', 'worst')); if (laps.length < 2) return;
+  const lo = Math.min(...times), hi = Math.max(...times); rows[times.indexOf(lo)].classList.add('best'); rows[times.indexOf(hi)].classList.add('worst');
+  $('em', rows[times.indexOf(lo)]).textContent = 'Fastest'; $('em', rows[times.indexOf(hi)]).textContent = 'Slowest';
+}
+function side(){
+  if (on){ const t = now(), d = t - mark; mark = t; laps.push(d); const li = document.createElement('li'); li.innerHTML = `<span>Lap ${laps.length}<em></em></span><b>${fmt(d)}</b>`; list.prepend(li); while (list.children.length > 5) list.lastElementChild.remove(); tag(); $('#say').textContent = `Lap ${laps.length}, ${fmt(d)}`; }
+  else { base = 0; mark = 0; laps = []; list.innerHTML = ''; draw(); sync(); $('#say').textContent = 'Reset'; }
+}
+go.onclick = toggle; lap.onclick = side;
+document.addEventListener('keydown', e => { if (e.target.closest('button')) return; if (e.key === ' '){ e.preventDefault(); toggle(); } else if (e.key.toLowerCase() === 'l' && !lap.disabled) side(); });
+draw(); sync();
+</script>
+</body>
+</html>

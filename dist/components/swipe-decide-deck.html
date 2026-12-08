@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swipe to Decide Deck · Motion Commons</title>
+<!-- Swipe to Decide Deck. Free to use (MIT). The top card of a stack follows the finger and tilts as it moves. A Keep or Skip stamp fades in with the distance. Past the threshold the card flies off and the next one grows into its place; short of it the card springs back. A tally counts the keeps and the deck can be dealt again. Drawn inside a phone frame; delete .phone and keep .screen to use it in a real app. Works with touch, mouse and keyboard, and respects reduced motion. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#efe4d6;--scr:#fbf5ec;--fg:#2a1f14;--mute:#8a7560;--acc:#2f8f5b;--ink:#2a1f14}
+body{min-height:100vh;display:grid;place-items:center;align-content:center;gap:14px;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.phone{position:relative;width:300px;height:600px;flex:none;border-radius:46px;padding:9px;background:#0c0d10;box-shadow:inset 0 0 0 1.5px #2b2d34,0 34px 70px -28px rgba(0,0,0,.55)}
+.screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--scr);color:var(--fg);isolation:isolate}
+.status{position:absolute;inset:0 0 auto 0;height:42px;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:6px 22px 0;font-size:12.5px;font-weight:650;pointer-events:none}
+.status i{position:relative;width:22px;height:11px;border-radius:3.5px;box-shadow:inset 0 0 0 1.4px currentColor;opacity:.9}
+.status i::after{content:"";position:absolute;inset:2.5px 6px 2.5px 2.5px;border-radius:1.5px;background:currentColor}
+.tip{font-size:13.5px;color:var(--mute);text-align:center;max-width:300px}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.title{position:absolute;inset:50px 20px auto;display:flex;justify-content:space-between;align-items:baseline}
+.title h2{font-size:22px;letter-spacing:-.03em}.title span{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.deck{position:absolute;left:24px;right:24px;top:98px;height:340px}
+.card{position:absolute;inset:0;border-radius:22px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;background:var(--c);box-shadow:0 18px 30px -18px rgba(42,31,20,.55);transform:translateY(calc(var(--i)*10px)) scale(calc(1 - var(--i)*.05));transform-origin:50% 100%;transition:transform .32s cubic-bezier(.3,1.2,.5,1);touch-action:none;overflow:hidden}
+.card.drag{transition:none}.card.gone{transition:transform .28s ease-in,opacity .28s}
+.card::before{content:"";position:absolute;right:-30px;top:-30px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.18)}
+.card::after{content:"";position:absolute;right:26px;top:40px;width:86px;height:86px;border-radius:50%;background:rgba(255,255,255,.28)}
+.card b{font-size:21px;letter-spacing:-.02em;line-height:1.15}.card small{font-size:13px;opacity:.85;margin-top:4px}
+.stamp{position:absolute;top:20px;padding:5px 11px;border-radius:9px;font-weight:800;font-size:15px;background:#fff;opacity:0;z-index:1}
+.stamp.yes{left:18px;color:#2f8f5b;transform:rotate(-8deg)}.stamp.no{right:18px;color:#6b5a48;transform:rotate(8deg)}
+.pick{position:absolute;left:0;right:0;bottom:46px;display:flex;justify-content:center;gap:26px}
+.pick button{width:58px;height:58px;border-radius:50%;border:0;background:#fff;box-shadow:0 10px 20px -12px rgba(42,31,20,.5);display:grid;place-items:center;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.pick button:active{transform:scale(.9)}.pick svg{width:24px;height:24px}
+.pick .y{color:#2f8f5b}.pick .n{color:#6b5a48}
+.end{position:absolute;inset:98px 24px auto;height:340px;border-radius:22px;border:1.5px dashed #d8c7b2;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:8px}
+.end b{font-size:18px}.end p{font-size:13.5px;color:var(--mute)}
+.end button{margin-top:8px;height:40px;padding:0 18px;border:0;border-radius:20px;background:var(--fg);color:#fff;font-weight:650}
+.over .end{display:flex}.over .pick{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.card,.card.gone,.pick button{transition:none}}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen" id="screen">
+<div class="status"><span>10:08</span><i></i></div>
+<div class="title"><h2>This week</h2><span id="tally">0 kept</span></div>
+<div class="deck" id="deck"></div>
+<div class="end"><b id="endline">All sorted</b><p id="endlist"></p><button type="button" id="again">Deal again</button></div>
+<div class="pick"><button type="button" class="n" id="no" aria-label="Skip this recipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="y" id="yes" aria-label="Keep this recipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
+<p class="sr" id="say" aria-live="polite"></p>
+</div></div>
+<p class="tip">Throw a card right to keep it, left to skip it</p>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DISHES = [['Charred leek orzo', '25 minutes, one pan', '#c9742e'], ['Miso butter greens', '15 minutes', '#4d7f52'], ['Smoked haddock pie', '50 minutes, feeds four', '#3f6a8f'], ['Harissa chickpea bake', '40 minutes', '#a8472f'], ['Lemon ricotta pasta', '20 minutes', '#b89324'], ['Plum and almond cake', '1 hour, keeps a week', '#7a3f6b']];
+const deck = $('#deck'), scr = $('#screen'); let at = 0, kept = [], busy = false;
+function deal(){
+  deck.innerHTML = ''; scr.classList.toggle('over', at >= DISHES.length);
+  DISHES.slice(at, at + 3).reverse().forEach((d, n, a) => {
+    const i = a.length - 1 - n, c = document.createElement('article'); c.className = 'card'; c.style.setProperty('--i', i); c.style.setProperty('--c', d[2]);
+    c.innerHTML = `<span class="stamp yes">Keep</span><span class="stamp no">Skip</span><b>${d[0]}</b><small>${d[1]}</small>`; deck.append(c);
+  });
+  $('#tally').textContent = `${kept.length} kept`;
+  if (at >= DISHES.length){ $('#endline').textContent = kept.length ? `${kept.length} on the list` : 'Nothing kept'; $('#endlist').textContent = kept.join(', ') || 'Deal again and be less picky.'; }
+}
+const front = () => deck.lastElementChild;
+function pose(c, dx, dy){
+  c.style.transform = `translate(${dx}px,${dy * .3}px) rotate(${dx * .06}deg)`; const f = Math.min(1, Math.max(0, (Math.abs(dx) - 20) / 70));
+  $('.yes', c).style.opacity = dx > 0 ? f : 0; $('.no', c).style.opacity = dx < 0 ? f : 0;
+}
+function fling(dir){
+  const c = front(); if (!c || busy) return; busy = true; const d = DISHES[at];
+  if (dir > 0) kept.push(d[0]); $('#say').textContent = `${dir > 0 ? 'Kept' : 'Skipped'} ${d[0]}`;
+  c.classList.remove('drag'); c.classList.add('gone'); pose(c, dir * 420, 0); c.style.opacity = 0;
+  [...deck.children].forEach(k => { if (k !== c) k.style.setProperty('--i', +k.style.getPropertyValue('--i') - 1); });
+  setTimeout(() => { at++; busy = false; deal(); }, calm ? 0 : 290);
+}
+let drag = null;
+deck.addEventListener('pointerdown', e => { const c = front(); if (busy || !c || !c.contains(e.target)) return; deck.setPointerCapture(e.pointerId); c.classList.add('drag'); drag = { c, x: e.clientX, y: e.clientY, dx: 0, t: e.timeStamp }; });
+deck.addEventListener('pointermove', e => { if (!drag) return; drag.dx = e.clientX - drag.x; pose(drag.c, drag.dx, e.clientY - drag.y); });
+const drop = e => {
+  if (!drag) return; const { c, dx, t } = drag; drag = null; const fast = Math.abs(dx) > 40 && Math.abs(dx) / Math.max(1, e.timeStamp - t) > .6;
+  if (Math.abs(dx) > 90 || fast) return fling(Math.sign(dx));
+  c.classList.remove('drag'); c.style.transform = ''; $$('.stamp', c).forEach(s => { s.style.opacity = 0; });
+};
+deck.addEventListener('pointerup', drop); deck.addEventListener('pointercancel', drop);
+$('#yes').onclick = () => fling(1); $('#no').onclick = () => fling(-1);
+$('#again').onclick = () => { at = 0; kept = []; deal(); $('#yes').focus({ preventScroll: true }); };
+document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') fling(1); else if (e.key === 'ArrowLeft') fling(-1); });
+deal();
+</script>
+</body>
+</html>

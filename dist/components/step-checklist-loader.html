@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step-by-step Loader · Motion Commons</title>
+<!-- Step-by-step Loader. Free to use (MIT). Instead of a bare spinner, the wait is shown as named stages. The current stage spins, finished ones get a drawn tick and a time, and a thin bar tracks the whole job. One stage can fail and be retried. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0f1216;--fg:#eef1f5;--mute:#8793a3;--panel:#181d24;--acc:#5ad19a;--bad:#ff8068}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.btn{font:650 15px/1 inherit;padding:13px 20px;border-radius:999px;border:0;background:var(--fg);color:var(--bg);cursor:pointer} .btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+
+.card{width:min(420px,100%);padding:26px;border-radius:22px;background:var(--panel);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:grid;gap:18px}
+.card h2{font-size:19px} .bar{height:5px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden} .bar i{display:block;height:100%;background:var(--acc);transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform .5s cubic-bezier(.3,1,.3,1)}
+ol{list-style:none;padding:0;display:grid;gap:14px}
+li{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;color:var(--mute);transition:color .3s} li small{font-variant-numeric:tabular-nums;font-size:13px}
+.ic{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);display:grid;place-items:center;transition:background .3s,box-shadow .3s}
+.ic svg{width:14px;fill:none;stroke:#0f1216;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18;stroke-dashoffset:18;transition:stroke-dashoffset .3s .1s}
+li[data-s=run]{color:var(--fg);font-weight:650} li[data-s=run] .ic{box-shadow:none;border:2.5px solid rgba(255,255,255,.2);border-top-color:var(--acc);animation:turn .7s linear infinite}
+li[data-s=done]{color:var(--fg)} li[data-s=done] .ic{background:var(--acc);box-shadow:none} li[data-s=done] .ic svg{stroke-dashoffset:0}
+li[data-s=fail]{color:var(--bad)} li[data-s=fail] .ic{background:var(--bad);box-shadow:none} li[data-s=fail] .ic::after{content:"!";color:#0f1216;font-weight:800;font-size:14px}
+.note{color:var(--bad);font-size:14.5px;min-height:22px} .acts{display:flex;gap:10px} .btn{background:var(--fg);color:var(--bg)} .btn.ghost{background:rgba(255,255,255,.1);color:var(--fg)}
+@keyframes turn{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.bar i,.ic svg{transition:none}li[data-s=run] .ic{animation-duration:2s}}
+</style>
+</head>
+<body>
+<section class="card"><h2>Publishing your site</h2><div class="bar"><i></i></div><ol id="list"></ol><p class="note" id="note"></p>
+  <div class="acts"><button class="btn" id="retry" type="button" hidden>Try again</button><button class="btn ghost" id="again" type="button">Start over</button></div><p class="sr" role="status" id="say"></p></section>
+<script>
+const stages = [['Uploading 96 files', 1100], ['Optimising images', 1500], ['Checking links', 1200], ['Issuing certificate', 900], ['Going live', 700]];
+const list = document.getElementById('list'), note = document.getElementById('note'), retry = document.getElementById('retry'), say = document.getElementById('say'); let run = 0, failedOnce = false;
+list.innerHTML = stages.map(s => '<li data-s="wait"><span class="ic"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.500l2.800 2.800L11 4.500"/></svg></span><span>' + s[0] + '</span><small></small></li>').join('');
+const items = [...list.children], wait = ms => new Promise(r => setTimeout(r, ms));
+async function play(from){
+  const id = ++run; note.textContent = ''; retry.hidden = true;
+  for (let i = from; i < stages.length; i++){
+    items[i].dataset.s = 'run'; items[i].setAttribute('aria-current', 'step'); say.textContent = stages[i][0]; const t0 = performance.now();
+    await wait(stages[i][1]); if (id !== run) return; items[i].removeAttribute('aria-current');
+    if (i === 2 && !failedOnce){ failedOnce = true; items[i].dataset.s = 'fail'; note.textContent = 'Two links point to pages that do not exist.'; say.textContent = 'Checking links failed'; retry.hidden = false; retry.focus(); retry.onclick = () => play(2); return; }
+    items[i].dataset.s = 'done'; items[i].lastChild.textContent = ((performance.now() - t0) / 1000).toFixed(1) + 's'; document.querySelector('.bar').style.setProperty('--p', (i + 1) / stages.length);
+  }
+  say.textContent = 'Your site is live';
+}
+document.getElementById('again').addEventListener('click', () => { failedOnce = false; items.forEach(li => { li.dataset.s = 'wait'; li.lastChild.textContent = ''; }); document.querySelector('.bar').style.setProperty('--p', 0); play(0); });
+play(0);
+</script>
+</body>
+</html>

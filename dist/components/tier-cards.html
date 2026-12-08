@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lifted Tier Cards · Motion Commons</title>
+<!-- Lifted Tier Cards. Free to use (MIT). Three pricing cards with the middle one raised and outlined by a slowly turning gradient. When the block scrolls into view the cards rise in turn and each feature tick draws itself. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0e0f14;--fg:#f1f1f5;--mute:#8f92a3;--panel:#181a22;--acc:#8b7bff}
+
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+body{min-height:100vh;display:grid;place-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:40px 20px}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,290px));gap:18px;align-items:center}
+.tier{position:relative;padding:28px;border-radius:24px;background:var(--panel);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:grid;gap:14px;opacity:0;transform:translateY(24px);transition:opacity .5s,transform .6s cubic-bezier(.2,.9,.3,1);transition-delay:calc(var(--n) * 90ms)}
+.in .tier{opacity:1;transform:none} .in .tier:hover{transform:translateY(-6px);transition-delay:0s}
+.tier.best{padding:36px 28px;background:#1d1f2b} .tier.best::before{content:"";position:absolute;inset:-1.5px;border-radius:25px;padding:1.5px;background:conic-gradient(from var(--a),var(--acc),#ff8fb1,#ffd27a,var(--acc));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:turn 6s linear infinite}
+.tag{position:absolute;top:-13px;left:50%;translate:-50%;padding:5px 12px;border-radius:999px;background:var(--acc);color:#12102b;font-size:12.5px;font-weight:700;white-space:nowrap}
+.tier h2{font-size:18px} .tier .who{color:var(--mute);font-size:14.5px;margin-top:-10px}
+.cost{font-size:44px;font-weight:750;letter-spacing:-.04em;line-height:1} .cost small{font-size:15px;font-weight:500;color:var(--mute);letter-spacing:0}
+.tier ul{list-style:none;padding:0;display:grid;gap:9px;font-size:15px} .tier li{display:flex;gap:10px;align-items:center} .tier li.no{color:var(--mute)}
+.tier li svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .4s;transition-delay:calc(var(--n) * 90ms + var(--k) * 70ms + .3s)}
+.tier li.no svg{stroke:var(--mute)} .in .tier li svg{stroke-dashoffset:0}
+.tier a{margin-top:6px;padding:14px;border-radius:12px;text-align:center;font-weight:650;text-decoration:none;color:var(--fg);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2);transition:background .2s} .tier a:hover{background:rgba(255,255,255,.08)} .tier.best a{background:var(--acc);color:#12102b;box-shadow:none}
+.tier a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes turn{to{--a:360deg}}
+@media (max-width:900px){.tiers{grid-template-columns:minmax(0,360px)}.tier.best{order:-1}}
+@media (prefers-reduced-motion:reduce){.tier,.tier li svg{transition:none;opacity:1;transform:none;stroke-dashoffset:0}.tier.best::before{animation:none}}
+</style>
+</head>
+<body>
+<div class="tiers" id="tiers"></div>
+<script>
+const plans = [['Solo', 'For one person and a side project', '£0', ['1 workspace', '3 active projects', 'Community support', '-Custom domains', '-Team roles']], ['Studio', 'For small teams shipping every week', '£24', ['Unlimited workspaces', 'Unlimited projects', 'Reply within a day', 'Custom domains', '-Team roles'], 1], ['Company', 'For larger teams with rules to follow', '£79', ['Everything in Studio', 'Single sign-on', 'Reply within an hour', 'Custom domains', 'Team roles and audit log']]];
+const tiers = document.getElementById('tiers'), tick = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3.500 9.500l3.500 3.500 7.500-8"/></svg>', dash = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 9h8"/></svg>';
+tiers.innerHTML = plans.map((p, n) => '<article class="tier' + (p[4] ? ' best' : '') + '" style="--n:' + n + '">' + (p[4] ? '<span class="tag">Most popular</span>' : '') + '<h2>' + p[0] + '</h2><p class="who">' + p[1] + '</p><p class="cost">' + p[2] + '<small> / month</small></p><ul>' +
+  p[3].map((f, k) => f[0] === '-' ? '<li class="no" style="--k:' + k + '">' + dash + '<span>' + f.slice(1) + '<span style="position:absolute;clip-path:inset(50%)"> not included</span></span></li>' : '<li style="--k:' + k + '">' + tick + f + '</li>').join('') + '</ul><a href="#">Choose ' + p[0] + '</a></article>').join('');
+new IntersectionObserver((es, ob) => { if (es[0].isIntersecting){ tiers.classList.add('in'); ob.disconnect(); } }, { threshold: .2 }).observe(tiers);
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magnifier Lens · Motion Commons</title>
+<!-- Magnifier Lens. Free to use (MIT). A round lens magnifies the photo wherever the pointer goes. A few lines of script track the pointer. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#15121f;--fg:#f4f0ff;--mute:#9e95b8;--acc:#b38cff;--acc2:#5ef2c9;--soft:#251f36}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,280px));gap:18px}@media (max-width:620px){.cards{grid-template-columns:minmax(0,320px)}}
+.card{position:relative;display:block;border-radius:18px;overflow:hidden;color:#fff;text-decoration:none;aspect-ratio:4/5;background:#222;isolation:isolate;text-align:left}
+.media{position:absolute;inset:0;overflow:hidden}.media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.8,.2,1),filter .6s,clip-path .7s cubic-bezier(.6,0,.2,1)}
+.cap{position:absolute;left:16px;right:16px;bottom:14px;z-index:2;display:grid;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}.cap b{font-size:20px;letter-spacing:-.01em}.cap span{font-size:13px;opacity:.85}
+.card::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 50%,rgba(0,0,0,.6));pointer-events:none;transition:opacity .5s}
+@media (prefers-reduced-motion:reduce){.card *,.card::after,.card::before{transition:none!important;animation:none!important}}
+.lens{position:absolute;z-index:3;width:130px;height:130px;margin:-65px;border-radius:50%;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.4);background-repeat:no-repeat;pointer-events:none;opacity:0;transition:opacity .2s}.card:hover .lens{opacity:1}
+</style>
+</head>
+<body>
+<div class="cards"><a class="card" href="#"><span class="media"><img src="../../public/img/fashion/p4.webp" alt="Folded blue denim"></span><span class="cap"><b>Blue denim</b><span>Straight cut</span></span></a><a class="card" href="#"><span class="media"><img src="../../public/img/music/p1.webp" alt="An electric guitar"></span><span class="cap"><b>Guitar lessons</b><span>Beginners</span></span></a></div><p class="hint">Hover or tab to a card.</p>
+<script>
+document.querySelectorAll('.card').forEach(c => { const img = c.querySelector('img'), lens = document.createElement('span'); lens.className = 'lens'; c.append(lens); lens.style.backgroundImage = `url(${img.src})`; c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; lens.style.left = x + 'px'; lens.style.top = y + 'px'; lens.style.backgroundSize = `${r.width * 2.5}px ${r.height * 2.5}px`; lens.style.backgroundPosition = `${-x * 2.5 + 65}px ${-y * 2.5 + 65}px`; }); });
+</script>
+</body>
+</html>

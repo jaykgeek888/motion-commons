@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video Poster with Play Button · Motion Commons</title>
+<!-- Video Poster with Play Button. Free to use (MIT). A large video poster with a pulsing play button that follows the pointer a little. Pressing it opens the player in a dialog that grows from the button; closing it stops playback. The film is not loaded until asked for. Put your own file or embed in the data-src attribute. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0f1012;--fg:#f5f3ee;--mute:#a09d96;--acc:#ff5a36}
+body{min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+.poster{position:relative;width:min(900px,100%);aspect-ratio:16/9;border-radius:26px;overflow:hidden;background:linear-gradient(140deg,#5a4634,#1d2a2c);isolation:isolate}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)} .poster:hover img{transform:scale(1.04)}
+.poster::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 40%,rgba(0,0,0,.7))}
+.cap{position:absolute;left:clamp(18px,4vw,36px);bottom:clamp(16px,4vw,32px);right:18px} .cap b{display:block;font-size:clamp(20px,3.4vw,34px);letter-spacing:-.025em;line-height:1.1} .cap span{color:var(--mute);font-size:14.5px}
+.play{position:absolute;left:50%;top:46%;width:clamp(64px,10vw,96px);aspect-ratio:1;margin:calc(clamp(64px,10vw,96px) / -2);border-radius:50%;border:0;background:var(--acc);color:#fff;cursor:pointer;transform:translate(var(--mx,0px),var(--my,0px));transition:transform .35s cubic-bezier(.3,1.3,.4,1),scale .2s}
+.play:hover{scale:1.08} .play::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--acc);animation:ping 2.2s cubic-bezier(.2,.6,.3,1) infinite}
+.play::after{content:"";position:absolute;left:54%;top:50%;translate:-50% -50%;border:solid transparent;border-width:.75em 0 .75em 1.2em;border-left-color:#fff;font-size:clamp(14px,2vw,20px)}
+:focus-visible{outline:3px solid #fff;outline-offset:4px}
+dialog{width:min(960px,calc(100vw - 32px));margin:auto;padding:0;border:0;border-radius:18px;background:#000;overflow:visible;transform-origin:var(--ox,50%) var(--oy,50%);opacity:0;transform:scale(.3);transition:opacity .25s,transform .25s ease-in}
+dialog.on{opacity:1;transform:none;transition:opacity .25s,transform .5s cubic-bezier(.3,1.2,.4,1)}
+dialog::backdrop{background:rgba(5,5,6,.82);opacity:0;transition:opacity .3s} dialog.on::backdrop{opacity:1}
+.frame{aspect-ratio:16/9;border-radius:18px;overflow:hidden;display:grid;place-items:center;color:var(--mute);text-align:center;padding:20px} .frame video,.frame iframe{width:100%;height:100%;border:0;display:block}
+.x{position:absolute;right:0;top:-48px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:17px;cursor:pointer}
+@keyframes ping{to{transform:scale(1.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){.play::before{animation:none}.play,dialog,dialog.on,.poster img{transition:none}}
+</style>
+</head>
+<body>
+<div class="poster" id="poster"><img src="../../public/img/travel/hero.webp" alt="" onerror="this.remove()">
+  <button class="play" id="play" type="button" aria-label="Play film: A year on the coast path, 2 minutes" data-src=""></button>
+  <div class="cap"><b>A year on the coast path</b><span>Short film · 2 min</span></div></div>
+<dialog id="dlg" aria-label="Film player"><button class="x" id="x" type="button" aria-label="Close film">✕</button><div class="frame" id="frame"></div></dialog>
+<script>
+const poster = document.getElementById('poster'), play = document.getElementById('play'), dlg = document.getElementById('dlg'), frame = document.getElementById('frame');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!still) poster.addEventListener('pointermove', e => { const r = play.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), near = Math.hypot(dx, dy) < 220;   // the button leans towards a nearby pointer
+  play.style.setProperty('--mx', (near ? dx * .25 : 0) + 'px'); play.style.setProperty('--my', (near ? dy * .25 : 0) + 'px'); });
+poster.addEventListener('pointerleave', () => { play.style.setProperty('--mx', '0px'); play.style.setProperty('--my', '0px'); });
+function open(){
+  const src = play.dataset.src;                                                   // nothing is fetched until now
+  frame.innerHTML = !src ? '<p>Put a video file or embed address in data-src on the play button.</p>' : /\.(mp4|webm|mov)(\?|$)/i.test(src) ? `<video src="${src}" controls autoplay playsinline></video>` : `<iframe src="${src}" allow="autoplay; fullscreen" title="Film"></iframe>`;
+  dlg.showModal(); const b = play.getBoundingClientRect(), d = dlg.getBoundingClientRect(); dlg.style.setProperty('--ox', b.left + b.width / 2 - d.left + 'px'); dlg.style.setProperty('--oy', b.top + b.height / 2 - d.top + 'px');
+  void dlg.offsetWidth; dlg.classList.add('on');
+}
+function shut(){ dlg.classList.remove('on'); setTimeout(() => { frame.innerHTML = ''; dlg.close(); }, still ? 0 : 250); }      // emptying the frame stops the sound
+play.onclick = open; document.getElementById('x').onclick = shut;
+dlg.addEventListener('cancel', e => { e.preventDefault(); shut(); }); dlg.addEventListener('click', e => { if (e.target === dlg) shut(); });
+</script>
+</body>
+</html>

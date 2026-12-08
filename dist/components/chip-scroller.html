@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scrolling Chip Rail · Motion Commons</title>
+<!-- Scrolling Chip Rail. Free to use (MIT). The rail scrolls by touch, trackpad or the arrow buttons. Edges fade only on the side where more chips are hidden, and each arrow disappears when there is nothing left that way. The chosen chip scrolls itself into view. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f6f4f0;--fg:#1b1a17;--mute:#726e66;--chip:#e9e5dd;--acc:#1b1a17}
+body{min-height:100vh;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+
+.rail{position:relative;width:min(560px,100%)}
+.scroll{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:6px 2px;-webkit-mask:linear-gradient(90deg,transparent,#000 var(--l,0px),#000 calc(100% - var(--r,48px)),transparent);mask:linear-gradient(90deg,transparent,#000 var(--l,0px),#000 calc(100% - var(--r,48px)),transparent)}
+.scroll::-webkit-scrollbar{display:none}
+.scroll button{flex:none;scroll-snap-align:center;font:600 15px/1 inherit;padding:12px 18px;border-radius:999px;border:0;background:var(--chip);color:var(--fg);cursor:pointer;transition:background .25s,color .25s,transform .2s}
+.scroll button:active{transform:scale(.96)} .scroll button[aria-pressed=true]{background:var(--acc);color:#fff}
+.arrow{position:absolute;top:50%;width:38px;height:38px;margin-top:-19px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 14px rgba(30,25,10,.16);cursor:pointer;display:grid;place-items:center;transition:opacity .2s,transform .2s;z-index:1}
+.arrow.l{left:-10px} .arrow.r{right:-10px} .arrow[disabled]{opacity:0;pointer-events:none;transform:scale(.8)}
+.arrow i{width:8px;height:8px;border-right:2px solid var(--fg);border-top:2px solid var(--fg);transform:translateX(-2px) rotate(45deg)} .arrow.l i{transform:translateX(2px) rotate(-135deg)}
+:focus-visible{outline:3px solid #3b6cf0;outline-offset:2px}
+@media (hover:none){.arrow{display:none}}
+@media (prefers-reduced-motion:reduce){.scroll button,.arrow{transition:none}}
+</style>
+</head>
+<body>
+<div class="rail"><button class="arrow l" type="button" aria-label="Scroll back" disabled><i></i></button>
+  <div class="scroll" id="sc" role="group" aria-label="Categories"></div>
+  <button class="arrow r" type="button" aria-label="Scroll forward"><i></i></button></div>
+<p class="hint" id="out" role="status">Showing: Everything</p>
+<script>
+const sc = document.getElementById('sc'), [prev, next] = document.querySelectorAll('.arrow'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+'Everything,Bread,Pastry,Cakes,Sourdough,Gluten free,Vegan,Savoury,Seasonal,Gift boxes,Coffee,Workshops'.split(',').forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', i === 0); sc.append(b); });
+function edges(){
+  const max = sc.scrollWidth - sc.clientWidth, x = sc.scrollLeft;
+  sc.style.setProperty('--l', x > 2 ? '48px' : '0px'); sc.style.setProperty('--r', x < max - 2 ? '48px' : '0px'); prev.disabled = x <= 2; next.disabled = x >= max - 2;
+}
+const by = d => sc.scrollBy({ left: d * sc.clientWidth * .7, behavior: calm.matches ? 'auto' : 'smooth' });
+prev.addEventListener('click', () => by(-1)); next.addEventListener('click', () => by(1));
+sc.addEventListener('scroll', edges, { passive: true }); addEventListener('resize', edges);
+sc.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; [...sc.children].forEach(c => c.setAttribute('aria-pressed', c === b)); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); document.getElementById('out').textContent = 'Showing: ' + b.textContent; });
+sc.addEventListener('keydown', e => { const kids = [...sc.children], i = kids.indexOf(document.activeElement), to = { ArrowRight: i + 1, ArrowLeft: i - 1 }[e.key]; if (i >= 0 && kids[to]){ e.preventDefault(); kids[to].focus(); } });
+edges();
+</script>
+</body>
+</html>

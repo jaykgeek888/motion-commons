@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer Logo Tabs · Motion Commons</title>
+<!-- Customer Logo Tabs. Free to use (MIT). A row of customer wordmarks acts as tabs. Choosing one slides a marker under it and swaps the panel: the quote slides in from the side you moved towards and the result figure counts up. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f5f2;--fg:#191c17;--mute:#6c7266;--panel:#fff;--acc:#2d6a4f}
+html{overflow-x:clip}
+body{min-height:100vh;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+
+.box{width:min(640px,100%);display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+[role=tablist]{position:relative;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:10px}
+[role=tab]{flex:none;padding:10px 16px;border:0;background:none;color:var(--mute);cursor:pointer;font-size:19px;opacity:.6;transition:opacity .25s,color .25s;white-space:nowrap}
+[role=tab]:nth-child(1){font:800 19px/1 Georgia,serif;letter-spacing:-.02em} [role=tab]:nth-child(2){font:600 17px/1 ui-monospace,Menlo,monospace} [role=tab]:nth-child(3){font:700 19px/1 system-ui;letter-spacing:.18em;text-transform:lowercase} [role=tab]:nth-child(4){font:italic 700 20px/1 Georgia,serif}
+[role=tab][aria-selected=true]{opacity:1;color:var(--fg)} [role=tab]:focus-visible{outline:3px solid var(--acc);outline-offset:-2px;border-radius:8px}
+.mark{position:absolute;left:0;bottom:4px;height:3px;width:var(--w,0px);border-radius:3px;background:var(--acc);transform:translateX(var(--x,0px));transition:transform .45s cubic-bezier(.3,1.2,.4,1),width .45s cubic-bezier(.3,1.2,.4,1)}
+[role=tabpanel]{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center;padding:28px;border-radius:24px;background:var(--panel);box-shadow:0 16px 40px rgba(30,40,25,.08)} [role=tabpanel][hidden]{display:none}
+[role=tabpanel].enter{animation:slide .45s cubic-bezier(.2,.9,.3,1)}
+[role=tabpanel] p{font-size:20px;line-height:1.35;letter-spacing:-.01em} [role=tabpanel] small{display:block;margin-top:12px;color:var(--mute);font-size:14.5px}
+.fig{text-align:right} .fig strong{display:block;font-size:54px;letter-spacing:-.04em;line-height:1;color:var(--acc);font-variant-numeric:tabular-nums} .fig span{color:var(--mute);font-size:14px}
+[role=tabpanel]:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@keyframes slide{from{opacity:0;transform:translateX(calc(var(--dir,1) * 30px))}}
+@media (max-width:560px){[role=tabpanel]{grid-template-columns:1fr}.fig{text-align:left}}
+@media (prefers-reduced-motion:reduce){.mark{transition:none}[role=tabpanel].enter{animation:none}}
+</style>
+</head>
+<body>
+<div class="box" id="box"><div role="tablist" aria-label="Customer stories" id="tl"><span class="mark" aria-hidden="true"></span></div></div>
+<script>
+const data = [['Harrow & Vine', 'Stock counts that took a weekend now take a morning.', 'Imogen Hart, shop manager', 71, '%', 'less time counting'], ['kiln.works', 'We ship twice as many orders with the same three people.', 'Daniyar Seitkali, founder', 2.1, '×', 'orders per person'], ['northbound', 'Returns stopped being a guessing game.', 'Sofia Lindgren, operations', 38, '%', 'fewer lost returns'], ['Petit Four', 'I can see what is selling from the bus home.', 'Amara Diallo, owner', 14, 'h', 'saved every week']];
+const box = document.getElementById('box'), tl = document.getElementById('tl'), mark = tl.querySelector('.mark'); let cur = 0, raf = 0;
+const tabs = data.map((d, i) => { const b = document.createElement('button'); b.role = 'tab'; b.type = 'button'; b.id = 't' + i; b.textContent = d[0]; b.setAttribute('aria-controls', 'p' + i); tl.insertBefore(b, mark);
+  box.insertAdjacentHTML('beforeend', '<section role="tabpanel" id="p' + i + '" aria-labelledby="t' + i + '" tabindex="0" hidden><div><p>“' + d[1] + '”</p><small>' + d[2] + '</small></div><div class="fig"><strong></strong><span>' + d[5] + '</span></div></section>');
+  b.addEventListener('click', () => pick(i)); return b; });
+function count(i){ const el = document.querySelector('#p' + i + ' strong'), to = data[i][3], dec = to % 1 ? 1 : 0, t0 = performance.now(); cancelAnimationFrame(raf); (function s(now){ const k = Math.min(1, (now - t0) / 900), v = to * (1 - Math.pow(1 - k, 3)); el.textContent = v.toFixed(dec) + data[i][4]; if (k < 1) raf = requestAnimationFrame(s); })(t0); }
+function pick(i, focus){
+  i = (i + tabs.length) % tabs.length; const dir = i >= cur ? 1 : -1; cur = i;
+  tabs.forEach((t, n) => { t.setAttribute('aria-selected', n === i); t.tabIndex = n === i ? 0 : -1; const p = document.getElementById('p' + n); p.hidden = n !== i; if (n === i){ p.style.setProperty('--dir', dir); p.classList.remove('enter'); void p.offsetWidth; p.classList.add('enter'); } });
+  mark.style.setProperty('--x', tabs[i].offsetLeft + 16 + 'px'); mark.style.setProperty('--w', tabs[i].offsetWidth - 32 + 'px'); tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (focus) tabs[i].focus(); count(i);
+}
+tl.addEventListener('keydown', e => { const to = { ArrowRight: cur + 1, ArrowLeft: cur - 1, Home: 0, End: tabs.length - 1 }[e.key]; if (to !== undefined){ e.preventDefault(); pick(to, true); } });
+addEventListener('resize', () => pick(cur)); pick(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Integration Grid · Motion Commons</title>
+<!-- Integration Grid. Free to use (MIT). A grid of apps you can connect. Type to search, tap a chip to narrow by category, and tiles shrink away or pop back as the results change. Each tile has a Connect button that flips to a ticked Connected state. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f1f2f6;--fg:#171923;--mute:#6a7085;--panel:#fff;--acc:#3d52e8}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.wrap{width:min(940px,100%);margin:0 auto;padding:clamp(36px,7vw,80px) 22px}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;letter-spacing:-.03em} .lede{color:var(--mute);margin:8px 0 22px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.tools input{flex:1 1 220px;min-width:0;font:inherit;padding:13px 16px;border-radius:13px;border:1.5px solid #dcdfe9;background:var(--panel)} .tools input:focus{outline:0;border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px} .chips button{font:600 14.5px/1 inherit;padding:11px 14px;border-radius:999px;border:0;background:#e3e5ee;color:var(--fg);cursor:pointer} .chips button[aria-pressed=true]{background:var(--fg);color:#fff}
+.count{color:var(--mute);font-size:14.5px;margin-bottom:16px}
+.grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.grid li{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:18px;background:var(--panel);box-shadow:0 3px 12px rgba(30,35,70,.06);animation:pop .4s cubic-bezier(.3,1.3,.5,1) both;animation-delay:calc(var(--n) * 30ms)} .grid li[hidden]{display:none}
+.mono{width:44px;height:44px;border-radius:13px;flex:none;display:grid;place-items:center;background:var(--c);color:#fff;font:800 18px/1 system-ui;letter-spacing:-.04em}
+.grid div{flex:1;min-width:0} .grid b{display:block;font-size:16.5px;letter-spacing:-.01em} .grid p{color:var(--mute);font-size:14.5px;line-height:1.35;margin:2px 0 10px}
+.grid button{font:650 13.5px/1 inherit;padding:9px 12px;border-radius:9px;border:0;background:#eceef6;color:var(--fg);cursor:pointer;transition:background .2s,color .2s} .grid button[aria-pressed=true]{background:#dff3e7;color:#17764a}
+.none{padding:40px 16px;text-align:center;color:var(--mute);border-radius:18px;background:var(--panel)} .none button{margin-top:10px;font:650 14.5px/1 inherit;padding:11px 15px;border-radius:10px;border:0;background:var(--fg);color:#fff;cursor:pointer} .none[hidden]{display:none}
+@keyframes pop{from{opacity:0;transform:scale(.92)}}
+@media (prefers-reduced-motion:reduce){.grid li{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap"><h1>Connect what you already use</h1><p class="lede" id="lede">None connected yet.</p>
+  <div class="tools"><input id="q" type="search" placeholder="Search apps" aria-label="Search apps" autocomplete="off"><div class="chips" id="chips" role="group" aria-label="Category"></div></div>
+  <p class="count" id="count" role="status"></p><ul class="grid" id="grid"></ul><div class="none" id="none" hidden><p>No app matches that.</p><button type="button" id="clear">Clear search and filters</button></div></div>
+<script>
+const apps = [['Ledgerline', 'Money', 'Send invoices from a finished job.', '#2f7d5b'], ['Paystub', 'Money', 'Push hours straight into payroll.', '#b5622a'], ['Coinjar', 'Money', 'Take card payments on site.', '#7a4fd6'], ['Mailroom', 'Messages', 'Email customers when a job moves.', '#2f6fd2'], ['Pingboard', 'Messages', 'Post updates to your team channel.', '#d2417a'], ['Textwell', 'Messages', 'Text a reminder the day before.', '#1f8f8f'], ['Daybook', 'Calendar', 'Two-way sync with your calendar.', '#c2932f'], ['Slotwise', 'Calendar', 'Let customers book a free slot.', '#5a67d8'], ['Vaultbox', 'Files', 'Store site photos in a shared folder.', '#3a8f2f'], ['Papertrail', 'Files', 'File signed quotes automatically.', '#8a5a3a'], ['Routefox', 'Maps', 'Plan the day’s drive between jobs.', '#d2552f'], ['Pinpoint', 'Maps', 'See every van on one map.', '#375a9e']];
+const grid = document.getElementById('grid'), q = document.getElementById('q'), chips = document.getElementById('chips'), count = document.getElementById('count'), none = document.getElementById('none'), lede = document.getElementById('lede'); let cat = 'All';
+chips.innerHTML = ['All', ...new Set(apps.map(a => a[1]))].map((c, i) => '<button type="button" aria-pressed="' + (i === 0) + '">' + c + '</button>').join('');
+grid.innerHTML = apps.map(a => '<li data-c="' + a[1] + '" data-t="' + (a[0] + ' ' + a[2]).toLowerCase() + '"><span class="mono" style="--c:' + a[3] + '" aria-hidden="true">' + a[0][0] + a[0][1] + '</span><div><b>' + a[0] + '</b><p>' + a[2] + '</p><button type="button" aria-pressed="false" aria-label="Connect ' + a[0] + '">Connect</button></div></li>').join('');
+const tiles = [...grid.children];
+function filter(){
+  const v = q.value.trim().toLowerCase(); let n = 0;
+  tiles.forEach(t => { const on = (cat === 'All' || t.dataset.c === cat) && t.dataset.t.includes(v); if (on){ t.style.setProperty('--n', n++); if (t.hidden){ t.hidden = false; } } else t.hidden = true; });
+  count.textContent = n + (n === 1 ? ' app' : ' apps'); none.hidden = n > 0;
+}
+q.addEventListener('input', filter);
+chips.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cat = b.textContent; [...chips.children].forEach(x => x.setAttribute('aria-pressed', x === b)); filter(); });
+grid.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Connected ✓' : 'Connect'; const n = grid.querySelectorAll('button[aria-pressed=true]').length; lede.textContent = n ? n + (n === 1 ? ' app connected.' : ' apps connected.') : 'None connected yet.'; });
+document.getElementById('clear').addEventListener('click', () => { q.value = ''; chips.firstElementChild.click(); q.focus(); });
+filter();
+</script>
+</body>
+</html>

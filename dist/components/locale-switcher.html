@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Language and Region Switcher · Motion Commons</title>
+<!-- Language and Region Switcher. Free to use (MIT). The button shows the current language. It opens a panel with a filter box and a list; type to narrow it, arrow through, and press Enter. The demo text switches language so you can see it work. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef2f1;--fg:#13201c;--mute:#61736c;--panel:#fff;--acc:#127a5b}
+body{min-height:100vh;display:grid;place-items:center;gap:22px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+
+.wrap{position:relative}
+.trig{display:inline-flex;align-items:center;gap:10px;font:600 15.5px/1 inherit;padding:13px 16px;border-radius:12px;border:0;background:var(--panel);color:var(--fg);cursor:pointer;box-shadow:0 4px 14px rgba(20,40,30,.08)}
+.trig svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6} .trig i{width:7px;height:7px;border-right:1.8px solid;border-bottom:1.8px solid;transform:translateY(-2px) rotate(45deg);transition:transform .25s} .trig[aria-expanded=true] i{transform:translateY(2px) rotate(225deg)}
+.pop{position:absolute;z-index:5;left:50%;top:calc(100% + 10px);width:270px;margin-left:-135px;padding:8px;border-radius:16px;background:var(--panel);box-shadow:0 20px 50px rgba(20,40,30,.2),0 0 0 1px rgba(20,40,30,.06);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.96);transform-origin:50% 0;transition:opacity .16s,transform .24s cubic-bezier(.3,1.3,.5,1),visibility 0s .2s}
+.pop.open{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.pop input{width:100%;font:15px/1 inherit;padding:11px 12px;border-radius:10px;border:1.5px solid #dbe3e0;margin-bottom:6px} .pop input:focus{outline:0;border-color:var(--acc)}
+.pop ul{list-style:none;padding:0;max-height:230px;overflow:auto}
+.pop li{display:flex;align-items:baseline;gap:8px;padding:9px 10px;border-radius:9px;cursor:pointer} .pop li small{color:var(--mute);margin-left:auto;font-size:13px}
+.pop li.act{background:#e8f3ef} .pop li[aria-selected=true]{font-weight:650} .pop li[aria-selected=true]::before{content:"✓";color:var(--acc)}
+.pop .none{color:var(--mute);cursor:default}
+h1{font-size:clamp(30px,6vw,52px);letter-spacing:-.03em;text-align:center}
+.trig:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.pop,.trig i{transition:none}}
+</style>
+</head>
+<body>
+<h1 id="hello">Hello, welcome back</h1>
+<div class="wrap" id="wrap"><button class="trig" id="trig" type="button" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M2 10h16M10 2c3 3 3 13 0 16M10 2c-3 3-3 13 0 16"/></svg><span id="cur">English</span><i aria-hidden="true"></i></button>
+  <div class="pop" id="pop"><input id="q" type="text" placeholder="Filter languages" aria-label="Filter languages" role="combobox" aria-expanded="true" aria-controls="list" aria-autocomplete="list" autocomplete="off"><ul id="list" role="listbox" aria-label="Languages"></ul></div></div>
+<p class="hint">Open it, type "po" and press Enter.</p>
+<script>
+const langs = [['en', 'English', 'English', 'Hello, welcome back'], ['es', 'Español', 'Spanish', 'Hola, bienvenido de nuevo'], ['fr', 'Français', 'French', 'Bonjour, bon retour'], ['de', 'Deutsch', 'German', 'Hallo, willkommen zurück'], ['pt', 'Português', 'Portuguese', 'Olá, bem-vindo de volta'], ['it', 'Italiano', 'Italian', 'Ciao, bentornato'], ['nl', 'Nederlands', 'Dutch', 'Hallo, welkom terug'], ['pl', 'Polski', 'Polish', 'Cześć, witaj ponownie'], ['sv', 'Svenska', 'Swedish', 'Hej, välkommen tillbaka'], ['tl', 'Filipino', 'Filipino', 'Kumusta, maligayang pagbabalik']];
+const wrap = document.getElementById('wrap'), trig = document.getElementById('trig'), pop = document.getElementById('pop'), q = document.getElementById('q'), list = document.getElementById('list');
+let chosen = 'en', shown = [], act = 0;
+function render(){
+  const f = q.value.trim().toLowerCase(); shown = langs.filter(l => (l[1] + ' ' + l[2]).toLowerCase().includes(f)); act = Math.min(act, Math.max(0, shown.length - 1));
+  list.innerHTML = shown.length ? '' : '<li class="none">No language matches</li>';
+  shown.forEach((l, i) => { const li = document.createElement('li'); li.id = 'o-' + l[0]; li.role = 'option'; li.lang = l[0]; li.setAttribute('aria-selected', l[0] === chosen); li.className = i === act ? 'act' : ''; li.innerHTML = l[1] + '<small lang="en">' + l[2] + '</small>'; li.addEventListener('click', () => choose(l)); li.addEventListener('pointermove', () => { if (act !== i){ act = i; render(); } }); list.append(li); });
+  shown[act] ? q.setAttribute('aria-activedescendant', 'o-' + shown[act][0]) : q.removeAttribute('aria-activedescendant');
+  list.querySelector('.act')?.scrollIntoView({ block: 'nearest' });
+}
+function show(on, refocus){ pop.classList.toggle('open', on); trig.setAttribute('aria-expanded', on); if (on){ q.value = ''; act = Math.max(0, langs.findIndex(l => l[0] === chosen)); render(); q.focus(); } else if (refocus) trig.focus(); }
+function choose(l){ chosen = l[0]; document.getElementById('cur').textContent = l[1]; const h = document.getElementById('hello'); h.textContent = l[3]; h.lang = l[0]; show(false, true); }
+trig.addEventListener('click', () => show(!pop.classList.contains('open')));
+q.addEventListener('input', () => { act = 0; render(); });
+q.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); if (shown.length){ act = (act + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length; render(); } }
+  else if (e.key === 'Enter'){ e.preventDefault(); if (shown[act]) choose(shown[act]); }
+  else if (e.key === 'Escape') show(false, true);
+});
+addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) show(false); });
+</script>
+</body>
+</html>

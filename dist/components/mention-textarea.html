@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mention Suggestions · Motion Commons</title>
+<!-- Mention Suggestions. Free to use (MIT). Type @ and a few letters and a list of matching teammates opens under the box. Arrow keys move through it, Enter or Tab inserts the name, and Esc dismisses it. The match is highlighted in each name. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eceef3;--fg:#171a23;--mute:#6b7186;--panel:#fff;--hit:#eef1fb;--acc:#3350e0}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.card{width:min(460px,100%);border-radius:22px;background:var(--panel);box-shadow:0 14px 36px rgba(20,25,60,.1);padding:20px;display:grid;gap:12px}
+.card label{font-weight:650;font-size:17px}
+.box{position:relative}
+textarea{display:block;width:100%;min-height:120px;resize:vertical;font:inherit;padding:13px 14px;border-radius:13px;border:1.5px solid #d6dae6;color:var(--fg);background:#fbfbfd} textarea:focus{border-color:var(--acc);outline:0;box-shadow:0 0 0 3px rgba(51,80,224,.18)}
+.pop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:3;list-style:none;padding:6px;border-radius:14px;background:var(--panel);box-shadow:0 18px 44px rgba(20,25,60,.2),0 0 0 1px rgba(20,25,60,.07);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .15s,transform .2s,visibility 0s .15s} .pop.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.pop li{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:10px;cursor:pointer} .pop li[aria-selected=true]{background:var(--hit)}
+.pop i{width:32px;height:32px;flex:none;border-radius:50%;background:var(--c);color:#fff;font:700 12.5px/32px system-ui;text-align:center;font-style:normal}
+.pop span{font-weight:500} .pop span b{font-weight:750} .pop small{margin-left:auto;color:var(--mute);font-size:13.5px} .pop .none{color:var(--mute);cursor:default;padding:10px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px} .foot button{font:600 15px/1 inherit;padding:12px 18px;border-radius:11px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.pop{transition:none}}
+</style>
+</head>
+<body>
+<div class="card"><label for="ta">Comment on the kiln schedule</label>
+  <div class="box"><textarea id="ta" aria-controls="pop" aria-expanded="false" aria-autocomplete="list" placeholder="Type @ to mention someone"></textarea><ul class="pop" id="pop" role="listbox" aria-label="People"></ul></div>
+  <div class="foot"><span class="hint" id="out" role="status">Nobody mentioned yet.</span><button type="button" id="send">Post</button></div></div>
+<script>
+const people = [['Anouk Verbeek', 'Glazing', '#c0563f'], ['Bashir Rahimi', 'Kiln lead', '#3c7a5e'], ['Benedetta Rossi', 'Studio manager', '#7a55c7'], ['Callum Abara', 'Throwing', '#2f6fb3'], ['Ana Lucia Prieto', 'Packing', '#b3852f'], ['Ravi Anand', 'Front desk', '#52607a'], ['Mireille Abadie', 'Glazing', '#a14a86']];
+const ta = document.getElementById('ta'), pop = document.getElementById('pop'), out = document.getElementById('out'); let hits = [], act = 0, from = -1;
+const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+function look(){
+  const before = ta.value.slice(0, ta.selectionStart), m = before.match(/(^|\s)@([\p{L}]*)$/u);
+  if (!m){ hide(); return; } const q = m[2].toLowerCase(); from = before.length - m[2].length - 1;
+  hits = people.filter(p => p[0].toLowerCase().split(' ').some(w => w.startsWith(q)) || p[0].toLowerCase().startsWith(q)).slice(0, 5); act = 0; draw(q);
+}
+function draw(q){
+  pop.innerHTML = hits.length ? hits.map((p, i) => { const at = p[0].toLowerCase().split(' ').reduce((a, w, n, arr) => a >= 0 ? a : (w.startsWith(q) ? arr.slice(0, n).join(' ').length + (n ? 1 : 0) : -1), -1);
+    const nm = at < 0 || !q ? esc(p[0]) : esc(p[0].slice(0, at)) + '<b>' + esc(p[0].slice(at, at + q.length)) + '</b>' + esc(p[0].slice(at + q.length));
+    return '<li role="option" id="o' + i + '" aria-selected="' + (i === act) + '"><i style="--c:' + p[2] + '" aria-hidden="true">' + p[0].split(' ').map(w => w[0]).slice(0, 2).join('') + '</i><span>' + nm + '</span><small>' + p[1] + '</small></li>'; }).join('') : '<li class="none" role="option" aria-disabled="true">No one matches. Keep typing or press Esc.</li>';
+  pop.classList.add('on'); ta.setAttribute('aria-expanded', 'true'); if (hits.length) ta.setAttribute('aria-activedescendant', 'o' + act); else ta.removeAttribute('aria-activedescendant');
+}
+function hide(){ pop.classList.remove('on'); ta.setAttribute('aria-expanded', 'false'); ta.removeAttribute('aria-activedescendant'); hits = []; from = -1; }
+function pick(i){ const p = hits[i]; if (!p) return; const end = ta.selectionStart, ins = '@' + p[0] + ' '; ta.value = ta.value.slice(0, from) + ins + ta.value.slice(end); const at = from + ins.length; hide(); ta.focus(); ta.setSelectionRange(at, at); count(); }
+function count(){ const n = people.filter(p => ta.value.includes('@' + p[0])).length; out.textContent = n ? n + (n === 1 ? ' person' : ' people') + ' will be notified.' : 'Nobody mentioned yet.'; }
+ta.addEventListener('input', () => { look(); count(); }); ta.addEventListener('click', look);
+ta.addEventListener('keydown', e => {
+  if (!pop.classList.contains('on')) return;
+  if (e.key === 'Escape'){ e.preventDefault(); hide(); return; } if (!hits.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); act = (act + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length; [...pop.children].forEach((li, i) => li.setAttribute('aria-selected', i === act)); ta.setAttribute('aria-activedescendant', 'o' + act); }
+  else if (e.key === 'Enter' || e.key === 'Tab'){ e.preventDefault(); pick(act); }
+});
+pop.addEventListener('pointerdown', e => { const li = e.target.closest('li[id]'); if (!li) return; e.preventDefault(); pick(+li.id.slice(1)); });
+ta.addEventListener('blur', () => setTimeout(hide, 120));
+document.getElementById('send').addEventListener('click', () => { out.textContent = ta.value.trim() ? 'Comment posted.' : 'Write a comment first.'; });
+</script>
+</body>
+</html>

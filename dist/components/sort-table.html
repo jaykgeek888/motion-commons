@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sortable Table · Motion Commons</title>
+<!-- Sortable Table. Free to use (MIT). Click a column heading and the rows glide to their new order instead of jumping. A box above filters as you type, with matching rows fading in. Numbers sort as numbers; the heading shows the direction and announces it to screen readers. Becomes stacked cards on phones. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f3f4f6;--card:#fff;--fg:#151821;--mute:#727887;--line:#e7e9ee;--hit:#f6f7fa;--acc:#3457e0}
+body{min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+.card{width:min(680px,100%);border-radius:22px;background:var(--card);box-shadow:0 16px 44px rgba(20,25,50,.08);overflow:hidden}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px} h2{font-size:18px}
+.bar input{font:inherit;padding:9px 13px;border-radius:10px;border:1.5px solid var(--line);outline:0;width:min(210px,46%)} .bar input:focus{border-color:var(--acc)}
+table{width:100%;border-collapse:collapse} th,td{padding:13px 20px;text-align:left} td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+thead th{font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);padding-block:0}
+th button{font:650 13px/1 inherit;color:inherit;border:0;background:none;padding:12px 0;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+th button::after{content:"↑";opacity:0;transition:opacity .2s,transform .3s} th[aria-sort] button{color:var(--fg)} th[aria-sort] button::after{opacity:1} th[aria-sort=descending] button::after{transform:rotate(180deg)}
+th button:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 50%,transparent);outline-offset:2px;border-radius:4px}
+tbody tr{border-bottom:1px solid var(--line);background:var(--card)} tbody tr:last-child{border:0} tbody tr:hover{background:var(--hit)}
+tbody tr.new{animation:in .35s}
+.tag{font-size:12.5px;font-weight:650;padding:3px 8px;border-radius:999px;background:#e9f6ee;color:#17784d} .tag.low{background:#fdeee6;color:#b8501d}
+.none{padding:28px;text-align:center;color:var(--mute)}
+@keyframes in{from{opacity:0}}
+@media (max-width:560px){thead{position:absolute;clip-path:inset(50%)}tbody tr{display:grid;grid-template-columns:1fr auto;padding:10px 0}td{padding:3px 20px}td.n{text-align:left;color:var(--mute)}td.n::before{content:attr(data-h) ": "}}
+@media (prefers-reduced-motion:reduce){tbody tr.new{animation:none}}
+</style>
+</head>
+<body>
+<div class="card"><div class="bar"><h2>Seed stock</h2><input id="q" type="search" placeholder="Filter by name…" aria-label="Filter by name"></div>
+<table id="t"><thead><tr><th scope="col"><button type="button" data-k="0">Variety</button></th><th scope="col" class="n"><button type="button" data-k="1">Packets</button></th><th scope="col" class="n"><button type="button" data-k="2">Price</button></th><th scope="col"><button type="button" data-k="3">Sow in</button></th></tr></thead>
+<tbody>
+<tr><td>Borlotti bean</td><td class="n" data-h="Packets">142</td><td class="n" data-h="Price">£2.40</td><td>May</td></tr>
+<tr><td>Cavolo nero</td><td class="n" data-h="Packets">38</td><td class="n" data-h="Price">£1.95</td><td>April</td></tr>
+<tr><td>Chioggia beetroot</td><td class="n" data-h="Packets">9</td><td class="n" data-h="Price">£2.10</td><td>March</td></tr>
+<tr><td>Gardener's Delight tomato</td><td class="n" data-h="Packets">210</td><td class="n" data-h="Price">£2.75</td><td>February</td></tr>
+<tr><td>Purple sprouting broccoli</td><td class="n" data-h="Packets">64</td><td class="n" data-h="Price">£2.20</td><td>April</td></tr>
+<tr><td>Rainbow chard</td><td class="n" data-h="Packets">17</td><td class="n" data-h="Price">£1.80</td><td>March</td></tr>
+</tbody></table><p class="none" id="none" hidden>Nothing matches that.</p></div>
+<script>
+const body = document.querySelector('#t tbody'), heads = [...document.querySelectorAll('#t th')], rows = [...body.rows], none = document.getElementById('none');
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June'], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const key = (tr, k) => { const t = tr.cells[k].textContent.trim(); return k === 3 ? MONTHS.indexOf(t) : k ? parseFloat(t.replace(/[^\d.]/g, '')) : t.toLowerCase(); };
+let sortK = -1, dir = 1;
+function reorder(next){                                                           // FLIP: measure, reorder, then animate from the old position
+  const before = new Map(rows.map(r => [r, r.getBoundingClientRect().top]));
+  next();
+  if (still) return;
+  rows.forEach(r => { if (r.hidden) return; const dy = before.get(r) - r.getBoundingClientRect().top; if (dy) r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3,1,.3,1)' }); });
+}
+heads.forEach((th, k) => th.querySelector('button').onclick = () => {
+  dir = sortK === k ? -dir : 1; sortK = k; heads.forEach(h => h.removeAttribute('aria-sort')); th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
+  reorder(() => { rows.sort((a, b) => { const x = key(a, k), y = key(b, k); return (x > y ? 1 : x < y ? -1 : 0) * dir; }); rows.forEach(r => body.append(r)); });
+});
+document.getElementById('q').addEventListener('input', e => { const q = e.target.value.trim().toLowerCase(); let shown = 0;
+  reorder(() => rows.forEach(r => { const hit = r.cells[0].textContent.toLowerCase().includes(q); if (hit && r.hidden) r.classList.add('new'); else r.classList.remove('new'); r.hidden = !hit; shown += hit; })); none.hidden = shown > 0; });
+rows.forEach(r => { const td = r.cells[1], n = +td.textContent; if (n < 20) td.innerHTML = `<span class="tag low">${n} left</span>`; });
+</script>
+</body>
+</html>

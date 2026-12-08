@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blinds Reveal · Motion Commons</title>
+<!-- Blinds Reveal. Free to use (MIT). The photo appears through blinds that open one by one. CSS only. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f6efe7;--fg:#2a1d16;--mute:#8b766a;--acc:#d9572b;--acc2:#2f7d6b;--soft:#ead9c9}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,280px));gap:18px}@media (max-width:620px){.cards{grid-template-columns:minmax(0,320px)}}
+.card{position:relative;display:block;border-radius:18px;overflow:hidden;color:#fff;text-decoration:none;aspect-ratio:4/5;background:#222;isolation:isolate;text-align:left}
+.media{position:absolute;inset:0;overflow:hidden}.media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.8,.2,1),filter .6s,clip-path .7s cubic-bezier(.6,0,.2,1)}
+.cap{position:absolute;left:16px;right:16px;bottom:14px;z-index:2;display:grid;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}.cap b{font-size:20px;letter-spacing:-.01em}.cap span{font-size:13px;opacity:.85}
+.card::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 50%,rgba(0,0,0,.6));pointer-events:none;transition:opacity .5s}
+@media (prefers-reduced-motion:reduce){.card *,.card::after,.card::before{transition:none!important;animation:none!important}}
+.media i{position:absolute;left:0;right:0;z-index:1;background:var(--fg);transition:transform .45s cubic-bezier(.6,0,.2,1)}.card:is(:hover,:focus-visible) .media i{transform:scaleY(0)}
+</style>
+</head>
+<body>
+<div class="cards"><a class="card" href="#"><span class="media"><i style="top:0.00%;height:calc(16.67% + 1px);transition-delay:0ms;transform-origin:top"></i><i style="top:16.67%;height:calc(16.67% + 1px);transition-delay:50ms;transform-origin:bottom"></i><i style="top:33.33%;height:calc(16.67% + 1px);transition-delay:100ms;transform-origin:top"></i><i style="top:50.00%;height:calc(16.67% + 1px);transition-delay:150ms;transform-origin:bottom"></i><i style="top:66.67%;height:calc(16.67% + 1px);transition-delay:200ms;transform-origin:top"></i><i style="top:83.33%;height:calc(16.67% + 1px);transition-delay:250ms;transform-origin:bottom"></i><img src="../../public/img/travel/p4.webp" alt="Snowy Alpine peaks"></span><span class="cap"><b>Alpine peaks</b><span>Ski season</span></span></a><a class="card" href="#"><span class="media"><i style="top:0.00%;height:calc(16.67% + 1px);transition-delay:0ms;transform-origin:top"></i><i style="top:16.67%;height:calc(16.67% + 1px);transition-delay:50ms;transform-origin:bottom"></i><i style="top:33.33%;height:calc(16.67% + 1px);transition-delay:100ms;transform-origin:top"></i><i style="top:50.00%;height:calc(16.67% + 1px);transition-delay:150ms;transform-origin:bottom"></i><i style="top:66.67%;height:calc(16.67% + 1px);transition-delay:200ms;transform-origin:top"></i><i style="top:83.33%;height:calc(16.67% + 1px);transition-delay:250ms;transform-origin:bottom"></i><img src="../../public/img/fintech/p0.webp" alt="A piggy bank"></span><span class="cap"><b>Savings pot</b><span>Goal: £500</span></span></a></div><p class="hint">Hover or tab to a card.</p>
+</body>
+</html>

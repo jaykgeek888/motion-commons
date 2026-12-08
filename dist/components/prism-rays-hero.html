@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Light Rays Hero · Motion Commons</title>
+<!-- Light Rays Hero. Free to use (MIT). Beams of light fall from above the headline and drift slowly, like sun through a high window. It is two blurred conic gradients turning against each other under a mask, so there is no script and nothing to load. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#090a12;--fg:#f4f4fa;--mute:#a2a5b8;--acc:#b9a3ff}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+.hero{position:relative;min-height:100vh;display:grid;place-content:center;justify-items:center;text-align:center;gap:18px;padding:40px 24px}
+.hero > *:not(canvas):not(.fx){position:relative;z-index:1}
+h1{font-size:clamp(38px,7vw,84px);line-height:1;letter-spacing:-.04em;max-width:14ch;text-wrap:balance}
+.hero p{color:var(--mute);max-width:44ch;font-size:clamp(16px,1.6vw,19px)}
+.cta{font:650 16px/1 inherit;padding:16px 26px;border-radius:999px;border:0;background:var(--fg);color:var(--bg);cursor:pointer;text-decoration:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+.fx{position:absolute;inset:0;overflow:hidden;-webkit-mask:radial-gradient(120% 90% at 50% 0%,#000 38%,transparent 88%);mask:radial-gradient(120% 90% at 50% 0%,#000 38%,transparent 88%)}
+.fx i{position:absolute;left:50%;top:-60vmax;width:200vmax;height:200vmax;margin-left:-100vmax;transform-origin:50% 30%;filter:blur(10px);mix-blend-mode:screen;opacity:.9}
+.fx i:first-child{background:repeating-conic-gradient(from 150deg at 50% 30%,transparent 0deg,rgba(140,120,255,.85) 2.5deg,transparent 6deg,rgba(90,190,255,.6) 9deg,transparent 14deg);animation:sway 16s ease-in-out infinite alternate}
+.fx i:last-child{background:repeating-conic-gradient(from 158deg at 50% 30%,transparent 0deg,rgba(255,150,210,.55) 3deg,transparent 8deg,rgba(255,220,150,.45) 11deg,transparent 19deg);animation:sway 23s ease-in-out infinite alternate-reverse}
+.fx::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2px) 0 0/4px 4px;opacity:.5}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@media (prefers-reduced-motion:reduce){.fx i{animation:none}}
+</style>
+</head>
+<body>
+<section class="hero"><div class="fx" aria-hidden="true"><i></i><i></i></div><h1>Stage lighting you can run from a phone</h1><p>Plot a show at the kitchen table, then walk into the hall and press go.</p><a class="cta" href="#">See a show file</a></section>
+</body>
+</html>

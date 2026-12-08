@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pointer Tilt Button · Motion Commons</title>
+<!-- Pointer Tilt Button. Free to use (MIT). The button tilts towards the pointer in 3D. Hover, keyboard focus and touch all trigger it. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f2ee;--fg:#1b1a17;--mute:#76716a;--acc:#3b5bfd;--acc2:#ff7a59;--soft:#e7e3dc}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.b{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:10px;font:650 17px/1 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px 30px;border:2px solid var(--fg);border-radius:12px;background:transparent;color:var(--fg);cursor:pointer;text-decoration:none;transition:color .35s}
+.b.sm{font-size:14px;padding:12px 20px}
+.row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:center}
+@media (prefers-reduced-motion:reduce){.b,.b *,.b::before,.b::after{transition-duration:.01s!important;animation:none!important}}
+.b{background:var(--fg);color:var(--bg);transform:perspective(500px) rotateX(var(--rx,0)) rotateY(var(--ry,0));transition:transform .15s}
+</style>
+</head>
+<body>
+<div class="row"><button class="b" type="button"><span class="t">Get started</span></button><button class="b sm" type="button"><span class="t">Learn more</span></button></div><p class="hint">Hover or focus a button.</p>
+<script>
+document.querySelectorAll('.b').forEach(b => { b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; b.style.setProperty('--ry', x * 22 + 'deg'); b.style.setProperty('--rx', -y * 22 + 'deg'); }); b.addEventListener('pointerleave', () => { b.style.setProperty('--rx', 0); b.style.setProperty('--ry', 0); }); });
+</script>
+</body>
+</html>

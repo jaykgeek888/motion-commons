@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stacking Word Cycle · Motion Commons</title>
+<!-- Stacking Word Cycle. Free to use (MIT). Words pile up in a serif stack: each new word drops onto the top, pushes the others down a row, and the oldest one shrinks and fades out at the bottom. Rows further down get smaller and lighter, so it reads as depth. Edit WORDS, ROWS and EVERY. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f7f2ea;--fg:#231c16;--mute:#8a7e70;--acc:#9c3b22;--row:clamp(44px,8vw,96px)}
+body{min-height:100vh;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:start;gap:clamp(12px,3vw,32px);padding:clamp(40px,12vh,120px) 20px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (max-width:640px){body{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.lead{font:italic 400 var(--row)/1 Georgia,"Times New Roman",serif;color:var(--mute);padding-top:2px}
+.stack{position:relative;height:calc(var(--row) * 4.4);width:min(9ch,80vw);font:600 var(--row)/1 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
+@media (max-width:640px){.stack{width:100%}}
+.stack span{position:absolute;left:0;top:0;white-space:nowrap;transform-origin:0 50%;transition:transform .7s cubic-bezier(.2,.9,.25,1),opacity .7s,color .7s}
+@media (max-width:640px){.stack span{left:50%;transform-origin:50% 50%}}
+.stack span:first-child{color:var(--acc)}
+.stack .enter{transition:none;opacity:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.note{grid-column:1/-1;justify-self:center;color:var(--mute);max-width:44ch;text-align:center;margin-top:20px}
+@media (prefers-reduced-motion:reduce){.stack span{transition:none}}
+</style>
+</head>
+<body>
+<div class="lead">We make</div>
+<div class="stack" id="stack" aria-hidden="true"></div><span class="sr">tables, chairs, cabins, shelves, doors, benches, stairs and kitchens.</span>
+<p class="note">Hollowbrook Studio · Furniture, joinery and small buildings, made by hand in the valley.</p>
+<script>
+const WORDS = ['tables', 'chairs', 'cabins', 'shelves', 'doors', 'benches', 'stairs', 'kitchens'], ROWS = 4, EVERY = 1500;
+const stack = document.getElementById('stack'), narrow = matchMedia('(max-width:640px)');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let n = 0;
+function place(){
+  [...stack.children].forEach((s, i) => {
+    const k = Math.pow(.78, i), y = [0, 1.05, 1.92, 2.6, 3.1][i] ?? 3.4, mid = narrow.matches ? 'translateX(-50%) ' : '';
+    s.style.transform = `${mid}translateY(calc(var(--row) * ${y})) scale(${k})`;
+    s.style.opacity = i >= ROWS ? 0 : 1 - i * .22;
+    if (i > 0) s.style.color = '';
+  });
+}
+function push(){
+  const s = document.createElement('span'); s.textContent = WORDS[n++ % WORDS.length]; s.className = 'enter';
+  s.style.transform = `${narrow.matches ? 'translateX(-50%) ' : ''}translateY(calc(var(--row) * -.8)) scale(1.1)`;
+  stack.prepend(s); void s.offsetWidth; s.classList.remove('enter'); place();
+  const old = stack.children[ROWS]; if (old) setTimeout(() => old.remove(), 700);
+}
+for (let i = 0; i < ROWS; i++) push();
+if (!still) setInterval(push, EVERY);
+narrow.addEventListener('change', place);
+</script>
+</body>
+</html>

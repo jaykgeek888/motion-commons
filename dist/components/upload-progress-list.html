@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Upload Progress List · Motion Commons</title>
+<!-- Upload Progress List. Free to use (MIT). Choose files and each gets a row with its name, size and a bar that fills. A row can be cancelled while it is moving, turns into a tick when it lands, and offers Retry if it fails. The header keeps a running count. Progress here is simulated, so nothing leaves your computer. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eff2f1;--fg:#161d1b;--mute:#66716d;--panel:#fff;--acc:#1f7a63}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.card{width:min(480px,100%);padding:20px;border-radius:24px;background:var(--panel);box-shadow:0 14px 36px rgba(20,50,40,.1);display:grid;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap} .top b{font-size:18px;letter-spacing:-.01em} .top span{display:block;color:var(--mute);font-size:14.5px;font-weight:400}
+.pick{display:flex;gap:6px} .pick label,.pick button{font:650 14.5px/1 inherit;padding:11px 14px;border-radius:11px;border:0;background:var(--fg);color:#fff;cursor:pointer} .pick button{background:#edf1ef;color:var(--fg)} .pick input{position:absolute;opacity:0;width:1px;height:1px} .pick label:has(:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.q{list-style:none;padding:0} .q li{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s cubic-bezier(.3,1,.3,1),opacity .25s;animation:unfold .4s cubic-bezier(.3,1,.3,1)} .q li.out{grid-template-rows:0fr;opacity:0} .q li > div{overflow:hidden;min-height:0}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px;margin-bottom:8px;border-radius:14px;background:#f5f7f6}
+.ext{grid-row:span 2;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--c,#dfe6e3);color:#fff;font:800 11px/1 system-ui;letter-spacing:.02em}
+.nm{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .meta{grid-column:2;font-size:13.5px;color:var(--mute);display:flex;gap:8px;align-items:center} .meta.err{color:#c0392b}
+.pb{flex:1;height:5px;border-radius:5px;background:#dfe6e3;overflow:hidden} .pb i{display:block;height:100%;background:var(--fg);border-radius:5px;transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform .25s linear,background .3s} li.done .pb i{background:var(--acc)} li.fail .pb i{background:#c0392b}
+.pc{font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+.act{grid-row:1/span 2;grid-column:3;width:34px;height:34px;border-radius:10px;border:0;background:#e6ebe9;cursor:pointer;position:relative;color:var(--fg);font:650 13px/1 inherit}
+.act.x::before,.act.x::after{content:"";position:absolute;left:10px;right:10px;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:currentColor;transform:rotate(45deg)} .act.x::after{transform:rotate(-45deg)}
+.act.ok{background:#dcf1e8;cursor:default} .act.ok::before{content:"";position:absolute;left:13px;top:9px;width:7px;height:12px;border-right:2.4px solid var(--acc);border-bottom:2.4px solid var(--acc);transform:rotate(45deg);animation:tick .35s cubic-bezier(.3,1.6,.5,1)}
+.act.re{width:auto;padding:0 12px}
+.empty{padding:26px 10px;text-align:center;color:var(--mute);font-size:15px;border-radius:14px;box-shadow:inset 0 0 0 1.5px #dfe6e3} .empty[hidden]{display:none}
+@keyframes unfold{from{grid-template-rows:0fr;opacity:0}} @keyframes tick{from{transform:rotate(45deg) scale(0)}}
+@media (prefers-reduced-motion:reduce){.q li{animation:none;transition:none}.pb i{transition:none}.act.ok::before{animation:none}}
+</style>
+</head>
+<body>
+<div class="card"><div class="top"><b>Uploads<span id="sum" role="status">Nothing in the queue.</span></b><div class="pick"><label>Choose files<input type="file" id="file" multiple></label><button type="button" id="demo">Add samples</button></div></div>
+  <ul class="q" id="q"></ul><p class="empty" id="empty">Choose files, or add the samples to see it work.</p></div>
+<script>
+const q = document.getElementById('q'), sum = document.getElementById('sum'), empty = document.getElementById('empty'), jobs = new Set();
+const hues = { pdf: '#c2452f', jpg: '#2f7ac2', png: '#2f7ac2', mov: '#7a4fd6', mp4: '#7a4fd6', zip: '#8a6a2f', csv: '#2f8f5f' };
+const size = b => b < 1e6 ? Math.max(1, Math.round(b / 1e3)) + ' KB' : (b / 1e6).toFixed(1) + ' MB';
+const clean = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function tally(){ const all = [...jobs], done = all.filter(j => j.state === 'done').length, going = all.filter(j => j.state === 'run').length, bad = all.filter(j => j.state === 'fail').length; empty.hidden = all.length > 0; sum.textContent = all.length ? done + ' of ' + all.length + ' done' + (going ? ', ' + going + ' uploading' : '') + (bad ? ', ' + bad + ' failed' : '') : 'Nothing in the queue.'; }
+function addJob(name, bytes, failAt){
+  const ext = (name.split('.').pop() || '').toLowerCase().slice(0, 4), li = document.createElement('li'), j = { li, p: 0, state: 'run', timer: 0, failAt };
+  li.innerHTML = '<div><div class="row"><span class="ext" style="--c:' + (hues[ext] || '#6f7c78') + '" aria-hidden="true">' + clean(ext.toUpperCase() || 'FILE') + '</span><span class="nm">' + clean(name) + '</span><button class="act x" type="button" aria-label="Cancel ' + clean(name) + '"></button><span class="meta"><span>' + size(bytes) + '</span><span class="pb" role="progressbar" aria-label="' + clean(name) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></span><span class="pc">0%</span></span></div></div>';
+  q.append(li); jobs.add(j); const pb = li.querySelector('.pb'), pc = li.querySelector('.pc'), act = li.querySelector('.act'), meta = li.querySelector('.meta'), step = Math.max(2, Math.min(14, 9e6 / bytes * 4));
+  function run(){
+    j.state = 'run'; li.classList.remove('fail'); meta.classList.remove('err'); meta.firstChild.textContent = size(bytes); act.className = 'act x'; act.textContent = ''; act.setAttribute('aria-label', 'Cancel ' + name);
+    j.timer = setInterval(() => {                                        // stands in for upload progress events
+      j.p = Math.min(100, j.p + step * (.5 + Math.random())); const v = Math.round(j.p); pb.style.setProperty('--p', j.p / 100); pb.setAttribute('aria-valuenow', v); pc.textContent = v + '%';
+      if (j.failAt && j.p >= j.failAt){ clearInterval(j.timer); j.failAt = 0; j.state = 'fail'; li.classList.add('fail'); meta.classList.add('err'); meta.firstChild.textContent = 'Connection dropped'; act.className = 'act re'; act.textContent = 'Retry'; act.setAttribute('aria-label', 'Retry ' + name); tally(); }
+      else if (j.p >= 100){ clearInterval(j.timer); j.state = 'done'; li.classList.add('done'); act.className = 'act ok'; act.disabled = true; act.setAttribute('aria-label', name + ' uploaded'); tally(); }
+    }, 220);
+    tally();
+  }
+  act.addEventListener('click', () => { if (j.state === 'fail'){ j.p = 0; run(); return; } clearInterval(j.timer); jobs.delete(j); li.classList.add('out'); li.inert = true; setTimeout(() => li.remove(), 350); tally(); });
+  run();
+}
+document.getElementById('file').addEventListener('change', e => { [...e.target.files].forEach(f => addJob(f.name, f.size || 1)); e.target.value = ''; });
+document.getElementById('demo').addEventListener('click', () => { addJob('harvest-plan.pdf', 840000); addJob('polytunnel-timelapse.mov', 48200000, 55); addJob('plot-14-north.jpg', 3600000); });
+</script>
+</body>
+</html>

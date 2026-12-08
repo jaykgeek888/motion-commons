@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scatter Plot · Motion Commons</title>
+<!-- Scatter Plot. Free to use (MIT). Every dot is one item placed by two measurements. The dots appear in a wave from left to right, the nearest one to the pointer grows and gets a label, and the legend dims a group so the others stand out. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef1f4;--fg:#171b22;--mute:#6a7180;--panel:#fff;--grid:#e6e9ee;--acc:#2f66d0}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px;overflow-x:clip}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.card{width:min(560px,100%);border-radius:24px;background:var(--panel);box-shadow:0 12px 32px rgba(20,30,50,.09);padding:22px;display:grid;gap:10px}
+.card h1{font-size:20px;letter-spacing:-.015em} .card p{color:var(--mute);font-size:14.5px}
+.lg{display:flex;gap:8px;flex-wrap:wrap} .lg button{display:inline-flex;align-items:center;gap:8px;font:600 14px/1 inherit;padding:8px 12px;border-radius:999px;border:0;background:#f0f2f6;color:var(--fg);cursor:pointer;transition:opacity .2s} .lg button[aria-pressed=false]{opacity:.45} .lg i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.plot{position:relative;border-radius:12px} svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+.gl{stroke:var(--grid);stroke-width:1} .tk{fill:var(--mute);font-size:11.5px;font-variant-numeric:tabular-nums} .ttl{fill:var(--mute);font-size:12px;font-weight:600}
+.pt{fill:var(--c);fill-opacity:.82;stroke:#fff;stroke-width:1.5;transform-box:fill-box;transform-origin:center;transition:transform .45s cubic-bezier(.3,1.6,.5,1) var(--d),opacity .25s} .pre .pt{transform:scale(0)} .pt.off{opacity:.08} .pt.hot{transform:scale(1.7);transition-delay:0s;fill-opacity:1}
+.guide{stroke:#9aa3b5;stroke-width:1;stroke-dasharray:3 3;opacity:0} .guide.on{opacity:1}
+.tip{position:absolute;pointer-events:none;padding:8px 11px;border-radius:10px;background:var(--fg);color:#fff;font-size:13.5px;white-space:nowrap;opacity:0;transform:translate(-50%,calc(-100% - 12px));transition:opacity .15s} .tip.on{opacity:1} .tip b{display:block}
+@media (prefers-reduced-motion:reduce){.pt{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<div class="card"><h1>Coffee beans: price against tasting score</h1><p>One dot per bag on our shelf this month.</p><div class="lg" id="lg"></div>
+  <div class="plot pre" id="plot" tabindex="0" role="application" aria-label="Scatter plot. Use left and right arrow keys to step through the bags."><svg viewBox="0 0 520 330" id="svg" aria-hidden="true"></svg><div class="tip" id="tip"></div></div>
+  <p class="sr" id="say" role="status"></p></div>
+<script>
+const cats = { Washed: '#2f66d0', Natural: '#d9603b', Honey: '#c59a1a' };
+const rows = [['Yirgacheffe Konga', 'Washed', 11.5, 88.5], ['Huila Pink Bourbon', 'Washed', 14, 89.5], ['Kiambu AA', 'Washed', 12.5, 87], ['Nariño Supremo', 'Washed', 8.5, 83.5], ['Antigua Bourbon', 'Washed', 9.5, 85], ['Guji Hambela', 'Natural', 12, 88], ['Cerrado Yellow Catuai', 'Natural', 7.5, 82], ['Sidamo Bensa', 'Natural', 10.5, 86.5], ['Boquete Gesha', 'Natural', 21, 92.5], ['Mogiana Bob-o-Link', 'Natural', 8, 83], ['Tarrazú La Pastora', 'Honey', 11, 86], ['West Valley Black Honey', 'Honey', 15.5, 89], ['Santa Ana Pacamara', 'Honey', 13, 87.5], ['Chirripó Red Honey', 'Honey', 17, 90]];
+const X0 = 52, X1 = 500, Y0 = 20, Y1 = 280, xd = [6, 22], yd = [80, 94], sx = v => X0 + (v - xd[0]) / (xd[1] - xd[0]) * (X1 - X0), sy = v => Y1 - (v - yd[0]) / (yd[1] - yd[0]) * (Y1 - Y0);
+const svg = document.getElementById('svg'), plot = document.getElementById('plot'), tip = document.getElementById('tip'), say = document.getElementById('say'), lg = document.getElementById('lg'), on = { Washed: true, Natural: true, Honey: true };
+let h = '';
+for (let v = 80; v <= 94; v += 2) h += '<line class="gl" x1="' + X0 + '" x2="' + X1 + '" y1="' + sy(v) + '" y2="' + sy(v) + '"/><text class="tk" x="' + (X0 - 8) + '" y="' + (sy(v) + 4) + '" text-anchor="end">' + v + '</text>';
+for (let v = 6; v <= 22; v += 4) h += '<line class="gl" x1="' + sx(v) + '" x2="' + sx(v) + '" y1="' + Y0 + '" y2="' + Y1 + '"/><text class="tk" x="' + sx(v) + '" y="' + (Y1 + 18) + '" text-anchor="middle">£' + v + '</text>';
+h += '<text class="ttl" x="' + (X0 + X1) / 2 + '" y="322" text-anchor="middle">Price per 250 g</text><text class="ttl" transform="translate(13 ' + (Y0 + Y1) / 2 + ') rotate(-90)" text-anchor="middle">Tasting score</text><line class="guide" id="gx"/><line class="guide" id="gy"/>';
+const order = rows.map((r, i) => i).sort((a, b) => rows[a][2] - rows[b][2]);
+rows.forEach((r, i) => { h += '<circle class="pt" data-i="' + i + '" cx="' + sx(r[2]).toFixed(1) + '" cy="' + sy(r[3]).toFixed(1) + '" r="6.500" style="--c:' + cats[r[1]] + ';--d:' + ((r[2] - xd[0]) * 35).toFixed(0) + 'ms"/>'; });
+svg.innerHTML = h; const pts = [...svg.querySelectorAll('.pt')], gx = document.getElementById('gx'), gy = document.getElementById('gy'); let cur = -1;
+function hot(i){
+  if (cur >= 0) pts[cur].classList.remove('hot'); cur = i; const showing = i >= 0; [gx, gy, tip].forEach(el => el.classList.toggle('on', showing)); if (!showing) return;
+  const r = rows[i], x = sx(r[2]), y = sy(r[3]), k = svg.getBoundingClientRect().width / 520; pts[i].classList.add('hot');
+  gx.setAttribute('x1', x); gx.setAttribute('x2', x); gx.setAttribute('y1', y); gx.setAttribute('y2', Y1); gy.setAttribute('x1', X0); gy.setAttribute('x2', x); gy.setAttribute('y1', y); gy.setAttribute('y2', y);
+  tip.style.left = Math.min(Math.max(x * k, 90), svg.getBoundingClientRect().width - 90) + 'px'; tip.style.top = y * k + 'px'; tip.innerHTML = '<b></b>£' + r[2].toFixed(2) + ', scored ' + r[3]; tip.firstChild.textContent = r[0];
+  say.textContent = r[0] + ', ' + r[1].toLowerCase() + ' process, £' + r[2].toFixed(2) + ', scored ' + r[3] + '.';
+}
+svg.addEventListener('pointermove', e => { const b = svg.getBoundingClientRect(), k = 520 / b.width, mx = (e.clientX - b.left) * k, my = (e.clientY - b.top) * k; let best = -1, bd = 34;
+  rows.forEach((r, i) => { if (!on[r[1]]) return; const dd = Math.hypot(sx(r[2]) - mx, sy(r[3]) - my); if (dd < bd){ bd = dd; best = i; } }); if (best !== cur) hot(best); });
+svg.addEventListener('pointerleave', () => hot(-1)); plot.addEventListener('blur', () => hot(-1));
+plot.addEventListener('keydown', e => { const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!step) return; e.preventDefault(); const live = order.filter(i => on[rows[i][1]]); if (!live.length) return; const at = live.indexOf(cur); hot(live[(at < 0 ? (step > 0 ? 0 : live.length - 1) : (at + step + live.length) % live.length)]); });
+lg.innerHTML = Object.keys(cats).map(c => '<button type="button" aria-pressed="true" data-c="' + c + '"><i style="--c:' + cats[c] + '"></i>' + c + '</button>').join('');
+lg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const c = b.dataset.c; on[c] = !on[c]; b.setAttribute('aria-pressed', on[c]); pts.forEach((p, i) => { if (rows[i][1] === c) p.classList.toggle('off', !on[c]); }); hot(-1); });
+requestAnimationFrame(() => requestAnimationFrame(() => plot.classList.remove('pre')));
+</script>
+</body>
+</html>

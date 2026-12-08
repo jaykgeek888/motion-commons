@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo Marquee · Motion Commons</title>
+<!-- Logo Marquee. Free to use (MIT). A row of client names that scrolls forever with soft fades at both edges, and slows to a stop while hovered or focused. A second row runs the other way. CSS does the motion; the script only duplicates the list so the loop has no gap. Swap the text marks for your own SVG logos. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#fbfbf9;--fg:#191a18;--mute:#8a8c85;--line:#e8e8e2}
+body{min-height:100vh;display:grid;align-content:center;gap:30px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:8vh 0;overflow-x:hidden}
+p{text-align:center;color:var(--mute);padding:0 24px}
+.belt{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.belt ul{display:flex;width:max-content;list-style:none;padding:0;animation:slide var(--t,36s) linear infinite}
+.belt.rev ul{animation-direction:reverse}
+.belt:hover ul,.belt:focus-within ul{animation-play-state:paused}
+.belt li{flex:none;display:flex;align-items:center;gap:10px;margin-right:clamp(36px,6vw,72px);font-size:clamp(20px,2.6vw,28px);font-weight:750;letter-spacing:-.03em;color:#9a9c94;transition:color .25s;white-space:nowrap}
+.belt li:hover{color:var(--fg)}
+.belt li i{width:.9em;height:.9em;border-radius:var(--r,50%);background:currentColor;opacity:.8}
+.belt li:nth-child(3n) {font-family:Georgia,serif;font-weight:400;font-style:italic;letter-spacing:-.01em} .belt li:nth-child(4n){text-transform:uppercase;letter-spacing:.08em;font-size:clamp(16px,2vw,21px)}
+@keyframes slide{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.belt ul{animation:none;flex-wrap:wrap;width:auto;justify-content:center;gap:18px 0}.belt li[aria-hidden]{display:none}.belt{-webkit-mask-image:none;mask-image:none}}
+</style>
+</head>
+<body>
+<p>Trusted by 400 independent shops, cafés and studios</p>
+<div class="belt"><ul aria-label="Customers"><li><i></i>Fernhill</li><li><i style="--r:3px"></i>Mossbank</li><li>Paper &amp; Thread</li><li>Ostrea</li><li><i style="--r:50% 50% 0 50%"></i>Kiln Lane</li><li>Halcyon Bakes</li><li><i style="--r:2px 50%"></i>Tidewater</li></ul></div>
+<div class="belt rev" style="--t:44s"><ul aria-label="More customers"><li>Juniper Cycles</li><li><i style="--r:3px"></i>Northlight</li><li>The Copper Pot</li><li>Lumora</li><li><i></i>Wren &amp; Co</li><li>Saltmarsh Dairy</li><li><i style="--r:50% 0"></i>Quill</li></ul></div>
+<script>
+document.querySelectorAll('.belt ul').forEach(ul => {
+  [...ul.children].forEach(li => { const copy = li.cloneNode(true); copy.setAttribute('aria-hidden', 'true'); ul.append(copy); });   // second copy fills the gap as the first slides out
+});
+</script>
+</body>
+</html>

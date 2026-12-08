@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spin Checkbox with Scaled Tick · Motion Commons</title>
+<!-- Spin Checkbox with Scaled Tick. Free to use (MIT). Checkboxes on real inputs: when ticked, the box turns a quarter as it fills and the tick zooms in from nothing. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f4f2ee;--fg:#1b1a17;--mute:#76716a;--acc:#3b5bfd;--acc2:#ff7a59;--soft:#e7e3dc}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.list{display:grid;gap:12px;text-align:left;min-width:min(300px,86vw)}
+label{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--fg) 5%,transparent);cursor:pointer;font-weight:550}
+input{position:absolute;opacity:0;pointer-events:none}
+.bx{position:relative;flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--mute);display:grid;place-items:center;transition:background .25s,border-color .25s}
+.bx svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+input:checked+.bx{background:var(--acc);border-color:var(--acc)}
+input:focus-visible+.bx{outline:3px solid var(--acc);outline-offset:3px}
+.bx{transition:transform .4s cubic-bezier(.3,1.4,.5,1),background .3s,border-color .3s}input:checked+.bx{transform:rotate(90deg)}input:checked+.bx svg{transform:rotate(-90deg)}
+.bx svg{transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}input:checked+.bx svg{transform:none}
+@media (prefers-reduced-motion:reduce){.bx,.bx *,.bx::before,.bx::after,.t::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="list"><label><input type="checkbox" checked><span class="bx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="t">Pack the tent</span></label><label><input type="checkbox"><span class="bx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="t">Book the ferry</span></label><label><input type="checkbox"><span class="bx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="t">Charge the camera</span></label><label><input type="checkbox"><span class="bx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="t">Water the plants</span></label></div>
+</body>
+</html>

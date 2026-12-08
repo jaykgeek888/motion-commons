@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shrinking Header · Motion Commons</title>
+<!-- Shrinking Header. Free to use (MIT). A page header that starts tall and see-through, tightens into a floating
+     bar once you scroll, slides away while you read down and comes back the moment you scroll up. A thin line
+     shows how far down the page you are. The script only toggles two classes; all motion is CSS. -->
+<style>
+:root{--bg:#f7f5f0;--fg:#191a17;--mute:#70716a;--bar:rgba(255,255,255,.82);--acc:#2c6e49}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:fixed;z-index:10;left:0;right:0;top:0;display:flex;justify-content:center;padding:18px 20px;pointer-events:none;transition:transform .4s cubic-bezier(.3,.8,.3,1),padding .4s}
+.bar{pointer-events:auto;display:flex;align-items:center;gap:26px;width:min(1100px,100%);padding:14px 8px;border-radius:18px;border:1px solid transparent;
+  transition:width .45s cubic-bezier(.3,.8,.3,1),padding .45s,background .3s,border-color .3s,box-shadow .3s}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.03em;text-decoration:none;color:var(--fg);transition:font-size .4s}
+.links{display:flex;gap:22px;margin-left:auto;font-size:15px}
+.links a{color:var(--mute);text-decoration:none} .links a:hover{color:var(--fg)}
+.cta{font-weight:600;font-size:14px;padding:10px 16px;border-radius:11px;background:var(--fg);color:#fff;text-decoration:none}
+header.small{padding-top:10px}
+header.small .bar{width:min(760px,100%);padding:9px 10px 9px 18px;background:var(--bar);backdrop-filter:blur(14px);border-color:rgba(0,0,0,.08);box-shadow:0 10px 30px rgba(30,30,20,.1)}
+header.small .logo{font-size:18px}
+header.away{transform:translateY(-110%)}
+.read{position:fixed;z-index:11;left:0;top:0;height:3px;width:100%;background:var(--acc);transform-origin:0 50%;transform:scaleX(var(--read,0))}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
+main{max-width:680px;margin:0 auto;padding:150px 24px 120px}
+h1{font-size:clamp(38px,6vw,68px);line-height:1.02;letter-spacing:-.03em;margin-bottom:24px;text-wrap:balance}
+main p{color:var(--mute);margin-bottom:22px}
+main h2{font-size:26px;letter-spacing:-.02em;margin:44px 0 12px}
+@media (max-width:640px){.links{display:none}.cta{margin-left:auto}}
+@media (prefers-reduced-motion:reduce){header,.bar,.logo{transition:none}}
+</style>
+</head>
+<body>
+<div class="read" aria-hidden="true"></div>
+<header id="head"><div class="bar">
+  <a class="logo" href="#">Almanac</a>
+  <nav class="links" aria-label="Main"><a href="#">Issues</a><a href="#">Field notes</a><a href="#">About</a></nav>
+  <a class="cta" href="#">Subscribe</a>
+</div></header>
+<main>
+  <h1>What the hedgerow knows in February</h1>
+  <p>Scroll down and watch the header: it tightens, then gets out of the way. Scroll back up and it returns at once.</p>
+  <p>The first sign is not a flower. It is the hazel, letting down catkins the colour of weak tea while everything else still looks dead. Stand under one on a still morning and tap a branch; the pollen drifts off like smoke.</p>
+  <h2>Look low</h2>
+  <p>At the foot of the hedge the dog's mercury is already up, a dull green that most people walk straight past. Lords-and-ladies unroll beside it, glossy and spotted, weeks ahead of the bluebells that will get all the attention.</p>
+  <p>None of this is showy. February rewards the person who slows down, crouches, and looks at the ground between the roots rather than at the view.</p>
+  <h2>Listen early</h2>
+  <p>By the middle of the month the song thrush is repeating himself from the top of the ash, each phrase twice or three times as though checking you heard. The great tits have started their two-note squeak. The dawn chorus is not here yet, but the rehearsal has begun.</p>
+  <p>Give it twenty minutes with a flask. You will count more species by ear than you could ever pick out by eye in the bare branches.</p>
+  <h2>Leave it standing</h2>
+  <p>Resist the urge to tidy. The ivy berries ripening now are the last fat meal before spring for blackbirds and woodpigeons, and the hollow stems you were going to cut are full of sleeping ladybirds.</p>
+  <p>A hedge cut in March is a hedge with no nests in it. If it must be done, it should have been done by now; if it has not, it can wait until autumn.</p>
+</main>
+<script>
+const head = document.getElementById('head'), root = document.documentElement;
+let lastY = scrollY, queued = false;
+function update(){
+  queued = false;
+  const y = scrollY, max = root.scrollHeight - innerHeight;
+  head.classList.toggle('small', y > 40);
+  if (y > lastY + 6 && y > 240) head.classList.add('away');                 // reading down: hide
+  else if (y < lastY - 6 || y < 240) head.classList.remove('away');         // any scroll up: show
+  if (Math.abs(y - lastY) > 6) lastY = y;
+  root.style.setProperty('--read', max > 0 ? Math.min(1, y / max) : 0);
+}
+addEventListener('scroll', () => { if (!queued){ queued = true; requestAnimationFrame(update); } }, { passive: true });
+head.addEventListener('focusin', () => head.classList.remove('away'));      // never hide a header someone is tabbing through
+update();
+</script>
+</body>
+</html>

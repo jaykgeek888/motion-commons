@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circled Link · Motion Commons</title>
+<!-- Circled Link. Free to use (MIT). A hand-drawn circle loops round the word. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f6efe7;--fg:#2a1d16;--mute:#8b766a;--acc:#d9572b;--acc2:#2f7d6b;--soft:#ead9c9}
+body{min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px 20px;text-align:center}
+.hint{color:var(--mute);font-size:14px;max-width:40ch}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:34px;justify-content:center;font-size:clamp(22px,4vw,34px);font-weight:700}
+a{color:var(--fg);text-decoration:none;cursor:pointer}
+a{position:relative}a svg{position:absolute;left:-12%;top:-30%;width:124%;height:160%;fill:none;stroke:var(--acc2);stroke-width:2;stroke-linecap:round;stroke-dasharray:300;stroke-dashoffset:300;transition:stroke-dashoffset .6s cubic-bezier(.3,.9,.3,1);pointer-events:none;overflow:visible}a:hover svg,a:focus-visible svg{stroke-dashoffset:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Main"><a href="#">Studio<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M70 6C40 0 6 8 4 20s30 17 60 15 34-10 30-20S60 2 40 5"/></svg></a><a href="#">Journal<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M70 6C40 0 6 8 4 20s30 17 60 15 34-10 30-20S60 2 40 5"/></svg></a><a href="#">Shop<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M70 6C40 0 6 8 4 20s30 17 60 15 34-10 30-20S60 2 40 5"/></svg></a><a href="#">Contact<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M70 6C40 0 6 8 4 20s30 17 60 15 34-10 30-20S60 2 40 5"/></svg></a></nav><p class="hint">Point at a link, or tab through them.</p>
+</body>
+</html>

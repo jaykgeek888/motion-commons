@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swipe Up to Unlock · Motion Commons</title>
+<!-- Swipe Up to Unlock. Free to use (MIT). Dragging up anywhere on the lock screen lifts it with the finger. The clock shrinks and fades as it goes, and behind it the home screen icons fly in from oversized to their places. Let go past a third of the way, or flick, and it finishes on its own; otherwise it settles back. Drawn inside a phone frame; delete .phone and keep .screen to use it in a real app. Works with touch, mouse and keyboard, and respects reduced motion. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#15171f;--scr:#1b1d2a;--fg:#fff;--mute:#9499ad;--acc:#9ec5ff;--ink:#eef0f6}
+body{min-height:100vh;display:grid;place-items:center;align-content:center;gap:14px;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.phone{position:relative;width:300px;height:600px;flex:none;border-radius:46px;padding:9px;background:#0c0d10;box-shadow:inset 0 0 0 1.5px #2b2d34,0 34px 70px -28px rgba(0,0,0,.55)}
+.screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--scr);color:var(--fg);isolation:isolate}
+.status{position:absolute;inset:0 0 auto 0;height:42px;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:6px 22px 0;font-size:12.5px;font-weight:650;pointer-events:none}
+.status i{position:relative;width:22px;height:11px;border-radius:3.5px;box-shadow:inset 0 0 0 1.4px currentColor;opacity:.9}
+.status i::after{content:"";position:absolute;inset:2.5px 6px 2.5px 2.5px;border-radius:1.5px;background:currentColor}
+.tip{font-size:13.5px;color:var(--mute);text-align:center;max-width:300px}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wall{position:absolute;inset:0;background:radial-gradient(circle at 25% 20%,#ff9a76 0,transparent 50%),radial-gradient(circle at 80% 45%,#6f7dff 0,transparent 55%),radial-gradient(circle at 40% 95%,#27c4b5 0,transparent 55%),#1b1d2a}
+.home{position:absolute;inset:0;padding:60px 20px 0}
+.home .lk{position:absolute;right:16px;top:46px;height:28px;padding:0 12px;border-radius:14px;border:0;background:rgba(0,0,0,.35);color:#fff;font-size:12.5px;font-weight:650}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 12px;margin-top:30px}
+.grid div{display:grid;justify-items:center;gap:5px;font-size:10.5px;will-change:transform,opacity}
+.grid i{width:48px;height:48px;border-radius:13px;background:var(--c);box-shadow:0 6px 12px -6px rgba(0,0,0,.5)}
+.lock{position:absolute;inset:0;touch-action:none;will-change:transform;background:rgba(10,11,18,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;padding-top:74px;cursor:grab}
+.clock{text-align:center;transform-origin:50% 0}
+.clock b{display:block;font-size:76px;font-weight:300;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.clock span{font-size:15px;opacity:.9}
+.note{margin-top:34px;width:246px;padding:11px 12px;border-radius:16px;background:rgba(255,255,255,.2);display:flex;gap:10px;align-items:center;font-size:13px}
+.note i{width:30px;height:30px;border-radius:8px;background:#ffd43b;flex:none}
+.note b{display:block;font-size:13.5px}
+.up{position:absolute;left:0;right:0;bottom:8px;margin:auto;width:200px;padding:10px 0 12px;border:0;background:none;color:#fff;font-size:12.5px;display:grid;justify-items:center;gap:8px}
+.up::after{content:"";width:118px;height:5px;border-radius:3px;background:#fff}
+.up span{animation:nudge 2s infinite}
+@keyframes nudge{50%{transform:translateY(-5px);opacity:.6}}
+@media (prefers-reduced-motion:reduce){.up span{animation:none}}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen" id="screen">
+<div class="status"><span>10:08</span><i></i></div>
+<div class="wall" id="wall"></div>
+<div class="home" id="home" inert><button type="button" class="lk" id="relock">Lock</button><div class="grid" id="grid"></div></div>
+<div class="lock" id="lock"><div class="clock" id="clock"><b id="hm">10:08</b><span id="day">Thursday 14 May</span></div>
+  <div class="note"><i></i><div><b>Tern & Tide</b>Your order is two stops away</div></div>
+  <button type="button" class="up" id="up" aria-label="Unlock"><span>Swipe up to open</span></button></div>
+<p class="sr" id="say" aria-live="polite"></p>
+</div></div>
+<p class="tip">Drag up anywhere on the lock screen</p>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// a small spring: moves a value from a to b and calls draw(value) every frame
+function spring(a, b, draw, done, k = 190, d = 24){
+  if (calm){ draw(b); done && done(); return; }
+  let x = a, v = 0, last = performance.now();
+  (function step(now){
+    const dt = Math.min(.032, (now - last) / 1000); last = now;
+    v += (-k * (x - b) - d * v) * dt; x += v * dt;
+    if (Math.abs(x - b) < .3 && Math.abs(v) < .3){ draw(b); done && done(); return; }
+    draw(x); requestAnimationFrame(step);
+  })(last);
+}
+const APPS = [['Maps', '#2f9e44'], ['Notes', '#f59f00'], ['Tides', '#1c7ed6'], ['Radio', '#e03131'], ['Bank', '#343a52'], ['Trains', '#7048e8'], ['Mail', '#0c8599'], ['Photos', '#d6336c'], ['Clock', '#495057'], ['Recipes', '#e8590c'], ['Books', '#5c7cfa'], ['Plants', '#37b24d']];
+const scr = $('#screen'), lock = $('#lock'), grid = $('#grid'), H = scr.clientHeight || 582;
+grid.innerHTML = APPS.map(a => `<div><i style="--c:${a[1]}"></i>${a[0]}</div>`).join('');
+const icons = $$('div', grid).map((el, i) => [el, Math.hypot(i % 4 - 1.5, Math.floor(i / 4) - 1) / 2.1]);
+let p = 0, run = 0;
+function draw(v){
+  p = v; const c = Math.max(0, Math.min(1, v));
+  lock.style.transform = `translateY(${-v * H}px)`; lock.style.opacity = 1 - Math.max(0, c - .5) * 2; $('#clock').style.transform = `scale(${1 - c * .15})`;
+  icons.forEach(([el, d]) => { const k = Math.max(0, Math.min(1, (c - d * .25) / .75)); el.style.transform = `scale(${1.5 - k * .5})`; el.style.opacity = k; });
+  $('#wall').style.filter = `brightness(${.75 + c * .35})`;
+}
+function go(to){
+  const mine = ++run; spring(p, to, v => { if (mine === run) draw(v); }, null, 180, 22);
+  $('#home').inert = !to; lock.inert = !!to; lock.style.pointerEvents = to ? 'none' : ''; $('#say').textContent = to ? 'Unlocked' : 'Locked';
+  (to ? $('#relock') : $('#up')).focus({ preventScroll: true });
+}
+let drag = null;
+lock.addEventListener('pointerdown', e => { run++; lock.setPointerCapture(e.pointerId); drag = { y: e.clientY, ly: e.clientY, lt: e.timeStamp, v: 0, moved: false }; });
+lock.addEventListener('pointermove', e => { if (!drag) return; const up = drag.y - e.clientY; if (Math.abs(up) > 5) drag.moved = true; drag.v = (drag.ly - e.clientY) / Math.max(1, e.timeStamp - drag.lt); drag.ly = e.clientY; drag.lt = e.timeStamp; draw(up > 0 ? up / (H * .6) : up / (H * 6)); });
+const drop = () => { if (!drag) return; const d = drag; drag = null; if (!d.moved) return go(0); lock.dataset.dragged = 1; go(p > .33 || d.v > .5 ? 1 : 0); };
+lock.addEventListener('pointerup', drop); lock.addEventListener('pointercancel', drop);
+$('#up').addEventListener('click', () => { if (lock.dataset.dragged){ delete lock.dataset.dragged; return; } go(1); });
+$('#relock').onclick = () => go(0);
+$('#day').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+draw(0);
+</script>
+</body>
+</html>

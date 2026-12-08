@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pinch and Pan Photo · Motion Commons</title>
+<!-- Pinch and Pan Photo. Free to use (MIT). The photo scales around wherever the fingers are, so the spot being pinched stays under them. Zoomed in, it can be dragged; pulling past an edge stretches with resistance and springs back. A double tap jumps in on the tapped point and back out again. Drawn inside a phone frame; delete .phone and keep .screen to use it in a real app. Works with touch, mouse and keyboard, and respects reduced motion. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#16181d;--scr:#000;--fg:#fff;--mute:#8d93a3;--acc:#ffd166;--ink:#e9ecf3}
+body{min-height:100vh;display:grid;place-items:center;align-content:center;gap:14px;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.phone{position:relative;width:300px;height:600px;flex:none;border-radius:46px;padding:9px;background:#0c0d10;box-shadow:inset 0 0 0 1.5px #2b2d34,0 34px 70px -28px rgba(0,0,0,.55)}
+.screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--scr);color:var(--fg);isolation:isolate}
+.status{position:absolute;inset:0 0 auto 0;height:42px;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:6px 22px 0;font-size:12.5px;font-weight:650;pointer-events:none}
+.status i{position:relative;width:22px;height:11px;border-radius:3.5px;box-shadow:inset 0 0 0 1.4px currentColor;opacity:.9}
+.status i::after{content:"";position:absolute;inset:2.5px 6px 2.5px 2.5px;border-radius:1.5px;background:currentColor}
+.tip{font-size:13.5px;color:var(--mute);text-align:center;max-width:300px}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.status{color:#fff}
+.stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:zoom-in;display:grid;place-items:center}
+.stage.in{cursor:grab}
+.pic{width:100%;height:76%;object-fit:cover;will-change:transform;-webkit-user-drag:none;pointer-events:none}
+.tools{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;align-items:center;gap:8px;z-index:4}
+.tools button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:20px;line-height:1;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tools output{min-width:62px;text-align:center;font-weight:650;font-size:13.5px;color:#fff;font-variant-numeric:tabular-nums}
+.cap{position:absolute;left:16px;top:50px;z-index:4;color:#fff;font-size:13px;opacity:.8;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen" id="screen">
+<div class="status"><span>10:08</span><i></i></div>
+<div class="stage" id="stage" tabindex="0" role="application" aria-label="Photo: flower stall. Use plus and minus to zoom, arrows to pan"><img class="pic" id="pic" src="../../public/img/florist/p3.webp" alt="" draggable="false"></div>
+<p class="cap">Flower stall, Saturday</p>
+<div class="tools"><button type="button" id="out" aria-label="Zoom out">−</button><output id="pct" aria-live="polite">100%</output><button type="button" id="in" aria-label="Zoom in">+</button></div>
+</div></div>
+<p class="tip">Pinch, scroll or double tap to zoom, then drag the photo</p>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// a small spring: moves a value from a to b and calls draw(value) every frame
+function spring(a, b, draw, done, k = 190, d = 24){
+  if (calm){ draw(b); done && done(); return; }
+  let x = a, v = 0, last = performance.now();
+  (function step(now){
+    const dt = Math.min(.032, (now - last) / 1000); last = now;
+    v += (-k * (x - b) - d * v) * dt; x += v * dt;
+    if (Math.abs(x - b) < .3 && Math.abs(v) < .3){ draw(b); done && done(); return; }
+    draw(x); requestAnimationFrame(step);
+  })(last);
+}
+const stage = $('#stage'), pic = $('#pic'), MAX = 4;
+let s = 1, x = 0, y = 0;
+const lim = sc => [Math.max(0, (pic.offsetWidth * sc - stage.clientWidth) / 2), Math.max(0, (pic.offsetHeight * sc - stage.clientHeight) / 2)];
+const soft = (v, m) => v > m ? m + (v - m) * .35 : v < -m ? -m + (v + m) * .35 : v;
+function draw(loose){
+  const sc = loose ? (s < 1 ? 1 - (1 - s) * .5 : s > MAX ? MAX + (s - MAX) * .3 : s) : s, [mx, my] = lim(sc);
+  pic.style.transform = `translate(${loose ? soft(x, mx) : x}px,${loose ? soft(y, my) : y}px) scale(${sc})`;
+  $('#pct').textContent = Math.round(Math.min(MAX, Math.max(1, s)) * 100) + '%'; stage.classList.toggle('in', s > 1.01);
+}
+function rest(){
+  const s0 = s, x0 = x, y0 = y, s1 = Math.min(MAX, Math.max(1, s)), [mx, my] = lim(s1), x1 = Math.min(mx, Math.max(-mx, x)), y1 = Math.min(my, Math.max(-my, y));
+  spring(0, 1, t => { s = s0 + (s1 - s0) * t; x = x0 + (x1 - x0) * t; y = y0 + (y1 - y0) * t; draw(true); }, () => draw());
+}
+// zoom so that the point (px, py), measured from the stage centre, stays where it is
+function zoomAt(to, px, py){ const k = to / s; x = px - (px - x) * k; y = py - (py - y) * k; s = to; }
+const centre = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2]; };
+function glideTo(to, px = 0, py = 0){ const a = s, b = Math.min(MAX, Math.max(1, to)); if (a === b) return; spring(0, 1, t => { zoomAt(a + (b - a) * t, px, py); draw(true); }, rest, 220, 28); }
+const pts = new Map(); let start = null, lastTap = 0;
+const snap = () => { const p = [...pts.values()]; return p.length < 2 ? null : { d: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), mx: (p[0][0] + p[1][0]) / 2, my: (p[0][1] + p[1][1]) / 2 }; };
+stage.addEventListener('pointerdown', e => { stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, centre(e)); start = { one: centre(e), two: snap(), s, x, y, moved: false }; });
+stage.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, centre(e)); const two = snap();
+  if (two && start.two){ const k = two.d / start.two.d; s = start.s; x = start.x; y = start.y; zoomAt(start.s * k, start.two.mx, start.two.my); x += two.mx - start.two.mx; y += two.my - start.two.my; start.moved = true; draw(true); }
+  else if (pts.size === 1){ const c = centre(e), dx = c[0] - start.one[0], dy = c[1] - start.one[1]; if (Math.hypot(dx, dy) > 5) start.moved = true; if (start.s > 1.01){ x = start.x + dx; y = start.y + dy; draw(true); } }
+});
+const up = e => {
+  if (!pts.has(e.pointerId)) return; const was = pts.get(e.pointerId); pts.delete(e.pointerId);
+  if (pts.size){ const c = [...pts.values()][0]; start = { one: c, two: null, s, x, y, moved: true }; return; }
+  if (!start.moved){ const now = performance.now(); if (now - lastTap < 320){ lastTap = 0; return glideTo(s > 1.2 ? 1 : 2.5, was[0], was[1]); } lastTap = now; }
+  rest();
+};
+stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+stage.addEventListener('wheel', e => { e.preventDefault(); const c = centre(e); zoomAt(Math.min(MAX, Math.max(1, s * Math.exp(-e.deltaY * .0025))), c[0], c[1]); const [mx, my] = lim(s); x = Math.min(mx, Math.max(-mx, x)); y = Math.min(my, Math.max(-my, y)); draw(); }, { passive: false });
+$('#in').onclick = () => glideTo(s * 1.6); $('#out').onclick = () => glideTo(s / 1.6);
+stage.addEventListener('keydown', e => {
+  if (e.key === '+' || e.key === '=') glideTo(s * 1.6); else if (e.key === '-') glideTo(s / 1.6); else if (e.key === '0') glideTo(1);
+  else { const d = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key]; if (!d) return; e.preventDefault(); x += d[0]; y += d[1]; rest(); }
+});
+draw(); addEventListener('resize', rest);
+</script>
+</body>
+</html>

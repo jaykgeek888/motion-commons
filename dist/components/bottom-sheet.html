@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bottom Sheet · Motion Commons</title>
+<!-- Bottom Sheet. Free to use (MIT). A panel that slides up from the bottom. Drag its handle to stretch it to full height, let go to snap, or fling it down to close. The handle is also a button, Esc closes, and the page behind cannot be reached while it is open. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#e9ecf2;--fg:#161922;--mute:#6b7182;--panel:#fff;--acc:#1f6f5c}
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:20px;align-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+body{overflow:hidden}
+.btn{font:650 16px/1 inherit;padding:15px 24px;border-radius:999px;border:0;background:var(--fg);color:#fff;cursor:pointer}
+.scrim{position:fixed;inset:0;background:rgba(14,18,30,.45);opacity:0;pointer-events:none;transition:opacity .3s} body.on .scrim{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;width:min(520px,100%);height:92vh;margin-left:calc(min(520px,100%) / -2);display:flex;flex-direction:column;border-radius:24px 24px 0 0;background:var(--panel);box-shadow:0 -10px 40px rgba(14,18,30,.2);transform:translateY(110%);transition:transform .45s cubic-bezier(.25,1,.3,1);touch-action:none}
+.sheet.drag{transition:none}
+.head{padding:10px 22px 14px;cursor:grab;display:grid;justify-items:center;gap:10px;flex:none} .sheet.drag .head{cursor:grabbing}
+.grip{width:56px;height:22px;border:0;background:none;cursor:pointer;display:grid;place-items:center;border-radius:8px} .grip::before{content:"";width:44px;height:5px;border-radius:5px;background:#cfd3de}
+.head h2{font-size:19px;letter-spacing:-.01em;justify-self:start}
+.list{list-style:none;padding:0 12px 24px;overflow:auto;touch-action:pan-y;flex:1}
+.list button{width:100%;display:flex;justify-content:space-between;gap:12px;padding:15px 12px;border:0;border-radius:12px;background:none;font:500 16px/1.3 inherit;color:var(--fg);text-align:left;cursor:pointer}
+.list button:hover{background:#f1f3f8} .list button[aria-pressed=true]{background:#e6f2ee;font-weight:650} .list button[aria-pressed=true]::after{content:"";width:7px;height:13px;border-right:2.4px solid var(--acc);border-bottom:2.4px solid var(--acc);transform:rotate(45deg);margin-right:6px}
+.list small{display:block;color:var(--mute);font-weight:400;font-size:14px}
+@media (prefers-reduced-motion:reduce){.sheet,.scrim{transition:none}}
+</style>
+</head>
+<body>
+<div id="page" style="display:grid;gap:14px;justify-items:center"><button class="btn" id="go" type="button">Sort cabins</button><p class="hint" id="out" role="status">Sorted by: Recommended</p></div>
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+  <div class="head" id="head"><button class="grip" id="grip" type="button" aria-label="Expand sheet"></button><h2 id="sh-t">Sort cabins by</h2></div>
+  <ul class="list" id="list"></ul>
+</section>
+<script>
+const sheet = document.getElementById('sheet'), scrim = document.getElementById('scrim'), grip = document.getElementById('grip'), head = document.getElementById('head'), page = document.getElementById('page'), go = document.getElementById('go'), list = document.getElementById('list'), out = document.getElementById('out');
+const opts = [['Recommended', 'Our pick for your dates'], ['Price, low to high', 'Cheapest night first'], ['Price, high to low', 'Most expensive first'], ['Distance to the lake', 'Nearest the water first'], ['Guest rating', 'Highest score first'], ['Newest', 'Recently added cabins'], ['Sleeps the most', 'Biggest cabins first'], ['Wood-fired sauna', 'Cabins with a sauna first'], ['Dog friendly', 'Cabins that welcome dogs first']];
+list.innerHTML = opts.map((o, i) => '<li><button type="button" aria-pressed="' + (i === 0) + '"><span>' + o[0] + '<small>' + o[1] + '</small></span></button></li>').join('');
+let mode = 'closed', y = 0, y0 = 0, p0 = 0, t0 = 0, moved = false;
+const rest = { full: () => 0, half: () => Math.max(0, sheet.offsetHeight - innerHeight * .5), closed: () => sheet.offsetHeight + 30 };
+function put(v){ y = v; sheet.style.transform = 'translateY(' + v + 'px)'; }
+function snap(to, focus){
+  mode = to; sheet.classList.remove('drag'); put(rest[to]());
+  const on = to !== 'closed'; document.body.classList.toggle('on', on); page.inert = on; sheet.inert = !on;
+  grip.setAttribute('aria-label', to === 'full' ? 'Shrink sheet' : 'Expand sheet');
+  if (focus) (on ? grip : go).focus({ preventScroll: true });
+}
+go.addEventListener('click', () => snap('half', true));
+scrim.addEventListener('click', () => snap('closed', true));
+grip.addEventListener('click', () => { if (!moved) snap(mode === 'full' ? 'half' : 'full'); });
+head.addEventListener('pointerdown', e => { head.setPointerCapture(e.pointerId); y0 = y; p0 = e.clientY; t0 = e.timeStamp; moved = false; sheet.classList.add('drag'); });
+head.addEventListener('pointermove', e => { if (!head.hasPointerCapture(e.pointerId)) return; const d = e.clientY - p0; if (Math.abs(d) > 4) moved = true; put(Math.max(0, y0 + d)); });
+head.addEventListener('pointerup', e => {
+  if (!moved){ sheet.classList.remove('drag'); return; }
+  const speed = (e.clientY - p0) / Math.max(1, e.timeStamp - t0), half = rest.half();           // px per ms; positive is downward
+  if (speed > .6) snap(y > half * .6 ? 'closed' : 'half', y > half * .6);
+  else if (speed < -.6) snap('full');
+  else snap(y < half / 2 ? 'full' : y < half + (sheet.offsetHeight - half) / 2 ? 'half' : 'closed', y >= half + (sheet.offsetHeight - half) / 2);
+});
+head.addEventListener('pointercancel', () => snap(mode));
+list.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; list.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); out.textContent = 'Sorted by: ' + b.querySelector('span').firstChild.textContent; snap('closed', true); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && mode !== 'closed') snap('closed', true); });
+addEventListener('resize', () => { sheet.classList.add('drag'); put(rest[mode]()); });
+sheet.classList.add('drag'); snap('closed'); requestAnimationFrame(() => sheet.classList.remove('drag'));
+</script>
+</body>
+</html>

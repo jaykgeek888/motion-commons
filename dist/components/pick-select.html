@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animated Select Menu · Motion Commons</title>
+<!-- Animated Select Menu. Free to use (MIT). A custom dropdown that unfolds from its button, slides a highlight under the option you point at, and ticks the chosen one. Follows the listbox pattern: arrows, Home, End, type-ahead by first letters, Enter to choose, Esc to close. A hidden input carries the value for forms. -->
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eef1f6;--card:#fff;--fg:#151a26;--mute:#737b8e;--line:#d6dbe6;--hit:#eef2fb;--acc:#3160f0}
+body{min-height:100vh;display:grid;place-content:start center;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16vh 24px 24px}
+.field{width:min(340px,86vw);position:relative} .field > span{display:block;font-weight:650;font-size:14px;margin-bottom:8px}
+.btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;font:inherit;color:inherit;text-align:left;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.btn::after{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-2px) rotate(45deg);transition:transform .3s}
+.btn[aria-expanded=true]{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 16%,transparent)} .btn[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+.btn:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:2px}
+.list{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 8px);list-style:none;padding:6px;border-radius:16px;background:var(--card);box-shadow:0 24px 60px rgba(20,30,60,.18);max-height:280px;overflow:auto;outline:0;
+  opacity:0;visibility:hidden;transform:translateY(-8px) scale(.97);transform-origin:50% 0;transition:opacity .18s,transform .3s cubic-bezier(.3,1.3,.4,1),visibility 0s .2s}
+.list.open{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.list::before{content:"";position:absolute;left:6px;right:6px;top:0;height:var(--h,44px);border-radius:11px;background:var(--hit);transform:translateY(var(--y,6px));transition:transform .22s cubic-bezier(.3,1,.4,1);opacity:var(--show,0)}
+.list li{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;cursor:pointer}
+.list li small{color:var(--mute);font-size:13.5px} .list li[aria-selected=true]{font-weight:650}
+.list li[aria-selected=true]::after{content:"✓";color:var(--acc)}
+.list li{opacity:0;transform:translateY(6px);transition:opacity .25s,transform .3s} .list.open li{opacity:1;transform:none;transition-delay:calc(var(--i) * 25ms)}
+@media (prefers-reduced-motion:reduce){.list,.list li,.list::before,.btn::after{transition:none}}
+</style>
+</head>
+<body>
+<div class="field"><span id="lab">Delivery speed</span>
+  <button class="btn" id="btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="lab val"><span id="val"></span></button>
+  <ul class="list" id="list" role="listbox" tabindex="-1" aria-labelledby="lab">
+    <li role="option" id="o0" data-value="standard">Standard <small>3 to 5 days · free</small></li>
+    <li role="option" id="o1" data-value="express">Express <small>next day · £4.95</small></li>
+    <li role="option" id="o2" data-value="evening">Evening slot <small>6 to 9pm · £6.50</small></li>
+    <li role="option" id="o3" data-value="saturday">Saturday <small>£7.00</small></li>
+    <li role="option" id="o4" data-value="collect">Click and collect <small>free</small></li>
+  </ul>
+  <input type="hidden" name="delivery" id="field">
+</div>
+<script>
+const btn = document.getElementById('btn'), list = document.getElementById('list'), val = document.getElementById('val'), field = document.getElementById('field');
+const opts = [...list.children]; opts.forEach((o, i) => o.style.setProperty('--i', i));
+let chosen = 0, active = 0, typed = '', typedAt = 0;
+const label = o => o.firstChild.textContent.trim();
+function point(i){ active = (i + opts.length) % opts.length; const o = opts[active];
+  list.style.setProperty('--y', o.offsetTop + 'px'); list.style.setProperty('--h', o.offsetHeight + 'px'); list.style.setProperty('--show', 1);
+  list.setAttribute('aria-activedescendant', o.id); o.scrollIntoView({ block: 'nearest' }); }
+function choose(i){ chosen = i; opts.forEach((o, n) => o.setAttribute('aria-selected', n === i)); val.textContent = label(opts[i]); field.value = opts[i].dataset.value; }
+function toggle(open){ list.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); if (open){ point(chosen); list.focus(); } else btn.focus(); }
+btn.addEventListener('click', () => toggle(!list.classList.contains('open')));
+btn.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); toggle(true); } });
+opts.forEach((o, i) => { o.addEventListener('pointermove', () => { if (active !== i) point(i); }); o.addEventListener('click', () => { choose(i); toggle(false); }); });
+list.addEventListener('keydown', e => {
+  const k = e.key; if (k === 'Tab') return toggle(false);
+  if (k === 'ArrowDown') point(active + 1); else if (k === 'ArrowUp') point(active - 1); else if (k === 'Home') point(0); else if (k === 'End') point(opts.length - 1);
+  else if (k === 'Enter' || k === ' '){ choose(active); toggle(false); } else if (k === 'Escape') toggle(false);
+  else if (k.length === 1){ const now = Date.now(); typed = now - typedAt > 600 ? k : typed + k; typedAt = now;        // type-ahead
+    const hit = opts.findIndex(o => label(o).toLowerCase().startsWith(typed.toLowerCase())); if (hit >= 0) point(hit); return; } else return;
+  e.preventDefault();
+});
+addEventListener('pointerdown', e => { if (list.classList.contains('open') && !e.target.closest('.field')){ list.classList.remove('open'); btn.setAttribute('aria-expanded', false); } });
+choose(0);
+</script>
+</body>
+</html>
